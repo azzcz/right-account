@@ -1,0 +1,147 @@
+{
+  "broker": "Mediadora Silva & Filhos, Lda",
+  "valid_from": "2026-01-01",
+  "currency": "EUR",
+  "rates": [
+    {
+      "insurer": "Atlântica Seguros",
+      "line_of_business": "auto",
+      "rate": "0.1000"
+    },
+    {
+      "insurer": "Atlântica Seguros",
+      "line_of_business": "home",
+      "rate": "0.1800"
+    },
+    {
+      "insurer": "Atlântica Seguros",
+      "line_of_business": "health",
+      "rate": "0.1200"
+    },
+    {
+      "insurer": "Atlântica Seguros",
+      "line_of_business": "life",
+      "rate": "0.2000"
+    },
+    {
+      "insurer": "Atlântica Seguros",
+      "line_of_business": "workers_comp",
+      "rate": "0.0800"
+    },
+    {
+      "insurer": "Atlântica Seguros",
+      "line_of_business": "liability",
+      "rate": "0.1500"
+    },
+    {
+      "insurer": "Lusitânia Proteção",
+      "line_of_business": "auto",
+      "rate": "0.0950"
+    },
+    {
+      "insurer": "Lusitânia Proteção",
+      "line_of_business": "home",
+      "rate": "0.1700"
+    },
+    {
+      "insurer": "Lusitânia Proteção",
+      "line_of_business": "health",
+      "rate": "0.1000"
+    },
+    {
+      "insurer": "Lusitânia Proteção",
+      "line_of_business": "life",
+      "rate": "0.1500"
+    },
+    {
+      "insurer": "Lusitânia Proteção",
+      "line_of_business": "workers_comp",
+      "rate": "0.0700"
+    },
+    {
+      "insurer": "Lusitânia Proteção",
+      "line_of_business": "liability",
+      "rate": "0.1400"
+    },
+    {
+      "insurer": "Tejo Vida & Não Vida",
+      "line_of_business": "auto",
+      "rate": "0.1100"
+    },
+    {
+      "insurer": "Tejo Vida & Não Vida",
+      "line_of_business": "home",
+      "rate": "0.1900"
+    },
+    {
+      "insurer": "Tejo Vida & Não Vida",
+      "line_of_business": "health",
+      "rate": "0.1200"
+    },
+    {
+      "insurer": "Tejo Vida & Não Vida",
+      "line_of_business": "life",
+      "rate": "0.2500"
+    },
+    {
+      "insurer": "Tejo Vida & Não Vida",
+      "line_of_business": "workers_comp",
+      "rate": "0.0900"
+    },
+    {
+      "insurer": "Tejo Vida & Não Vida",
+      "line_of_business": "liability",
+      "rate": "0.1600"
+    },
+    {
+      "insurer": "Norte Mútua",
+      "line_of_business": "auto",
+      "rate": "0.1200"
+    },
+    {
+      "insurer": "Norte Mútua",
+      "line_of_business": "home",
+      "rate": "0.2000"
+    },
+    {
+      "insurer": "Norte Mútua",
+      "line_of_business": "health",
+      "rate": "0.1100"
+    },
+    {
+      "insurer": "Norte Mútua",
+      "line_of_business": "workers_comp",
+      "rate": "0.0850"
+    },
+    {
+      "insurer": "Norte Mútua",
+      "line_of_business": "liability",
+      "rate": "0.1500"
+    },
+    {
+      "insurer": "Algarve Garantia",
+      "line_of_business": "auto",
+      "rate": "0.0850"
+    },
+    {
+      "insurer": "Algarve Garantia",
+      "line_of_business": "home",
+      "rate": "0.1600"
+    },
+    {
+      "insurer": "Algarve Garantia",
+      "line_of_business": "health",
+      "rate": "0.1000"
+    },
+    {
+      "insurer": "Algarve Garantia",
+      "line_of_business": "workers_comp",
+      "rate": "0.0750"
+    },
+    {
+      "insurer": "Algarve Garantia",
+      "line_of_business": "liability",
+      "rate": "0.1300"
+    }
+  ]
+}
