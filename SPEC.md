@@ -32,7 +32,7 @@ ReconciliationResult: period, insurers:list[InsurerSummary], discrepancies:list[
 ## Matching rules
 1. Exact key: (insurer, receipt_number) else (insurer, policy_number, premium within €0.01).
 2. Fuzzy fallback: same insurer, policy number normalised (strip spaces/dashes/leading zeros, case) + client name similarity (rapidfuzz >= 85) + premium within 1%. Mark fuzzy.
-3. Discrepancies: receipt with no line -> missing_commission (expected = premium*agreed_rate). Line rate != agreed rate (tolerance 0.0005) -> rate_mismatch. commission_amount != premium*rate (tolerance €0.02) -> amount_mismatch. Same (insurer, receipt) twice -> duplicate_line (delta negative: insurer overpaid; still flag honestly). Line with no receipt -> unknown_policy. Premium differs from receipt beyond 1% -> premium_mismatch.
+3. Discrepancies: receipt with no line -> missing_commission (expected = premium*agreed_rate). Line rate != agreed rate (tolerance 0.0005) -> rate_mismatch. commission_amount != premium*rate (tolerance €0.02) -> amount_mismatch. Same (insurer, receipt) twice -> duplicate_line (delta negative: insurer overpaid; still flag honestly). Line with no receipt -> unknown_policy (delta = -stated commission: commission paid on a receipt the broker never collected, likely clawback; see memory/decisions.md). Premium differs from receipt beyond 1% -> premium_mismatch.
 Money in Decimal, round HALF_UP to cents. Never float for money.
 
 ## Synthetic dataset (period 2026-10)
