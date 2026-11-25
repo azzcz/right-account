@@ -20,3 +20,17 @@
 - [ ] UX-13 | med | ux | Key info in low-contrast grey st.caption + ~14px table text; washes out on projector | app/streamlit_app.py:230,237,297,304 | found-by ux-auditor
 - [ ] UX-14 | med | ux | Sign of "Diferença (€)" unexplained (negative = insurer's favour) | app/streamlit_app.py:268 | found-by ux-auditor
 - [ ] UX-15 | med | ux | Streamlit Cloud sleep/cold start risk during live pitch; add ?demo=1 auto-run, warm up, local backup + video | - | found-by ux-auditor
+- [ ] BE-01 | high | backend | Same statement uploaded twice (e.g. "x (1).csv") -> every line flagged duplicate_line, overpaid inflated (+€1,880 per copy), no warning. Dedupe by file hash + warn | core/pipeline.py:61, core/match.py:129 | found-by backend-auditor
+- [ ] BE-02 | high | backend | Receipts premium column chosen by first header match: 'Prémio Total' before 'Prémio Comercial' -> 205 false premium_mismatch, owed €2,674 vs €1,277, silent. Rank premium headers, never 'total/bruto' | core/tabular.py:22 | found-by backend-auditor
+- [ ] BE-03 | high | backend | Header-only receipts export accepted (0 receipts) -> all lines unknown_policy, overpaid €10,296, no warning. Raise ReceiptsError on 0 receipts | core/receipts.py:94 | found-by backend-auditor
+- [ ] BE-04 | high | backend | Period not enforced: receipts of other months -> false missing_commission; other-month statement without filename hint reconciled silently (owed €3,112); detected mismatch only warns but still counts in totals | core/pipeline.py:55,76 core/extract.py:185 | found-by backend-auditor
+- [ ] BE-05 | high | backend | Negative (estorno/clawback) line unmatched -> unknown_policy delta = -(-amt) = POSITIVE "owed to broker" | core/match.py:239 | found-by backend-auditor
+- [ ] BE-06 | med | backend | parse_decimal strips letters: "8O3,8l"->83.8, "1a2b3"->123 (silent wrong numbers) | core/normalize.py:84 | found-by backend-auditor
+- [ ] BE-07 | med | backend | Generic parser passes warnings=[] so dropped rows are silent (-> false missing_commission); no check of extracted sum vs file's own TOTAL row | core/extract.py:427 | found-by backend-auditor
+- [ ] BE-08 | med | backend | Agreed rate uses statement LOB before receipt LOB: insurer mislabelling home(20%) as auto(10%) hides underpayment | core/match.py:111 | found-by backend-auditor
+- [ ] BE-09 | med | backend | Duplicate key for no-receipt-no lines = (policy, premium, amount): two legit monthly instalments -> duplicate_line + missing_commission | core/match.py:135 | found-by backend-auditor
+- [ ] BE-10 | med | backend | Duplicate rows in receipts export not detected -> false missing_commission | core/receipts.py:76 | found-by backend-auditor
+- [ ] BE-11 | med | backend | detect_period takes first YYYY-MM anywhere (e.g. 'Data de liquidação 2026-11-10') -> false period warning; correct today only by accident | core/extract.py:185 | found-by backend-auditor
+- [ ] BE-12 | med | backend | API request body unbounded (Starlette spools all before 10MB check; 60MB part -> 200); no total cap | api/main.py:68 | found-by backend-auditor
+- [ ] BE-13 | med | backend | 504 timeout does not stop the worker thread (wait_for on to_thread) -> CPU pile-up | api/main.py:79 | found-by backend-auditor
+- [ ] BE-14 | med | backend | LLM extractor: no prompt delimiting (injection), output not checked against source text, rate points not normalised, silent 150k truncation, allow_llm defaults True (no per-request consent) | core/extract.py:448-485 core/pipeline.py:40 | found-by backend-auditor
