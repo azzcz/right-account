@@ -143,17 +143,26 @@ _LOB_CODES = {"AT": "workers_comp", "AU": "auto", "MRH": "home", "AUT": "auto", 
 LOBS = {"auto", "home", "health", "life", "workers_comp", "liability", "other"}
 
 
+_LOB_RES: list[tuple[str, "re.Pattern[str]"]] = [
+    (lob, re.compile(r"(?<![a-z0-9])(?:" + "|".join(re.escape(norm_text(k)) for k in keys) + r")(?![a-z0-9])"))
+    for lob, keys in _LOB_MAP
+]
+
+
 def norm_lob(value) -> str:
+    """Map a ramo/LOB label to the canonical code. Regexes are precompiled once (hot path on big files)."""
     if value is None:
         return "other"
     raw = str(value).strip()
-    if raw.lower() in LOBS:
-        return raw.lower()
+    if not raw or len(raw) > 60:
+        return "other"
+    low = raw.lower()
+    if low in LOBS:
+        return low
     if raw.upper() in _LOB_CODES:
         return _LOB_CODES[raw.upper()]
     t = norm_text(raw)
-    for lob, keys in _LOB_MAP:
-        for k in keys:
-            if re.search(r"(?<![a-z0-9])" + re.escape(norm_text(k)) + r"(?![a-z0-9])", t):
-                return lob
+    for lob, rx in _LOB_RES:
+        if rx.search(t):
+            return lob
     return "other"

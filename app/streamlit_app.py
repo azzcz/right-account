@@ -23,6 +23,7 @@ for p in (str(ROOT), str(ROOT / "app")):
 
 import settings  # noqa: E402
 from core import fmt  # noqa: E402
+from core.messages import localise  # noqa: E402
 from core.models import ReconciliationResult  # noqa: E402
 from core.report import (ACTIONS_EN, ACTIONS_PT, TYPE_LABELS_EN, TYPE_LABELS_PT, discrepancies_csv,  # noqa: E402
                          is_important_warning)
@@ -338,8 +339,8 @@ def render_result(res: ReconciliationResult, t: dict, lang: str, fell_back: bool
         )
     note(t["privacy"] if not res.llm_enabled else t["llm_on"])
 
-    imp = [w for w in res.warnings if is_important_warning(w)]
-    other = [w for w in res.warnings if not is_important_warning(w)]
+    imp = [localise(w, lang) for w in res.warnings if is_important_warning(w)]
+    other = [localise(w, lang) for w in res.warnings if not is_important_warning(w)]
     if imp:
         st.warning("**" + t["warnings_imp"] + "**\n\n" + "\n".join(f"- {w}" for w in imp))
     if other:
@@ -480,7 +481,7 @@ def do_run(t: dict, demo: bool, stm_files=None, rec_file=None, rates_file=None) 
             st.session_state["result"] = (res.model_dump(mode="json"), fell_back, time.perf_counter() - t0)
             st.session_state.pop("tbl", None)
         except BackendError as e:
-            st.session_state["error"] = f"{t['error']}: {e}"
+            st.session_state["error"] = f"{t['error']}: {localise(str(e), 'en' if t is T['en'] else 'pt')}"
             st.session_state.pop("result", None)
         except Exception:  # never show a stack trace or exception name to the broker
             st.session_state["error"] = f"{t['error']}: {t['error_generic']}"
