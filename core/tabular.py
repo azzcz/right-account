@@ -79,13 +79,42 @@ def classify_header(cell) -> Optional[str]:
     return None
 
 
-def map_header(row: Iterable) -> dict[str, int]:
-    """field -> column index. First column wins for each field; '% comissão' beats 'comissão'."""
+def premium_rank(cell) -> int:
+    """Rank premium-like headers by meaning, never by position. Commission base is the commercial premium:
+    3 = comercial/simples/líquido/base, 2 = plain 'prémio', 1 = valor/montante, -1 = total/bruto (never used)."""
+    t = norm_text(str(cell or ""))
+    if re.search(r"\btota|\bbrut|\bc/\s*imp|impostos|encargos", t):
+        return -1
+    if re.search(r"comercial|simples|liquid|comission|\bbase\b|\bnet", t):
+        return 3
+    if re.search(r"premio|premium", t):
+        return 2
+    return 1
+
+
+def map_header(row: Iterable, notes: Optional[list[str]] = None) -> dict[str, int]:
+    """field -> column index. First column wins for each field, except the premium, which is chosen by meaning
+    (Prémio Comercial over Prémio Total regardless of order). Ambiguities are reported in `notes`."""
+    row = list(row)
     mapping: dict[str, int] = {}
+    premiums: list[tuple[int, int]] = []  # (rank, index)
     for i, cell in enumerate(row):
         f = classify_header(cell)
+        if f == "premium":
+            premiums.append((premium_rank(cell), i))
+            continue
         if f and f not in mapping:
             mapping[f] = i
+    usable = [(r, i) for r, i in premiums if r >= 0]
+    if usable:
+        best_rank = max(r for r, _ in usable)
+        best = [i for r, i in usable if r == best_rank]
+        mapping["premium"] = best[0]
+        if notes is not None and (len(best) > 1 or (best_rank < 3 and any(r < 0 for r, _ in premiums))):
+            others = ", ".join(f"'{row[i]}'" for _, i in premiums if i != best[0])
+            notes.append(f"Coluna de prémio usada: '{row[best[0]]}' (ignoradas: {others}). Confirme que é o prémio comercial.")
+    elif premiums and notes is not None:
+        notes.append(f"Só existe '{row[premiums[0][1]]}' (inclui impostos): não serve de base à comissão.")
     return mapping
 
 

@@ -53,6 +53,7 @@ def clean_id(s) -> Optional[str]:
 
 
 _NUM_RE = re.compile(r"[^0-9,.\-]")
+_BAD_NUM_RE = re.compile(r"[^0-9,.\-+]")
 
 
 def parse_decimal(value) -> Optional[Decimal]:
@@ -78,7 +79,13 @@ def parse_decimal(value) -> Optional[Decimal]:
     neg = False
     if s.startswith("(") and s.endswith(")"):
         neg, s = True, s[1:-1]
-    s = s.replace("−", "-").replace("\xa0", "").replace(" ", "")
+    s = s.replace("−", "-").replace("\xa0", "").replace(" ", "").replace(" ", "")
+    # Only strip known currency/percent tokens. Any other letter (OCR "8O3,8l", "n/d") -> not a number.
+    s = re.sub(r"(?i)eur(os)?|€|%", "", s)
+    if _BAD_NUM_RE.search(s):
+        return None
+    if s.startswith("+"):
+        s = s[1:]
     if s.endswith("-") and not s.startswith("-"):
         neg, s = True, s[:-1]
     s = _NUM_RE.sub("", s)

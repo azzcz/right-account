@@ -89,6 +89,12 @@ class Discrepancy(_MoneyModel):
     evidence: list[str] = Field(default_factory=list)
     severity: Literal["high", "medium", "low"]
     client_name: str = ""
+    # facts used for the insurer-facing email (additive to SPEC)
+    statement_premium: Optional[Decimal] = None
+    receipt_premium: Optional[Decimal] = None
+    stated_rate: Optional[Decimal] = None
+    agreed_rate: Optional[Decimal] = None
+    is_clawback: bool = False  # negative (estorno) statement line
 
 
 class InsurerSummary(_MoneyModel):
@@ -151,3 +157,4 @@ class ReconciliationResult(_MoneyModel):
     fuzzy_matches: list[FuzzyMatch] = Field(default_factory=list)
     extraction_methods: dict[str, str] = Field(default_factory=dict)  # file -> parser used
     llm_enabled: bool = False
+    input_hash: str = ""  # sha256 of inputs (determinism); run_id is random (export links not guessable)

@@ -14,7 +14,7 @@ needs_data = pytest.mark.skipif(not (DATA_RAW / "recibos_cobrados_2026-10.csv").
 def test_demo_headline_and_determinism():
     a, b = reconcile_demo(), reconcile_demo()
     assert a.totals.owed_to_broker == D("1276.88") and a.totals.overpaid_by_insurer == D("187.92")
-    assert len(a.discrepancies) == 15 and a.run_id == b.run_id
+    assert len(a.discrepancies) == 15 and a.input_hash == b.input_hash and a.run_id != b.run_id
     assert [d.model_dump() for d in a.discrepancies] == [d.model_dump() for d in b.discrepancies]
     assert len(a.insurers) == 5 and a.timings_ms.total > 0
 

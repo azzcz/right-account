@@ -19,7 +19,7 @@ CASES = [
     # (mutation, acceptable outcomes, warning keywords, xfail reason)
     ("reorder_statement_cols", OK, (), None),
     ("reorder_receipts_cols_safe", OK, (), None),
-    ("reorder_receipts_cols", OK, (), "AUDIT-02 'Prémio Total' before 'Prémio Comercial' -> 205 false flags, silent"),
+    ("reorder_receipts_cols", OK, (), None),
     ("synonym_statement_headers", OK, (), None),
     ("synonym_statement_headers_2", OK, (), None),
     ("synonym_receipts_headers", OK, (), None),
@@ -34,12 +34,12 @@ CASES = [
     ("receipts_as_statement", GRACEFUL, ("recibos",), None),
     ("empty_statement", GRACEFUL, ("vazio",), None),
     ("other_period_statement", GRACEFUL, ("período",), None),
-    ("duplicate_file", GRACEFUL, ("duplicad", "idêntic", "repetid"), "AUDIT-01 same statement twice -> 38 duplicate_line, silent"),
-    ("header_only_receipts", {"input_err", "warning"}, ("recibo",), "AUDIT-03 0 receipts -> every line unknown_policy, silent"),
-    ("other_period_new_ids", GRACEFUL, ("período",), "AUDIT-04 statement of another month without filename hint, silent"),
-    ("receipts_two_months", OK, (), "AUDIT-04 receipts of another month flagged missing_commission"),
-    ("clawback_line", {"warning"}, ("estorno", "negativ"), "AUDIT-05 negative (clawback) line reported as owed to broker"),
-    ("dup_receipt_in_export", GRACEFUL, ("duplicad", "repetid"), "AUDIT-10 duplicated receipt row -> false missing claim"),
+    ("duplicate_file", GRACEFUL, ("duplicad", "idêntic", "repetid"), None),
+    ("header_only_receipts", {"input_err", "warning"}, ("recibo",), None),
+    ("other_period_new_ids", GRACEFUL, ("período",), None),
+    ("receipts_two_months", OK, (), None),
+    ("clawback_line", {"warning"}, ("estorno", "negativ"), None),
+    ("dup_receipt_in_export", GRACEFUL, ("duplicad", "repetid"), None),
 ]
 
 
@@ -56,13 +56,11 @@ def test_second_sheet_first_no_spurious_period_warning():
     assert run("second_sheet_first").kind in {"same", "warning"}
 
 
-@pytest.mark.xfail(strict=True, reason="AUDIT-11 period read from 'Data de liquidação 2026-11-10' -> false period warning")
 def test_second_sheet_first_period():
     o = run("second_sheet_first")
     assert o.kind == "same" and "período" not in o.detail, o.detail
 
 
-@pytest.mark.xfail(strict=True, reason="AUDIT-06 '8O3,8l' parsed as 83.8 and flagged as premium_mismatch")
 def test_corrupt_cell_not_silently_parsed():
     o = run("corrupt_cell_generic")
     assert o.n == 15, o.detail

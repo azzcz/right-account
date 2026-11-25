@@ -9,7 +9,8 @@ from typing import Optional, Union
 
 from .models import Receipt, money
 from .normalize import clean_id, norm_lob, parse_decimal
-from .tabular import find_header, is_blank_row, is_total_row, read_csv_rows, read_xlsx_sheets
+from .normalize import norm_insurer
+from .tabular import find_header, is_blank_row, is_total_row, map_header, read_csv_rows, read_xlsx_sheets
 
 log = logging.getLogger("contacerta.receipts")
 
@@ -60,7 +61,12 @@ def parse_receipts(data: bytes, filename: str = "recibos.csv") -> tuple[list[Rec
         hdr, mapping = find_header(rows, REQUIRED)
         if hdr < 0:
             continue
+        notes: list[str] = []
+        map_header(rows[hdr], notes)
+        warnings.extend(f"{name}: {n}" for n in notes)
         out: list[Receipt] = []
+        seen: dict[tuple[str, str], str] = {}
+        dups = 0
         for i, row in enumerate(rows[hdr + 1 :], start=hdr + 2):
             if is_blank_row(row) or is_total_row(row):
                 continue
@@ -74,8 +80,15 @@ def parse_receipts(data: bytes, filename: str = "recibos.csv") -> tuple[list[Rec
             rec = clean_id(cell("receipt_number"))
             ins = clean_id(cell("insurer"))
             if prem is None or not pol or not ins:
-                warnings.append(f"{name}: linha {i} ignorada (dados incompletos)")
+                warnings.append(f"{name}: linha {i} ignorada (apólice, seguradora ou prémio ilegível) — confirme à mão.")
                 continue
+            if rec:
+                k = (norm_insurer(ins), rec.strip().upper())
+                if k in seen:
+                    dups += 1
+                    warnings.append(f"{name}: recibo {rec} repetido (linha {i} igual a {seen[k]}) — contado uma só vez.")
+                    continue
+                seen[k] = f"linha {i}"
             d = parse_date(cell("collected_date"))
             out.append(
                 Receipt(
@@ -90,10 +103,13 @@ def parse_receipts(data: bytes, filename: str = "recibos.csv") -> tuple[list[Rec
                     source_ref=f"{name} linha {i}",
                 )
             )
-        log.info("receipts: %s -> %d receipts", name, len(out))
+        log.info("receipts: %s -> %d receipts (%d duplicates skipped)", name, len(out), dups)
+        if not out:
+            raise ReceiptsError(f"{name}: o ficheiro de recibos não tem nenhum recibo (só cabeçalho ou linhas "
+                                "ilegíveis). Exporte novamente os recibos cobrados do período.")
         return out, warnings
     raise ReceiptsError(
-        f"{name}: não encontrei as colunas obrigatórias (seguradora, apólice, recibo, prémio)"
+        f"{name}: não encontrei as colunas obrigatórias (seguradora, apólice, recibo, prémio comercial)"
     )
 
 

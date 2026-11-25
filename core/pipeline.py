@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import time
+import uuid
 from collections import Counter
 from pathlib import Path
 from typing import Optional
@@ -37,7 +38,11 @@ def run_id_for(files: list[tuple[str, bytes]]) -> str:
 
 
 def reconcile(statements: list[tuple[str, bytes]], receipts_file: tuple[str, bytes],
-              rates: Optional[RateTable] = None, allow_llm: bool = True) -> ReconciliationResult:
+              rates: Optional[RateTable] = None, allow_llm: bool = False) -> ReconciliationResult:
+    """Run the whole reconciliation. Guards against silent wrong answers:
+    identical/re-uploaded statements are skipped, receipts outside the statement period are excluded,
+    an insurer whose statement period has no receipts (or that has no receipts at all) is not reconciled,
+    and statement rows that could not be read never become 'missing commission' claims."""
     t0 = time.perf_counter()
     warnings: list[str] = []
     rates = rates if rates is not None else load_rates(DEFAULT_RATES)
@@ -49,16 +54,28 @@ def reconcile(statements: list[tuple[str, bytes]], receipts_file: tuple[str, byt
     except ReceiptsError as e:
         raise InputError(str(e)) from e
     except Exception as e:
-        raise InputError(f"{receipts_file[0]}: ficheiro de recibos ilegível ({type(e).__name__})") from e
+        log.warning("receipts unreadable: %s", type(e).__name__)
+        raise InputError(f"{receipts_file[0]}: ficheiro de recibos ilegível. Exporte-o de novo em CSV ou Excel.") from e
     warnings.extend(rw)
     periods = Counter(r.period for r in receipts if r.period)
     default_period = periods.most_common(1)[0][0] if periods else ""
 
     lines: list[CommissionLine] = []
+    unreadable: list[dict] = []
     files_by_insurer: dict[str, list[str]] = {}
+    period_by_insurer: dict[str, str] = {}
     methods: dict[str, str] = {}
+    seen_hashes: dict[str, str] = {}
+    seen_recnos: dict[str, set[str]] = {}
     known = rates.insurers() + sorted({r.insurer for r in receipts})
     for name, data in statements:
+        digest = hashlib.sha256(data).hexdigest()
+        if data and digest in seen_hashes:
+            warnings.append(f"{name}: ficheiro repetido (idêntico a {seen_hashes[digest]}) — ignorado para não "
+                            "contar as comissões duas vezes.")
+            methods[name] = "repetido"
+            continue
+        seen_hashes[digest] = name
         try:
             res = extract_statement(data, name, known, default_period, allow_llm=allow_llm)
         except ExtractionError as e:
@@ -66,8 +83,8 @@ def reconcile(statements: list[tuple[str, bytes]], receipts_file: tuple[str, byt
             methods[name] = "erro"
             continue
         except Exception as e:  # per-file isolation: never crash the run
-            log.exception("unexpected extraction failure for %s", name)
-            warnings.append(f"{name}: erro inesperado ao ler o ficheiro ({type(e).__name__}); ficheiro ignorado.")
+            log.warning("unexpected extraction failure for %s: %s", name, type(e).__name__)
+            warnings.append(f"{name}: erro inesperado ao ler o ficheiro; ficheiro ignorado.")
             methods[name] = "erro"
             continue
         # align insurer naming with the receipts export / rates table
@@ -75,24 +92,73 @@ def reconcile(statements: list[tuple[str, bytes]], receipts_file: tuple[str, byt
             (r.insurer for r in receipts if norm_insurer(r.insurer) == norm_insurer(res.insurer)), res.insurer)
         if canon != res.insurer:
             res.lines = [l.model_copy(update={"insurer": canon}) for l in res.lines]
-        if res.period and default_period and res.period != default_period:
-            warnings.append(f"{name}: período do extrato ({res.period}) diferente do dos recibos ({default_period}).")
+        k = norm_insurer(canon)
+        # same insurer statement uploaded again under another export (different bytes, same receipts)
+        recnos = {l.receipt_number.strip().upper() for l in res.lines if l.receipt_number}
+        prev = seen_recnos.get(k, set())
+        if recnos and prev and len(recnos & prev) >= 0.5 * len(recnos):
+            warnings.append(f"{name}: o extrato de {canon} já foi carregado ({', '.join(files_by_insurer[k])}) — "
+                            f"{len(recnos & prev)} recibos repetidos. Ficheiro ignorado (extrato duplicado).")
+            methods[name] = "repetido"
+            continue
+        seen_recnos.setdefault(k, set()).update(recnos)
+        if k in period_by_insurer and res.period and period_by_insurer[k] != res.period:
+            warnings.append(f"{name}: extrato de {canon} de período diferente ({res.period}) de outro extrato "
+                            f"da mesma seguradora ({period_by_insurer[k]}) — ficheiro ignorado.")
+            methods[name] = "período diferente"
+            continue
+        period_by_insurer.setdefault(k, res.period or default_period)
         lines.extend(res.lines)
-        files_by_insurer.setdefault(norm_insurer(canon), []).append(name)
+        unreadable.extend({**u, "insurer": canon} for u in res.unreadable)
+        files_by_insurer.setdefault(k, []).append(name)
         methods[name] = res.method
         warnings.extend(res.warnings)
     t_extract = time.perf_counter()
 
     if not lines and statements:
         warnings.append("Nenhum extrato pôde ser lido. Verifique os ficheiros carregados.")
-    m = reconcile_lines(lines, receipts, rates)
+
+    # ---- period guard: reconcile each insurer only against receipts of its statement period ----
+    kept_receipts = []
+    excluded_other_period: Counter = Counter()
+    for r in receipts:
+        k = norm_insurer(r.insurer)
+        ref = period_by_insurer.get(k, default_period)
+        if r.period and ref and r.period != ref:
+            excluded_other_period[r.period] += 1
+            continue
+        kept_receipts.append(r)
+    if excluded_other_period:
+        det = ", ".join(f"{n} de {p}" for p, n in sorted(excluded_other_period.items()))
+        warnings.append(f"Recibos de outros períodos excluídos da conferência: {det}.")
+    blocked: set[str] = set()
+    rec_count = Counter(norm_insurer(r.insurer) for r in kept_receipts)
+    any_rec = Counter(norm_insurer(r.insurer) for r in receipts)
+    for k, files in files_by_insurer.items():
+        if rec_count[k] == 0:
+            blocked.add(k)
+            name = next(l.insurer for l in lines if norm_insurer(l.insurer) == k)
+            p = period_by_insurer.get(k, "")
+            if any_rec[k]:
+                warnings.append(f"{name}: o extrato é de {p or 'período desconhecido'} mas os recibos cobrados são de "
+                                f"outro período — seguradora NÃO conferida. Carregue o extrato ou os recibos certos.")
+            else:
+                warnings.append(f"{name}: não há nenhum recibo cobrado desta seguradora no ficheiro de recibos — "
+                                "seguradora NÃO conferida (confirme se exportou todas as seguradoras).")
+    if blocked:
+        lines = [l for l in lines if norm_insurer(l.insurer) not in blocked]
+        unreadable = [u for u in unreadable if norm_insurer(u["insurer"]) not in blocked]
+        for k in blocked:
+            for f in files_by_insurer.pop(k, []):
+                methods[f] = "não conferido"
+    m = reconcile_lines(lines, kept_receipts, rates, unreadable)
     warnings.extend(m.warnings)
     period = default_period or (lines[0].statement_period if lines else "")
-    summaries, totals = build_summaries(period, lines, receipts, m, files_by_insurer)
+    summaries, totals = build_summaries(period, lines, kept_receipts, m, files_by_insurer)
     t_match = time.perf_counter()
 
     result = ReconciliationResult(
-        run_id=run_id_for(list(statements) + [receipts_file]),
+        run_id=uuid.uuid4().hex[:12],
         period=period,
         insurers=summaries,
         discrepancies=m.discrepancies,
@@ -104,9 +170,10 @@ def reconcile(statements: list[tuple[str, bytes]], receipts_file: tuple[str, byt
         fuzzy_matches=m.fuzzy,
         extraction_methods=methods,
         llm_enabled=allow_llm and llm_enabled(),
+        input_hash=run_id_for(list(statements) + [receipts_file]),
     )
-    log.info("run %s: %d lines, %d receipts, %d discrepancies, owed %s, %.0f ms", result.run_id, len(lines),
-             len(receipts), len(result.discrepancies), totals.owed_to_broker, result.timings_ms.total)
+    log.info("run %s: %d lines, %d receipts, %d discrepancies, %.0f ms", result.run_id, len(lines),
+             len(kept_receipts), len(result.discrepancies), result.timings_ms.total)
     return result
 
 

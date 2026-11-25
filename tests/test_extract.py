@@ -87,7 +87,7 @@ def test_llm_parser_with_injected_client():
     fake = {"content": [{"type": "text", "text": 'Here: [{"policy_number":"Z1","receipt_number":"R1","client_name":"Ana",'
                                                  '"line_of_business":"auto","premium":"100.00","commission_rate":"0.1",'
                                                  '"commission_amount":"10.00","row":"3"}]'}]}
-    lines = parse_llm("text", "f.pdf", "Zeta", "2026-10", post=lambda body: fake)
+    lines = parse_llm("Z1 R1 Ana 100,00 10% 10,00", "f.pdf", "Zeta", "2026-10", post=lambda body: fake)
     assert len(lines) == 1 and lines[0].commission_amount == D("10.00") and lines[0].confidence == 0.7
 
 

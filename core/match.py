@@ -74,8 +74,12 @@ def _did(kind: str, *parts: str) -> str:
     return f"{kind[:3].upper()}-{h}"
 
 
-def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates: RateTable) -> MatchOutput:
-    """Deterministic: same inputs (same order) -> same output."""
+def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates: RateTable,
+                    unreadable: Optional[list[dict]] = None) -> MatchOutput:
+    """Deterministic: same inputs (same order) -> same output.
+
+    `unreadable`: statement rows that exist but could not be read (see extract.RowMeta). Their receipts are set
+    aside (warning) instead of being reported as missing commissions."""
     warnings: list[str] = []
     discrepancies: list[Discrepancy] = []
     fuzzy_list: list[FuzzyMatch] = []
@@ -109,17 +113,31 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
         return None
 
     def agreed_rate(line: Optional[CommissionLine], rec: Optional[Receipt]) -> Optional[Decimal]:
+        """The broker's own receipt LOB decides the agreed rate; the insurer's ramo is only a fallback."""
         lob_candidates = []
+        if rec is not None and rec.line_of_business != "other":
+            lob_candidates.append(rec.line_of_business)
         if line is not None and line.line_of_business != "other":
             lob_candidates.append(line.line_of_business)
-        if rec is not None:
-            lob_candidates.append(rec.line_of_business)
         ins = (line or rec).insurer
         for lob in lob_candidates or ["other"]:
             r = rates.get(ins, lob)
             if r is not None:
                 return r
         return None
+
+    for u in unreadable or []:
+        k = norm_insurer(u["insurer"])
+        idx = None
+        if u.get("receipt_number"):
+            idx = first_free(by_recno.get((k, str(u["receipt_number"]).strip().upper()), []))
+        if idx is None and u.get("policy_number"):
+            c = [i for i in by_policy_norm.get((k, norm_policy(u["policy_number"])), []) if i not in used]
+            idx = c[0] if len(c) == 1 else None
+        if idx is not None:
+            used.add(idx)
+            warnings.append(f"Recibo {receipts[idx].receipt_number} ({receipts[idx].policy_number}): a linha "
+                            f"correspondente do extrato está ilegível ({u['source_ref']}) — não conferido, verifique à mão.")
 
     seen_keys: dict[tuple, CommissionLine] = {}
     pending: list[CommissionLine] = []
@@ -129,10 +147,10 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
     for line in lines:
         k = norm_insurer(line.insurer)
         # ---- duplicates ----
-        if line.receipt_number:
-            dkey = (k, "R", line.receipt_number.strip().upper())
-        else:
-            dkey = (k, "P", norm_policy(line.policy_number), money(line.premium), money(line.commission_amount))
+        if not line.receipt_number:
+            pending.append(line)  # no-receipt-no. duplicates are decided after matching (monthly instalments)
+            continue
+        dkey = (k, "R", line.receipt_number.strip().upper())
         if dkey in seen_keys:
             first = seen_keys[dkey]
             amt = money(line.commission_amount)
@@ -219,10 +237,52 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
             fz = receipts[idx].policy_number.strip().upper() != line.policy_number.strip().upper()
             assigned[id(line)] = (idx, fz, "apólice", name_similarity(line.client_name, receipts[idx].client_name))
 
+    nr_seen: dict[tuple, CommissionLine] = {}
     for line in pending:
         k = norm_insurer(line.insurer)
         hit = assigned.get(id(line))
         idx, is_fuzzy, how, score = hit if hit else (None, False, "", 0.0)
+        nr_key = None
+        if not line.receipt_number:
+            nr_key = (k, norm_policy(line.policy_number), money(line.premium), money(line.commission_amount))
+        if idx is None and nr_key is not None and nr_key in nr_seen:
+            # same policy/premium/commission again and no free receipt left for it -> duplicate
+            first = nr_seen[nr_key]
+            amt = money(line.commission_amount)
+            discrepancies.append(Discrepancy(
+                id=_did("duplicate_line", k, line.policy_number, "", line.source_ref), type="duplicate_line",
+                insurer=display_name[k], policy_number=line.policy_number, receipt_number=None,
+                client_name=line.client_name, expected=Decimal("0.00"), actual=amt, delta=-amt,
+                explanation_pt=(f"Linha duplicada: a apólice {line.policy_number} aparece outra vez com o mesmo prémio "
+                                f"e comissão, sem recibo cobrado que a justifique. {fmt_eur(amt)} pagos em duplicado."),
+                explanation_en=(f"Duplicate line: policy {line.policy_number} appears again with the same premium and "
+                                f"commission and no collected receipt to justify it. {fmt_eur(amt)} paid twice."),
+                evidence=[f"1.ª ocorrência: {first.source_ref}", f"Duplicado: {line.source_ref}"],
+                severity=severity_for(-amt, "duplicate_line"), statement_premium=line.premium,
+                is_clawback=amt < 0))
+            continue
+        if nr_key is not None:
+            nr_seen.setdefault(nr_key, line)
+        if idx is None and line.commission_amount < 0:
+            # Estorno (clawback) line for a receipt the broker does not hold: informational, never "owed".
+            stats.unmatched_lines += 1
+            amt = money(line.commission_amount)
+            warnings.append(f"{display_name[k]}: estorno de {fmt_eur(amt)} na apólice {line.policy_number} "
+                            f"({line.source_ref}) sem recibo correspondente — confirme o estorno; não entra no valor a receber.")
+            discrepancies.append(Discrepancy(
+                id=_did("unknown_policy", k, line.policy_number, line.receipt_number or "", line.source_ref),
+                type="unknown_policy", insurer=display_name[k], policy_number=line.policy_number,
+                receipt_number=line.receipt_number, client_name=line.client_name, expected=None, actual=amt,
+                delta=Decimal("0.00"),
+                explanation_pt=(f"Estorno (linha negativa) de {fmt_eur(amt)} na apólice {line.policy_number} "
+                                f"({line.client_name}), sem recibo correspondente nos seus recibos cobrados. Confirme se "
+                                "a anulação é devida. Não é contado como valor a receber."),
+                explanation_en=(f"Clawback (negative line) of {fmt_eur(amt)} on policy {line.policy_number} "
+                                f"({line.client_name}) with no matching collected receipt. Check whether the cancellation "
+                                "is justified. Not counted as owed."),
+                evidence=[f"Extrato: {line.source_ref}", "Recibos: sem correspondência"],
+                severity="low", statement_premium=line.premium, is_clawback=True))
+            continue
         if idx is None:
             stats.unmatched_lines += 1
             amt = money(line.commission_amount)
@@ -249,6 +309,8 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
                     ),
                     evidence=[f"Extrato: {line.source_ref}", "Recibos: sem correspondência"],
                     severity=severity_for(amt, "unknown_policy"),
+                    statement_premium=line.premium,
+                    stated_rate=line.commission_rate,
                 )
             )
             continue
@@ -272,6 +334,9 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
         rate = agreed_rate(line, rec)
         amt = money(line.commission_amount)
         evidence = [f"Extrato: {line.source_ref}", f"Recibo: {rec.source_ref}", f"Correspondência por {how}"]
+        if line.line_of_business not in ("other", rec.line_of_business) and rec.line_of_business != "other":
+            evidence.append(f"Ramo diferente: extrato '{line.line_of_business}', recibos '{rec.line_of_business}' "
+                            "(usada a taxa do ramo dos seus recibos)")
         if rate is None:
             warnings.append(
                 f"Sem taxa acordada para {display_name[k]} / {rec.line_of_business}: apólice {line.policy_number} não verificada"
@@ -288,6 +353,11 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
             expected=expected,
             actual=amt,
             delta=delta,
+            statement_premium=line.premium,
+            receipt_premium=rec.premium,
+            stated_rate=line.commission_rate,
+            agreed_rate=rate,
+            is_clawback=amt < 0,
         )
         ev_rate = f"Taxa acordada: {fmt_pct(rate)}"
 
@@ -390,6 +460,8 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
                 ),
                 evidence=[f"Recibo: {r.source_ref}", "Extrato: sem linha correspondente", f"Taxa acordada: {fmt_pct(rate)}"],
                 severity=severity_for(expected, "missing_commission"),
+                receipt_premium=r.premium,
+                agreed_rate=rate,
             )
         )
     for k, n in sorted(no_statement.items()):
