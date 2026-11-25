@@ -22,6 +22,7 @@ import csv
 import datetime as dt
 import json
 import random
+import re
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
@@ -432,6 +433,23 @@ def _fix_props(wb):
     wb.properties.creator = "Sistema de Extratos"
 
 
+def _save_xlsx(wb, path):
+    """Save with fixed zip entry timestamps so the bytes are reproducible."""
+    import io
+    import zipfile
+    buf = io.BytesIO()
+    wb.save(buf)
+    zin = zipfile.ZipFile(io.BytesIO(buf.getvalue()))
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            zi = zipfile.ZipInfo(item.filename, date_time=(2026, 11, 2, 9, 0, 0))
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            data = zin.read(item.filename)
+            if item.filename == "docProps/core.xml":  # openpyxl stamps 'modified' with now() on save
+                data = re.sub(rb"(<dcterms:modified[^>]*>)[^<]*", rb"\g<1>2026-11-02T09:00:00Z", data)
+            zout.writestr(zi, data)
+
+
 def write_tejo(lines):
     from openpyxl import Workbook
     from openpyxl.styles import Font, PatternFill
@@ -463,7 +481,7 @@ def write_tejo(lines):
     for col, w in zip("ABCDEFGHI", [9, 11, 13, 38, 18, 13, 16, 14, 12]):
         ws.column_dimensions[col].width = w
     ws.freeze_panes = "A2"
-    wb.save(RAW / FILES[TEJ])
+    _save_xlsx(wb, RAW / FILES[TEJ])
 
 
 def _months(frac):
@@ -525,7 +543,7 @@ def write_norte(lines):
     rs.append(["Total comissões", float(sum(l["commission"] for l in lines))])
     rs.append(["Data de liquidação", dt.date(2026, 11, 10)])
     rs.cell(5, 2).number_format = "dd/mm/yyyy"
-    wb.save(RAW / FILES[NOR])
+    _save_xlsx(wb, RAW / FILES[NOR])
 
 
 # ---- PDFs
