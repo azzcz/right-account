@@ -49,7 +49,7 @@ def test_demo_flow_embedded_en_default_then_pt(embedded):
     assert not at.exception
     md = _md(at)
     # net headline + gross breakdown, unambiguous EN euro format, plurals
-    assert "€1,088.96 to settle in your favour" in md
+    assert "€1,088.96 to settle in your favour" in md and "To settle in your favour · October 2026" not in md
     assert "€1,276.88" in md and "€187.92" in md and "15 issues" in md and "5 insurers" in md
     assert "October 2026" in md and "to be validated with brokers" in md
     assert not at.info  # embedded mode: no fallback banner
@@ -57,20 +57,26 @@ def test_demo_flow_embedded_en_default_then_pt(embedded):
     email = at.text_area[0].value  # the email itself stays in formal PT-PT
     assert email.startswith("Assunto:") and "Exmos. Senhores" in email
     assert "seu sistema" not in email and "confirme antes" not in email
-    assert "English translation" in md and "Dear Sirs" in md  # EN preview alongside
+    assert "English preview" in md and "Dear Sirs" in md and "not sent" in md  # EN preview alongside
     assert _table_rows(at) == 15
     # escaping: table is HTML, so file-derived text must be escaped
     assert "<script" not in md
     # filters
-    at.selectbox(key="f_type").set_value("duplicate_line").run()
+    at.selectbox(key="f_type_en").set_value("duplicate_line").run()
     assert not at.exception and _table_rows(at) == 2
-    at.radio(key="f_dir").set_value("pos").run()
+    at.radio(key="f_dir_en").set_value("pos").run()
     assert not at.exception and any("No issues match" in w.value for w in at.warning)
     # PT toggle
     at.radio(key="lang").set_value("PT").run()
     md = _md(at)
     assert not at.exception and "1.088,96 € a regularizar a seu favor" in md and "15 divergências" in md
     assert "outubro de 2026" in md
+    # filters re-render in PT with their defaults (no stale EN state)
+    assert at.selectbox(key="f_type_pt").value is None and at.radio(key="f_dir_pt").value == "all"
+    # email edits survive the language switch (key has no language)
+    at.text_area[0].set_value("EDITADO").run()
+    at.radio(key="lang").set_value("EN").run()
+    assert at.text_area[0].value == "EDITADO"
     # reset
     at.button(key="btn_new").click().run()
     assert not at.exception and not at.tabs

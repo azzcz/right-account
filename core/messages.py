@@ -73,6 +73,10 @@ PATTERNS: list[tuple[str, str]] = [
     (rf"^{_X}: ficheiro excede 10 MB e foi ignorado\.$", r"\1: file exceeds 10 MB and was skipped."),
     (rf"^{_X}: tipo de ficheiro não suportado \(use PDF, XLSX ou CSV\); ignorado\.$",
      r"\1: unsupported file type (use PDF, XLSX or CSV); skipped."),
+    (rf"^Pedido demasiado grande \(máximo {_X} MB no total, 10 MB por ficheiro\)\.$",
+     r"Request too large (maximum \1 MB in total, 10 MB per file)."),
+    (rf"^Processamento excedeu {_X}s e foi cancelado\. Tente com menos ficheiros\.$",
+     r"Processing exceeded \1 s and was cancelled. Try with fewer files."),
     (rf"^{_X}: tabela de taxas inválida — usadas as taxas por defeito\.$", r"\1: invalid rate table — default rates used."),
 ]
 _COMPILED = [(re.compile(p, re.S), r) for p, r in PATTERNS]

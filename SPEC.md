@@ -55,3 +55,15 @@ Seed ~12-15 errors across types with ground truth in `data/expected/ground_truth
 - Determinism: same inputs -> same outputs. Logging via `logging` to `logs/app.log`.
 - Security/GDPR: no data leaves the machine unless LLM extractor enabled (show that clearly); uploaded files held in temp dir and deleted after run.
 - Run: `make api`, `make app`, `make test`, `make eval` (scores reconciliation against ground_truth: precision/recall per type).
+
+## Amendments (builder-agent, fix round 2026-11-25; reasons in memory/decisions.md)
+- UI language: English primary, PT-PT toggle. The insurer email draft is always formal PT-PT, with an English preview.
+- Headline = NET (owed to broker − overpaid by insurer) with the gross breakdown beside it.
+- Negative (estorno) statement lines without a receipt: `unknown_policy` with delta 0 (never "owed"), plus a warning.
+- No-receipt-number duplicates are decided after matching; agreed rate comes from the broker's receipt LOB first.
+- Period: statement period = labelled header > period column > majority of row dates > filename. Receipts outside an
+  insurer's statement period are excluded (warning); an insurer whose period has no receipts is not reconciled.
+- Identical or re-uploaded statements are skipped (warning). Receipts deduped on (insurer, receipt no.). 0 receipts = input error.
+- `reconcile(..., allow_llm=False)` by default; the API takes an explicit `allow_llm` form field. LLM output is validated
+  against the source text. `run_id` is random; `input_hash` gives determinism.
+- Deployment: `RUN_MODE=embedded|api` (embedded default without `API_URL`), see DEPLOY.md.

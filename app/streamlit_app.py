@@ -55,7 +55,7 @@ T = {
         "lines_s": "linha conferida", "lines_p": "linhas conferidas",
         "before": "À mão", "after": "Com o Conta Certa",
         "review": "para rever", "lines_word": "linhas", "per_line": "linha",
-        "fuzzy": "correspondências aproximadas (apólice escrita de outra forma) — não são erros",
+        "fuzzy": "apólices escritas de outra forma, associadas automaticamente (não são erros)",
         "fz_stmt": "Apólice no extrato", "fz_rec": "Apólice nos recibos", "fz_score": "Semelhança do nome (%)",
         "warnings_imp": "Atenção antes de faturar",
         "warnings_other": "Outras notas",
@@ -64,6 +64,16 @@ T = {
         "dir_all": "Tudo", "dir_pos": "A seu favor", "dir_neg": "A favor da seg.",
         "table": "Divergências",
         "pick": "Ver detalhe e evidência da divergência",
+        "under_1s": "menos de 1 s", "result_aria": "Resultado da conferência",
+        "ba_aria": "Antes e depois", "estimate": "estimativa", "to_check": "a conferir", "issue_word": "divergência",
+        "legend": "Coluna «A seu favor»: + = a seguradora deve-lhe · − = a seguradora pagou a mais. Ordenado pelo valor.",
+        "table_aria": "Tabela de divergências; escolha uma abaixo para ver o detalhe",
+        "preview_note": "",
+        "copy_aria": "Copiar o email em português para",
+        "hero_title": "Confira cada extrato de comissões contra os recibos que cobrou — em segundos.",
+        "hero_demo": "▶ Ver a demonstração de outubro (5 seguradoras, 216 recibos)",
+        "hero_own": "Ou carregue os seus ficheiros abaixo.",
+
         "email_preview": "",
         "col_ins": "Seguradora", "col_type": "Tipo", "col_pol": "Apólice", "col_rec": "Recibo",
         "col_client": "Tomador", "col_exp": "Devido", "col_act": "Pago", "col_delta": "A seu favor",
@@ -120,7 +130,7 @@ T = {
         "lines_s": "line checked", "lines_p": "lines checked",
         "before": "By hand", "after": "With Conta Certa",
         "review": "to review", "lines_word": "lines", "per_line": "line",
-        "fuzzy": "approximate matches (policy written differently) — not errors",
+        "fuzzy": "policies written differently, matched automatically (not errors)",
         "fz_stmt": "Policy on statement", "fz_rec": "Policy in receipts", "fz_score": "Name similarity (%)",
         "warnings_imp": "Check before invoicing",
         "warnings_other": "Other notes",
@@ -129,7 +139,17 @@ T = {
         "dir_all": "Everything", "dir_pos": "In your favour", "dir_neg": "Insurer's favour",
         "table": "Issues",
         "pick": "Show details and evidence for issue",
-        "email_preview": "English translation (for reference only — the email is sent in Portuguese)",
+        "under_1s": "under 1 s", "result_aria": "Reconciliation result",
+        "ba_aria": "Before and after", "estimate": "estimate", "to_check": "to check", "issue_word": "issue",
+        "legend": "“In your favour”: + = the insurer owes you · − = the insurer overpaid you. Sorted by amount.",
+        "table_aria": "Issues table; choose one below to read its details",
+        "preview_note": "The insurer receives the Portuguese version on the left.",
+        "copy_aria": "Copy the Portuguese email for",
+        "hero_title": "Check every insurer commission statement against the receipts you collected — in seconds.",
+        "hero_demo": "▶ Run the October demo (5 insurers, 216 receipts)",
+        "hero_own": "Or upload your own files below.",
+
+        "email_preview": "English preview (for you, not sent)",
         "col_ins": "Insurer", "col_type": "Type", "col_pol": "Policy", "col_rec": "Receipt",
         "col_client": "Client", "col_exp": "Due", "col_act": "Paid", "col_delta": "In your favour",
         "col_sev": "Severity",
@@ -141,7 +161,7 @@ T = {
         "invoice_help": "Commission invoice to issue to the insurer (DL 28/2019) = statement total. "
                         "Differences are claimed separately in the email.",
         "receive": "Owed to you", "paid_more": "Overpaid",
-        "email": "Email draft to the insurer — Portuguese, as sent (editable)",
+        "email": "Email to the insurer — Portuguese (PT-PT), editable",
         "copy": "Copy email", "copied": "Copied ✓",
         "open_mail": "Open in email app",
         "download_email": "Download (.txt)",
@@ -218,60 +238,82 @@ def run_backend(statements=None, receipts=None, rates=None) -> tuple[Reconciliat
 
 
 # ------------------------------------------------------------------ styling
-def inject_css(t: dict) -> None:
-    """Deliberate visual system: one green brand colour, neutral greys with >= 4.5:1 contrast, tabular numbers,
-    visible keyboard focus, cards with consistent radius/spacing. Uploader chrome translated (Streamlit has no i18n)."""
+def inject_css(t: dict, lang: str) -> None:
+    """Deliberate visual system (see audits/demo_a11y_recommendations.md §3): one brand green, neutral inks with
+    >= 7:1 contrast for text, 3.6:1 field/card borders (WCAG 1.4.11), tabular numerals, 8 px spacing grid,
+    visible 3 px focus ring with white gap (WCAG 2.4.7), big projector-readable headline."""
+    uploader_pt = ""
+    if lang == "pt":  # Streamlit's uploader chrome is English-only; translate it in PT mode only (WCAG 2.5.3)
+        uploader_pt = f"""
+        [data-testid="stFileUploaderDropzoneInstructions"] span {{ display:none; }}
+        [data-testid="stFileUploaderDropzoneInstructions"] > div::after {{ content:"{t['drop']}"; color:var(--ink); }}
+        [data-testid="stFileUploaderDropzone"] button [data-testid="stMarkdownContainer"] p {{ display:none; }}
+        [data-testid="stFileUploaderDropzone"] button [data-testid="stMarkdownContainer"]::after {{ content:"{t['browse']}"; font-size:1rem; }}
+        """
     st.markdown(
         f"""
         <style>
-        :root {{ --cc-green:#0b5d3b; --cc-green-dark:#0b3d2e; --cc-tint:#f1f8f4; --cc-line:#cfe0d6;
-                 --cc-text:#111827; --cc-muted:#374151; --cc-neg:#9a3412; }}
-        html, body, [class*="st-"] {{ font-feature-settings: "tnum" 1, "lnum" 1; }}
-        .block-container {{ padding-top: 1rem; padding-bottom: 2rem; max-width: 1220px; }}
-        h2, h3 {{ color: var(--cc-text); letter-spacing: -0.01em; }}
-        .cc-top {{ display:flex; gap:.8rem; align-items:center; margin:0 0 .6rem 0; }}
-        .cc-logo {{ display:inline-flex; align-items:center; justify-content:center; width:2.6rem; height:2.6rem;
-                    border-radius:.7rem; background:var(--cc-green); color:#fff; font-weight:800; font-size:1rem; }}
-        .cc-brand {{ font-size:1.5rem; font-weight:800; color:var(--cc-green-dark); line-height:1.1; }}
-        .cc-tag {{ font-size:1rem; color:var(--cc-muted); }}
-        .cc-box {{ border:2px solid var(--cc-green); border-radius:16px; padding:1rem 1.35rem; background:var(--cc-tint); }}
-        .cc-headline {{ font-size:2.75rem; font-weight:800; line-height:1.08; color:var(--cc-green-dark); margin:0; }}
-        .cc-headline.neg {{ color:var(--cc-neg); }}
-        .cc-break {{ font-size:1.1rem; color:var(--cc-text); margin-top:.45rem; }}
-        .cc-meta {{ font-size:1rem; color:var(--cc-muted); margin-top:.3rem; }}
-        .cc-ba {{ border:1px solid var(--cc-line); border-radius:16px; padding:1rem 1.2rem; background:#fff;
-                  font-size:1.05rem; color:var(--cc-text); line-height:1.6; }}
-        .cc-ba .big {{ font-size:1.5rem; font-weight:800; color:var(--cc-green-dark); }}
-        .cc-ba .old {{ font-size:1.25rem; font-weight:700; color:var(--cc-muted); text-decoration:line-through; }}
-        .cc-note {{ font-size:.95rem; color:var(--cc-muted); margin:.15rem 0 .4rem 0; }}
-        .cc-label {{ font-size:.9rem; color:var(--cc-text); margin-bottom:.35rem; }}
-        .cc-preview {{ white-space:pre-wrap; border:1px dashed var(--cc-line); border-radius:10px; padding:.75rem .9rem;
-                       background:#fafafa; color:var(--cc-text); font-size:.92rem; max-height:360px; overflow:auto; }}
-        .cc-footer {{ font-size:.92rem; color:var(--cc-muted); border-top:1px solid #d1d5db; padding-top:.8rem; margin-top:2rem; }}
-        .cc-table-wrap {{ overflow-x:auto; border:1px solid var(--cc-line); border-radius:12px; margin:.4rem 0 .8rem 0; }}
-        .cc-table-wrap:focus-visible {{ outline:3px solid var(--cc-green); outline-offset:2px; }}
-        table.cc-table {{ width:100%; border-collapse:collapse; font-size:.97rem; color:var(--cc-text); }}
-        .cc-table th {{ background:var(--cc-tint); text-align:left; font-weight:700; padding:.55rem .7rem;
-                        border-bottom:1px solid var(--cc-line); white-space:nowrap; }}
-        .cc-table td {{ padding:.5rem .7rem; border-bottom:1px solid #e5e7eb; vertical-align:top; }}
-        .cc-table tbody tr:nth-child(even) td {{ background:#fbfdfc; }}
+        :root {{ --ink:#111827; --ink2:#374151; --ink3:#4B5563; --brand9:#0B3D2E; --brand7:#0E6B47; --brand05:#E7F3EC;
+                 --surface:#F4F8F5; --line:#7A8A82; --hair:#D7E2DC; --accent:#FBBF24; --against:#9A3412; }}
+        html, body, [class*="st-"] {{ font-feature-settings:"tnum" 1, "lnum" 1; }}
+        .block-container {{ padding-top:.9rem; padding-bottom:2rem; max-width:1200px; }}
+        h1, h2, h3 {{ color:var(--ink); letter-spacing:-.01em; }}
+        h2, h3 {{ font-size:1.45rem !important; font-weight:700 !important; margin-top:1.2rem !important; }}
+        .cc-top {{ display:flex; gap:.8rem; align-items:center; margin:0 0 .5rem 0; }}
+        .cc-logo {{ display:inline-flex; align-items:center; justify-content:center; width:2.7rem; height:2.7rem;
+                    border-radius:12px; background:var(--brand9); color:#fff; font-weight:800; font-size:1rem; flex:none; }}
+        div.cc-brand {{ font-size:1.75rem; font-weight:800; color:var(--brand9); margin:0; padding:0; line-height:1.1; }}
+        .cc-tag {{ font-size:1rem; color:var(--ink2); }}
+        .cc-hero {{ font-size:1.3rem; font-weight:600; color:var(--ink); margin:.6rem 0 .8rem 0; max-width:52rem; }}
+        .cc-box {{ background:var(--surface); border:1px solid var(--line); border-left:6px solid var(--accent);
+                   border-radius:14px; padding:1.1rem 1.4rem; box-shadow:0 1px 2px rgba(17,24,39,.06); }}
+        .cc-kicker {{ font-size:.82rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ink2); }}
+        .cc-amount {{ font-size:clamp(2.6rem,5.2vw,4rem); font-weight:800; line-height:1; color:var(--brand9);
+                      font-variant-numeric:tabular-nums; letter-spacing:-.02em; margin:.35rem 0 .45rem 0;
+                      overflow-wrap:normal; word-break:normal; }}
+        .cc-amount.neg {{ color:var(--against); }}
+        .cc-break {{ font-size:1.08rem; color:var(--ink); }}
+        .cc-meta {{ font-size:1rem; color:var(--ink2); margin-top:.3rem; }}
+        .cc-sr, .sr-only {{ position:absolute !important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);
+                            white-space:nowrap; }}
+        .cc-ba {{ border:1px solid var(--line); border-radius:14px; padding:1.1rem 1.3rem; background:#fff;
+                  display:grid; grid-template-columns:1fr 1fr; gap:.6rem 1.2rem; box-shadow:0 1px 2px rgba(17,24,39,.06); }}
+        .cc-ba .lbl {{ font-size:.8rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ink2); }}
+        .cc-ba .num {{ font-size:2.35rem; font-weight:800; line-height:1.05; font-variant-numeric:tabular-nums; margin:.2rem 0; }}
+        .cc-ba .before .num {{ color:var(--ink2); }} .cc-ba .after .num {{ color:var(--brand9); }}
+        .cc-ba .sub {{ font-size:.95rem; color:var(--ink); }}
+        .cc-ba .foot {{ grid-column:1/-1; font-size:.88rem; color:var(--ink3); border-top:1px solid var(--hair); padding-top:.45rem; }}
+        .cc-note {{ font-size:.95rem; color:var(--ink3); margin:.15rem 0 .45rem 0; }}
+        .cc-label {{ font-size:.9rem; color:var(--ink); margin-bottom:.35rem; }}
+        .cc-preview {{ border:1px dashed var(--line); border-radius:10px; padding:.8rem 1rem; background:#FCFCFB;
+                       color:var(--ink); font-size:.95rem; line-height:1.5; max-height:390px; overflow:auto; }}
+        .cc-footer {{ display:block; font-size:.9rem; color:var(--ink3); border-top:1px solid var(--hair);
+                      padding-top:.8rem; margin-top:2rem; }}
+        .cc-table-wrap {{ overflow-x:auto; border:1px solid var(--line); border-radius:12px; margin:.3rem 0 .9rem 0; }}
+        table.cc-table {{ width:100%; border-collapse:collapse; font-size:1rem; color:var(--ink); }}
+        .cc-table th {{ background:var(--surface); text-align:left; font-weight:700; padding:.6rem .75rem;
+                        border-bottom:1px solid var(--line); white-space:nowrap; }}
+        .cc-table td {{ padding:.5rem .75rem; border-bottom:1px solid var(--hair); vertical-align:top; }}
+        .cc-table tbody tr:nth-child(even) td {{ background:#FAFCFB; }}
         .cc-table .num {{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }}
         .cc-table .mono {{ font-variant-numeric:tabular-nums; white-space:nowrap; }}
-        .cc-table .pos {{ color:var(--cc-green-dark); }}
-        .cc-table .neg {{ color:var(--cc-neg); }}
+        .cc-table .pos {{ color:var(--brand9); }} .cc-table .neg {{ color:var(--against); }}
         .cc-table .sev {{ white-space:nowrap; }}
-        .sr-only {{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }}
-        div[data-testid="stMetricValue"] {{ font-size:1.45rem; font-variant-numeric:tabular-nums; }}
-        div[data-testid="stMetricLabel"] p {{ color:var(--cc-muted); }}
-        button:focus-visible, a:focus-visible, [role="tab"]:focus-visible, input:focus-visible, textarea:focus-visible,
-        [role="radio"]:focus-visible, summary:focus-visible {{ outline:3px solid var(--cc-green) !important; outline-offset:2px; }}
-        .stButton button, .stDownloadButton button, .stLinkButton a {{ border-radius:10px; font-weight:600; }}
-        /* Uploader chrome translated: hide default texts/icons, show ours */
-        [data-testid="stFileUploaderDropzoneInstructions"] span,
-        [data-testid="stFileUploaderDropzoneInstructions"] small {{ display:none; }}
-        [data-testid="stFileUploaderDropzoneInstructions"] > div::after {{ content:"{t['drop']}"; font-size:1rem; color:var(--cc-text); }}
-        [data-testid="stFileUploaderDropzone"] button > * {{ display:none !important; }}
-        [data-testid="stFileUploaderDropzone"] button::after {{ content:"{t['browse']}"; font-size:1rem; }}
+        div[data-testid="stMetricValue"] {{ font-size:1.5rem; font-variant-numeric:tabular-nums; color:var(--ink); }}
+        div[data-testid="stMetricLabel"] p {{ color:var(--ink2); }}
+        [data-testid="stTextArea"] textarea {{ font-size:1rem !important; line-height:1.5 !important; }}
+        [data-baseweb="select"] > div, [data-baseweb="textarea"], [data-baseweb="input"] {{
+            border:1px solid var(--line) !important; background:#FFFFFF !important; }}
+        [data-testid="stFileUploaderDropzone"] {{ border:1px dashed var(--line) !important; background:var(--surface) !important; }}
+        .stButton button[kind="secondary"], .stDownloadButton button, .stLinkButton a {{ border:1px solid var(--line) !important; }}
+        .stButton button, .stDownloadButton button, .stLinkButton a {{ border-radius:10px; font-weight:600; min-height:2.6rem; }}
+        [data-testid="stVerticalBlockBorderWrapper"] {{ border-color:var(--line) !important; }}
+        [data-testid="stTab"][aria-selected="true"] p {{ font-weight:700; }}
+        *:focus-visible {{ outline:3px solid var(--brand9) !important; outline-offset:2px !important;
+                           box-shadow:0 0 0 2px #fff !important; }}
+        [data-baseweb="select"] > div:focus-within, [data-baseweb="textarea"]:focus-within {{
+            outline:3px solid var(--brand9); outline-offset:2px; }}
+        {uploader_pt}
         </style>
         """,
         unsafe_allow_html=True,
@@ -282,11 +324,11 @@ def note(text: str) -> None:
     st.markdown(f"<div class='cc-note'>{text}</div>", unsafe_allow_html=True)
 
 
-def copy_button(text: str, label: str, done: str) -> None:
+def copy_button(text: str, label: str, done: str, aria: str = "") -> None:
     safe = json.dumps(text).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     st.iframe(
-        f"""<button id="b" style="font: 15px sans-serif; padding: 7px 14px; border-radius: 8px; border: 1px solid #0b5d3b;
-        background:#0b5d3b; color:#fff; cursor:pointer">{label}</button>
+        f"""<button id="b" aria-label="{html.escape(aria or label)}" style="font: 15px sans-serif; padding: 7px 14px; border-radius: 8px; border: 1px solid #0E6B47;
+        background:#0E6B47; color:#fff; cursor:pointer; font-weight:600">{label}</button>
         <script>
         const t = {safe};
         document.getElementById('b').onclick = async () => {{
@@ -313,28 +355,37 @@ def render_result(res: ReconciliationResult, t: dict, lang: str, fell_back: bool
     owed, over = res.totals.owed_to_broker, res.totals.overpaid_by_insurer
     net = owed - over
     head_cls, head_txt = ("", t["net_pos"]) if net > 0 else (("neg", t["net_neg"]) if net < 0 else ("", t["net_zero"]))
-    c_head, c_ba = st.columns([3, 2])
+    per = fmt.period_label(res.period, lang)
+    manual_h = n_lines * settings.MANUAL_MIN_PER_LINE / 60
+    review_min = max(1, round(n_issues * settings.REVIEW_MIN_PER_ISSUE))
+    mpl = fmt.number(settings.MANUAL_MIN_PER_LINE, 1, lang)
+    mpi = fmt.number(settings.REVIEW_MIN_PER_ISSUE, 2, lang).rstrip("0").rstrip(",.")
+    run_s = t["under_1s"] if elapsed_s < 1 else fmt.seconds(elapsed_s, lang)
+    c_head, c_ba = st.columns([1.15, 1])
     with c_head:
         st.markdown(
-            f"""<div class="cc-box" role="status" aria-live="polite">
-            <div class="cc-headline {head_cls}" data-testid="cc-headline">{E(abs(net))} {head_txt}</div>
+            f"""<section class="cc-box" role="status" aria-live="polite" aria-label="{html.escape(t['result_aria'])}">
+            <div class="cc-kicker">{head_txt} · {per}</div>
+            <div class="cc-amount {head_cls}" data-testid="cc-headline">{E(abs(net))}</div>
+            <div class="cc-sr">{E(abs(net))} {head_txt}</div>
             <div class="cc-break"><b>{E(owed)}</b> {t['owed']} · <b>{E(over)}</b> {t['overpaid']}</div>
             <div class="cc-meta">{fmt.plural(n_issues, t['issues_s'], t['issues_p'])} ·
             {fmt.plural(n_lines, t['lines_s'], t['lines_p'])} ·
-            {fmt.plural(len(res.insurers), t['ins_s'], t['ins_p'])} · {fmt.period_label(res.period, lang)}</div></div>""",
+            {fmt.plural(len(res.insurers), t['ins_s'], t['ins_p'])}</div></section>""",
             unsafe_allow_html=True,
         )
     with c_ba:
-        manual_h = n_lines * settings.MANUAL_MIN_PER_LINE / 60
-        review_min = max(1, round(n_issues * settings.REVIEW_MIN_PER_ISSUE))
-        mpl = fmt.number(settings.MANUAL_MIN_PER_LINE, 1, lang)
         st.markdown(
-            f"""<div class="cc-ba" data-testid="cc-before-after">
-            {t['before']}: <span class="old">~{fmt.hours(manual_h, lang)}</span>
-            <span class="cc-note">({n_lines} {t['lines_word']} × {mpl} min)</span><br/>
-            {t['after']}: <span class="big">{fmt.seconds(elapsed_s, lang)}</span>
-            + ~{review_min} min {t['review']} {fmt.plural(n_issues, t['issues_s'], t['issues_p'])}<br/>
-            <span class="cc-note">{mpl} min/{t['per_line']}: <i>{t['est']}</i></span></div>""",
+            f"""<section class="cc-ba" data-testid="cc-before-after" aria-label="{html.escape(t['ba_aria'])}">
+            <div class="before"><div class="lbl">{t['before']} ({t['estimate']}*)</div>
+              <div class="num">~{fmt.hours(manual_h, lang)}</div>
+              <div class="sub">{n_lines} {t['lines_word']} × {mpl} min</div></div>
+            <div class="after"><div class="lbl">{t['after']}</div>
+              <div class="num">~{review_min + 1} min</div>
+              <div class="sub">{run_s} {t['to_check']} + ~{review_min} min {t['review']}
+              {fmt.plural(n_issues, t['issues_s'], t['issues_p'])}</div></div>
+            <div class="foot">* {mpl} min/{t['per_line']} · {mpi} min/{t['issue_word']}: {t['est']}</div>
+            </section>""",
             unsafe_allow_html=True,
         )
     note(t["privacy"] if not res.llm_enabled else t["llm_on"])
@@ -349,7 +400,7 @@ def render_result(res: ReconciliationResult, t: dict, lang: str, fell_back: bool
                 st.markdown(f"- {w}")
 
     # ---------------- discrepancies
-    st.subheader(t["table"])
+    st.subheader(t["table"], anchor=False)
     if not res.discrepancies:
         st.success("✅ " + t["no_issues"])
     else:
@@ -357,27 +408,32 @@ def render_result(res: ReconciliationResult, t: dict, lang: str, fell_back: bool
         types = sorted({d.type for d in res.discrepancies}, key=lambda x: labels[x])
         f1, f2, f3 = st.columns([1, 1, 1.5])
         sel_ins = f1.selectbox(t["filters_ins"], [None] + insurers, format_func=lambda x: t["all_f"] if x is None else x,
-                               key="f_ins")
+                               key=f"f_ins_{lang}")
         sel_type = f2.selectbox(t["filters_type"], [None] + types,
-                                format_func=lambda x: t["all_m"] if x is None else labels[x], key="f_type")
-        sel_dir = f3.radio(t["filters_dir"], ["all", "pos", "neg"], horizontal=True, key="f_dir",
+                                format_func=lambda x: t["all_m"] if x is None else labels[x], key=f"f_type_{lang}")
+        sel_dir = f3.radio(t["filters_dir"], ["all", "pos", "neg"], horizontal=True, key=f"f_dir_{lang}",
                            format_func=lambda x: t[f"dir_{x}"])
         rows = [d for d in res.discrepancies
                 if (sel_ins is None or d.insurer == sel_ins) and (sel_type is None or d.type == sel_type)
                 and (sel_dir == "all" or (sel_dir == "pos" and d.delta > 0) or (sel_dir == "neg" and d.delta < 0))]
+        rows.sort(key=lambda d: (-abs(d.delta), d.insurer, d.policy_number))
         if not rows:
             st.warning(t["no_match_filter"])
         else:
+            note(t["legend"])
             st.markdown(issues_table(rows, t, labels, lang), unsafe_allow_html=True)
             opts = list(range(len(rows)))
             pick = st.selectbox(
-                t["pick"], opts, key="pick",
+                t["pick"], opts, key=f"pick_{lang}",
                 format_func=lambda i: f"{i + 1}. {rows[i].insurer} · {labels[rows[i].type]} · {rows[i].policy_number} · "
                                       f"{E(rows[i].delta, signed=True)}")
             d = rows[pick if pick is not None and pick < len(rows) else 0]
             with st.container(border=True):
                 st.markdown(f"**{labels[d.type]} · {d.insurer} · {d.policy_number} · "
                             f"{E(d.delta, signed=True)}** ({t['sev'][d.severity]})")
+                st.markdown(f"**{t['col_rec']}:** {d.receipt_number or '—'} · **{t['col_exp']}:** "
+                            f"{E(d.expected) if d.expected is not None else '—'} · **{t['col_act']}:** "
+                            f"{E(d.actual) if d.actual is not None else '—'}")
                 st.markdown(f"**{t['what']}:** " + (d.explanation_pt if lang == "pt" else d.explanation_en))
                 st.markdown(f"**{t['todo']}:** " + actions[d.type])
                 st.markdown(f"**{t['evidence']}:**\n" + "\n".join(f"- `{evidence_text(e, lang)}`" for e in d.evidence))
@@ -391,8 +447,8 @@ def render_result(res: ReconciliationResult, t: dict, lang: str, fell_back: bool
 
     # ---------------- per insurer
     if res.insurers:
-        st.subheader(t["per_insurer"])
-        tabs = st.tabs([f"{s.insurer} ({s.discrepancy_count})" for s in res.insurers])
+        st.subheader(t["per_insurer"], anchor=False)
+        tabs = st.tabs([f"{s.insurer} · {E(s.net_claim, signed=True)}" for s in res.insurers])
         for tab, s in zip(tabs, res.insurers):
             with tab:
                 a, b, c, dcol = st.columns(4)
@@ -403,11 +459,11 @@ def render_result(res: ReconciliationResult, t: dict, lang: str, fell_back: bool
                 dcol.metric(t["invoice"], E(s.invoice_amount), help=t["invoice_help"])
                 note(f"{t['files']}: {', '.join(s.statement_files)} · "
                      f"{fmt.plural(s.line_count, t['lines_s'], t['lines_p'])}")
-                key = f"email_pt_{res.run_id}_{s.insurer}"
+                key = f"email_{res.run_id}_{s.insurer}"
                 if lang == "pt":
                     text = st.text_area(t["email"], value=s.email_draft_pt, height=330, key=key)
                 else:
-                    ce, cp = st.columns(2)
+                    ce, cp = st.columns([3, 2])
                     with ce:
                         text = st.text_area(t["email"], value=s.email_draft_pt, height=360, key=key)
                     with cp:
@@ -415,11 +471,12 @@ def render_result(res: ReconciliationResult, t: dict, lang: str, fell_back: bool
                         prev = html.escape(s.email_draft_en).replace("\n", "<br/>")
                         st.markdown(f"<div class='cc-preview' role='region' aria-label='{t['email_preview']}'>"
                                     f"{prev}</div>", unsafe_allow_html=True)
+                        note(t["preview_note"])
                 subject, _, body = text.partition("\n\n")
                 subject = subject.replace("Assunto: ", "").replace("Subject: ", "")
                 b1, b2, b3 = st.columns([1, 1.3, 1])
                 with b1:
-                    copy_button(text, t["copy"], t["copied"])
+                    copy_button(text, t["copy"], t["copied"], f"{t['copy_aria']} {s.insurer}")
                 b2.link_button(t["open_mail"], f"mailto:?subject={quote(subject)}&body={quote(body)}")
                 b3.download_button(t["download_email"], text.encode("utf-8"),
                                    file_name=f"email_{s.insurer.split()[0].lower()}_{s.period}.txt",
@@ -444,24 +501,22 @@ def evidence_text(e: str, lang: str) -> str:
 
 
 def issues_table(rows, t: dict, labels: dict, lang: str) -> str:
-    """Real <table> (screen-reader friendly, tabular numbers, sign + words, never colour alone). All file-derived
-    text is HTML-escaped."""
+    """Real <table> (screen-reader friendly, tabular numbers, sign + words, never colour alone). Columns kept to
+    what fits at 1280 px; receipt/due/paid are in the detail panel. All file-derived text is HTML-escaped."""
     esc = html.escape
-    head = "".join(f"<th scope='col'{' class=num' if n else ''}>{esc(h)}</th>" for h, n in [
-        ("#", True), (t["col_ins"], False), (t["col_type"], False), (t["col_pol"], False), (t["col_rec"], False),
-        (t["col_exp"], True), (t["col_act"], True), (t["col_delta"], True), (t["col_sev"], False)])
+    cols = [("#", "num"), (t["col_ins"], ""), (t["col_type"], ""), (t["col_delta"], "num"), (t["col_pol"], ""),
+            (t["col_client"], ""), (t["col_sev"], "")]
+    head = "".join(f"<th scope='col' class='{c}'>{esc(h)}</th>" for h, c in cols)
     body = []
     for i, d in enumerate(rows, 1):
         cls = "pos" if d.delta > 0 else ("neg" if d.delta < 0 else "zero")
         body.append(
             f"<tr><td class='num'>{i}</td><td>{esc(d.insurer)}</td><td>{esc(labels[d.type])}</td>"
-            f"<td class='mono'>{esc(d.policy_number)}</td><td class='mono'>{esc(d.receipt_number or '—')}</td>"
-            f"<td class='num'>{fmt.eur(d.expected, lang) if d.expected is not None else '—'}</td>"
-            f"<td class='num'>{fmt.eur(d.actual, lang) if d.actual is not None else '—'}</td>"
             f"<td class='num {cls}'><b>{fmt.eur(d.delta, lang, signed=True)}</b></td>"
+            f"<td class='mono'>{esc(d.policy_number)}</td><td class='client'>{esc(d.client_name)}</td>"
             f"<td class='sev {d.severity}'>{esc(t['sev'][d.severity])}</td></tr>")
-    return (f"<div class='cc-table-wrap' tabindex='0' role='region' aria-label='{esc(t['table'])}'>"
-            f"<table class='cc-table'><caption class='sr-only'>{esc(t['table'])}</caption>"
+    return (f"<div class='cc-table-wrap' tabindex='0' role='region' aria-label='{esc(t['table_aria'])}'>"
+            f"<table class='cc-table'><caption class='cc-sr'>{esc(t['table_aria'])}</caption>"
             f"<thead><tr>{head}</tr></thead><tbody>{''.join(body)}</tbody></table></div>")
 
 
@@ -488,7 +543,7 @@ def do_run(t: dict, demo: bool, stm_files=None, rec_file=None, rates_file=None) 
             st.session_state.pop("result", None)
 
 
-def upload_section(t: dict) -> None:
+def upload_section(t: dict, with_demo: bool = True) -> None:
     c1, c2 = st.columns([3, 2])
     with c1:
         stm_files = st.file_uploader(t["statements"], type=["pdf", "xlsx", "csv"], accept_multiple_files=True,
@@ -500,8 +555,8 @@ def upload_section(t: dict) -> None:
         rates_file = st.file_uploader(t["rates"], type=["json"], key="up_rates")
         note(t["rates_help"])
     b1, b2, _ = st.columns([1, 1, 2])
-    run_clicked = b1.button(t["run"], type="primary", key="btn_run", width="stretch")
-    demo_clicked = b2.button("▶ " + t["demo"], key="btn_demo", width="stretch")
+    run_clicked = b1.button(t["run"], type="primary" if not with_demo else "secondary", key="btn_run", width="stretch")
+    demo_clicked = b2.button("▶ " + t["demo"], key="btn_demo2", width="stretch") if with_demo else False
     if run_clicked:
         if not stm_files or rec_file is None:
             st.session_state["error"] = t["need_files"]
@@ -514,43 +569,61 @@ def upload_section(t: dict) -> None:
         st.rerun()
 
 
+def set_doc_lang(lang: str) -> None:
+    """WCAG 3.1.1: the document language follows the UI language."""
+    st.iframe(f"<script>try{{parent.document.documentElement.lang='{'pt-PT' if lang == 'pt' else 'en'}';}}catch(e){{}}</script>",
+              height=1)
+
+
 def main() -> None:
-    st.set_page_config(page_title="Conta Certa", page_icon="€", layout="wide")
+    st.set_page_config(page_title="Conta Certa — commission check", page_icon="€", layout="wide")
+    if st.query_params.get("lang", "").lower() == "pt" and "lang" not in st.session_state:
+        st.session_state["lang"] = "PT"
     lang = "pt" if st.session_state.get("lang", "EN") == "PT" else "en"
     t = T[lang]
-    inject_css(t)
+    inject_css(t, lang)
 
-    top_l, top_r = st.columns([6, 1.2])
+    has_result = "result" in st.session_state
+    top_l, top_r = st.columns([5, 1.6])
     with top_l:
         st.markdown(f"""<header class='cc-top'><span class='cc-logo' aria-hidden='true'>€✓</span>
-            <span><span class='cc-brand'>Conta Certa</span><br/><span class='cc-tag'>{t['tagline']}</span></span></header>""",
+            <span><div class='cc-brand' role='heading' aria-level='1'>Conta Certa</div><span class='cc-tag'>{t['tagline']}</span></span></header>""",
                     unsafe_allow_html=True)
     with top_r:
         st.radio("Language / Idioma", ["EN", "PT"], horizontal=True, key="lang")
+        if has_result and st.button(t["new_run"], key="btn_new"):
+            for k in list(st.session_state.keys()):
+                if k not in ("lang", "_auto_demo_done"):
+                    st.session_state.pop(k, None)
+            st.rerun()
 
     # ?demo=1 runs the demo on first load (live pitch safety)
     if st.query_params.get("demo") == "1" and not st.session_state.get("_auto_demo_done"):
         st.session_state["_auto_demo_done"] = True
         do_run(t, True)
+        has_result = "result" in st.session_state
 
     if st.session_state.get("error"):
         st.error("⛔ " + st.session_state["error"])
-    if "result" in st.session_state:
+    if has_result:
         data, fell_back, elapsed = st.session_state["result"]
         render_result(ReconciliationResult.model_validate(data), t, lang, fell_back, elapsed)
-        if st.button(t["new_run"], key="btn_new"):
-            for k in ("result", "error", "up_stm", "up_rec", "up_rates", "tbl"):
-                st.session_state.pop(k, None)
-            st.rerun()
         with st.expander(t["step1_again"], expanded=False):
             upload_section(t)
     else:
-        st.subheader(t["step1"])
-        upload_section(t)
+        # demo-first landing: the demo button is the first control after the language switch
+        st.markdown(f"<p class='cc-hero'>{t['hero_title']}</p>", unsafe_allow_html=True)
+        if st.button(t["hero_demo"], type="primary", key="btn_demo"):
+            do_run(t, True)
+            st.rerun()
+        note(t["hero_own"])
+        st.subheader(t["step1"], anchor=False)
+        upload_section(t, with_demo=False)
         if not st.session_state.get("error"):
             st.info("📂 " + t["need_files"])
 
-    st.markdown(f"<div class='cc-footer'>{t['footer']}</div>", unsafe_allow_html=True)
+    st.markdown(f"<footer class='cc-footer'>{t['footer']}</footer>", unsafe_allow_html=True)
+    set_doc_lang(lang)
 
 
 main()

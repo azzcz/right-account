@@ -116,6 +116,8 @@ button[kind="secondary"]{border:1px solid #7A8A82!important;}
 
 **P1-09 Status, not colour.** Signed amounts already carry "+"/"−". Add the words in the table: "In your favour" header plus a small legend line: "+ = the insurer owes you · − = you were overpaid". Severity stays icon + word.
 
+**P1-10 Evidence and warnings are Portuguese in EN mode.** The detail panel in EN shows `Recibo: recibos_cobrados_2026-10.csv linha 45`, `Extrato: sem linha correspondente`, `Taxa acordada: 8%`. Either add `evidence_en` in core (builder) or map in the UI: "Recibo:"→"Receipt:", "Recibos:"→"Receipts:", "Extrato:"→"Statement:", "linha"→"row", "folha"→"sheet", "página"→"page", "sem linha correspondente"→"no matching line", "sem correspondência"→"no match", "Taxa acordada"→"Agreed rate". The jury will read this panel during the demo.
+
 ### P2 — polish
 
 - **P2-01** Headline mid-word break at 320 px: `.cc-amount,.cc-headline{overflow-wrap:normal;word-break:normal;hyphens:manual}`; the clamp() in P1-01 also fixes it.

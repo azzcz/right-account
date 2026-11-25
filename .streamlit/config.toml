@@ -1,11 +1,12 @@
 [theme]
 base = "light"
-primaryColor = "#0b5d3b"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#eef5f1"
+primaryColor = "#0E6B47"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F8F5"
 textColor = "#111827"
 font = "sans serif"
 baseFontSize = 17
+baseRadius = "10px"
 
 [server]
 maxUploadSize = 10
