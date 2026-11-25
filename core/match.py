@@ -9,6 +9,7 @@ from typing import Optional
 from rapidfuzz import fuzz
 from rapidfuzz.utils import default_process
 
+from . import fmt as _fmt
 from .models import CommissionLine, Discrepancy, FuzzyMatch, MatchStats, Receipt, money
 from .normalize import norm_insurer, norm_policy, norm_text
 from .rates import RateTable
@@ -21,21 +22,12 @@ NAME_SIM_MIN = 85
 
 
 def fmt_eur(d: Optional[Decimal]) -> str:
-    """PT format: 1.234,56 €"""
-    if d is None:
-        return "—"
-    d = money(d)
-    sign = "-" if d < 0 else ""
-    whole, frac = f"{abs(d):.2f}".split(".")
-    whole = f"{int(whole):,}".replace(",", ".")
-    return f"{sign}{whole},{frac} €"
+    """PT format: 1.234,56 € (single formatter lives in core.fmt)."""
+    return _fmt.eur(money(d)) if d is not None else "—"
 
 
 def fmt_pct(r: Optional[Decimal]) -> str:
-    if r is None:
-        return "—"
-    s = f"{(r * 100).quantize(Decimal('0.01'))}".rstrip("0").rstrip(".")
-    return s.replace(".", ",") + "%"
+    return _fmt.pct(r)
 
 
 def name_similarity(a: str, b: str) -> float:
@@ -171,7 +163,7 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
                     ),
                     explanation_en=(
                         f"Duplicate line: receipt {line.receipt_number or line.policy_number} appears more than once in "
-                        f"the statement. Commission of {fmt_eur(amt)} was paid twice (in the insurer's favour)."
+                        f"the statement. Commission of {_fmt.eur(amt, 'en')} was paid twice (in the insurer's favour)."
                     ),
                     evidence=[f"1.ª ocorrência: {first.source_ref}", f"Duplicado: {line.source_ref}"],
                     severity=severity_for(-amt, "duplicate_line"),
@@ -256,7 +248,7 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
                 explanation_pt=(f"Linha duplicada: a apólice {line.policy_number} aparece outra vez com o mesmo prémio "
                                 f"e comissão, sem recibo cobrado que a justifique. {fmt_eur(amt)} pagos em duplicado."),
                 explanation_en=(f"Duplicate line: policy {line.policy_number} appears again with the same premium and "
-                                f"commission and no collected receipt to justify it. {fmt_eur(amt)} paid twice."),
+                                f"commission and no collected receipt to justify it. {_fmt.eur(amt, 'en')} paid twice."),
                 evidence=[f"1.ª ocorrência: {first.source_ref}", f"Duplicado: {line.source_ref}"],
                 severity=severity_for(-amt, "duplicate_line"), statement_premium=line.premium,
                 is_clawback=amt < 0))
@@ -277,7 +269,7 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
                 explanation_pt=(f"Estorno (linha negativa) de {fmt_eur(amt)} na apólice {line.policy_number} "
                                 f"({line.client_name}), sem recibo correspondente nos seus recibos cobrados. Confirme se "
                                 "a anulação é devida. Não é contado como valor a receber."),
-                explanation_en=(f"Clawback (negative line) of {fmt_eur(amt)} on policy {line.policy_number} "
+                explanation_en=(f"Clawback (negative line) of {_fmt.eur(amt, 'en')} on policy {line.policy_number} "
                                 f"({line.client_name}) with no matching collected receipt. Check whether the cancellation "
                                 "is justified. Not counted as owed."),
                 evidence=[f"Extrato: {line.source_ref}", "Recibos: sem correspondência"],
@@ -304,7 +296,7 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
                     ),
                     explanation_en=(
                         f"Policy {line.policy_number} ({line.client_name}) is on the statement with a commission of "
-                        f"{fmt_eur(amt)}, but there is no matching collected receipt in your system. Commission paid "
+                        f"{_fmt.eur(amt, 'en')}, but there is no matching collected receipt in your system. Commission paid "
                         "without a collection is likely to be clawed back by the insurer; confirm before invoicing."
                     ),
                     evidence=[f"Extrato: {line.source_ref}", "Recibos: sem correspondência"],
@@ -372,9 +364,9 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
                         f"paga: {fmt_eur(amt)}."
                     ),
                     explanation_en=(
-                        f"Statement premium ({fmt_eur(line.premium)}) differs from the collected premium "
-                        f"({fmt_eur(rec.premium)}). Commission due on the collected premium at {fmt_pct(rate)}: "
-                        f"{fmt_eur(expected)}; paid: {fmt_eur(amt)}."
+                        f"Statement premium ({_fmt.eur(line.premium, 'en')}) differs from the collected premium "
+                        f"({_fmt.eur(rec.premium, 'en')}). Commission due on the collected premium at {_fmt.pct(rate, 'en')}: "
+                        f"{_fmt.eur(expected, 'en')}; paid: {_fmt.eur(amt, 'en')}."
                     ),
                     evidence=evidence + [ev_rate],
                     severity=severity_for(delta, "premium_mismatch"),
@@ -391,8 +383,8 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
                         f"sobre o prémio de {fmt_eur(rec.premium)}. Devido: {fmt_eur(expected)}; pago: {fmt_eur(amt)}."
                     ),
                     explanation_en=(
-                        f"Rate applied {fmt_pct(line.commission_rate)} instead of the agreed {fmt_pct(rate)} on a "
-                        f"premium of {fmt_eur(rec.premium)}. Due: {fmt_eur(expected)}; paid: {fmt_eur(amt)}."
+                        f"Rate applied {_fmt.pct(line.commission_rate, 'en')} instead of the agreed {_fmt.pct(rate, 'en')} on a "
+                        f"premium of {_fmt.eur(rec.premium, 'en')}. Due: {_fmt.eur(expected, 'en')}; paid: {_fmt.eur(amt, 'en')}."
                     ),
                     evidence=evidence + [ev_rate, f"Taxa no extrato: {fmt_pct(line.commission_rate)}"],
                     severity=severity_for(delta, "rate_mismatch"),
@@ -408,12 +400,12 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
                         id=_did("amount_mismatch", k, line.policy_number, rec.receipt_number, line.source_ref),
                         type="amount_mismatch",
                         explanation_pt=(
-                            f"Comissão paga {fmt_eur(amt)} não corresponde a {fmt_pct(used_rate)} × "
-                            f"{fmt_eur(line.premium)} = {fmt_eur(expected)}."
+                            f"Comissão paga {fmt_eur(amt)} não corresponde à comissão devida: taxa acordada {fmt_pct(rate)} × "
+                            f"prémio cobrado {fmt_eur(rec.premium)} = {fmt_eur(expected)}."
                         ),
                         explanation_en=(
-                            f"Commission paid {fmt_eur(amt)} does not equal {fmt_pct(used_rate)} × "
-                            f"{fmt_eur(line.premium)} = {fmt_eur(expected)}."
+                            f"Commission paid {_fmt.eur(amt, 'en')} does not equal the commission due: agreed rate "
+                            f"{_fmt.pct(rate, 'en')} × collected premium {_fmt.eur(rec.premium, 'en')} = {_fmt.eur(expected, 'en')}."
                         ),
                         evidence=evidence + [ev_rate],
                         severity=severity_for(delta, "amount_mismatch"),
@@ -455,8 +447,8 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
                 ),
                 explanation_en=(
                     f"Receipt {r.receipt_number} (policy {r.policy_number}, {r.client_name}) collected on "
-                    f"{r.collected_date.isoformat()} with premium {fmt_eur(r.premium)} is not on the statement. "
-                    f"Missing commission: {fmt_pct(rate)} × {fmt_eur(r.premium)} = {fmt_eur(expected)}."
+                    f"{r.collected_date.strftime('%d %b %Y')} with premium {_fmt.eur(r.premium, 'en')} is not on the statement. "
+                    f"Missing commission: {_fmt.pct(rate, 'en')} × {_fmt.eur(r.premium, 'en')} = {_fmt.eur(expected, 'en')}."
                 ),
                 evidence=[f"Recibo: {r.source_ref}", "Extrato: sem linha correspondente", f"Taxa acordada: {fmt_pct(rate)}"],
                 severity=severity_for(expected, "missing_commission"),

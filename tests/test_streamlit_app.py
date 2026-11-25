@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 
 import pytest
@@ -10,43 +9,84 @@ APP = str(Path(__file__).resolve().parent.parent / "app" / "streamlit_app.py")
 needs_data = pytest.mark.skipif(not (DATA_RAW / "recibos_cobrados_2026-10.csv").exists(), reason="no data")
 
 
-@pytest.fixture(autouse=True)
-def no_api(monkeypatch):
-    # point at a closed port so the app exercises the in-process fallback
-    monkeypatch.setenv("API_URL", "http://127.0.0.1:9")
+@pytest.fixture
+def embedded(monkeypatch):
+    monkeypatch.delenv("API_URL", raising=False)
+    monkeypatch.delenv("RUN_MODE", raising=False)
+
+
+@pytest.fixture
+def api_down(monkeypatch):
+    monkeypatch.setenv("API_URL", "http://127.0.0.1:9")  # closed port: API configured but failing
+    monkeypatch.delenv("RUN_MODE", raising=False)
 
 
 def _md(at):
     return " ".join(m.value for m in at.markdown)
 
 
-def test_empty_state():
+def _table_rows(at):
+    tbl = [m.value for m in at.markdown if "<table class='cc-table'" in m.value]
+    return tbl[0].count("<tr>") - 1 if tbl else 0
+
+
+def test_empty_state(embedded):
     at = AppTest.from_file(APP, default_timeout=60).run()
     assert not at.exception
-    assert any("Carregue" in i.value for i in at.info)
+    assert any("Upload at least one statement" in i.value for i in at.info)  # English is the default
 
 
-def test_run_without_files_shows_error():
+def test_run_without_files_shows_error(embedded):
     at = AppTest.from_file(APP, default_timeout=60).run()
     at.button(key="btn_run").click().run()
-    assert not at.exception and at.error and "Carregue" in at.error[0].value
+    assert not at.exception and at.error and "Upload at least" in at.error[0].value
 
 
 @needs_data
-def test_demo_flow_pt_and_en():
+def test_demo_flow_embedded_en_default_then_pt(embedded):
     at = AppTest.from_file(APP, default_timeout=120).run()
     at.button(key="btn_demo").click().run()
     assert not at.exception
     md = _md(at)
-    assert "1.276,88 € a receber" in md and "15 divergências" in md
-    assert any("localmente" in i.value for i in at.info)  # fallback banner
+    # net headline + gross breakdown, unambiguous EN euro format, plurals
+    assert "€1,088.96 to settle in your favour" in md
+    assert "€1,276.88" in md and "€187.92" in md and "15 issues" in md and "5 insurers" in md
+    assert "October 2026" in md and "to be validated with brokers" in md
+    assert not at.info  # embedded mode: no fallback banner
     assert len(at.tabs) == 5 and len(at.text_area) == 5
-    assert "Exmos. Senhores" in at.text_area[0].value
-    assert "Dados de demonstração fictícios" in md
-    # filter by type
-    at.multiselect(key="f_type").set_value(["duplicate_line"]).run()
-    assert not at.exception and at.dataframe[-1].value.shape[0] == 2
-    # EN toggle
-    at.toggle(key="lang_en").set_value(True).run()
-    assert not at.exception and "1.276,88 € owed to you" in _md(at)
-    assert "Dear Sirs" in at.text_area[0].value
+    email = at.text_area[0].value  # the email itself stays in formal PT-PT
+    assert email.startswith("Assunto:") and "Exmos. Senhores" in email
+    assert "seu sistema" not in email and "confirme antes" not in email
+    assert "English translation" in md and "Dear Sirs" in md  # EN preview alongside
+    assert _table_rows(at) == 15
+    # escaping: table is HTML, so file-derived text must be escaped
+    assert "<script" not in md
+    # filters
+    at.selectbox(key="f_type").set_value("duplicate_line").run()
+    assert not at.exception and _table_rows(at) == 2
+    at.radio(key="f_dir").set_value("pos").run()
+    assert not at.exception and any("No issues match" in w.value for w in at.warning)
+    # PT toggle
+    at.radio(key="lang").set_value("PT").run()
+    md = _md(at)
+    assert not at.exception and "1.088,96 € a regularizar a seu favor" in md and "15 divergências" in md
+    assert "outubro de 2026" in md
+    # reset
+    at.button(key="btn_new").click().run()
+    assert not at.exception and not at.tabs
+
+
+@needs_data
+def test_banner_only_when_api_configured_and_down(api_down):
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    at.button(key="btn_demo").click().run()
+    assert not at.exception
+    assert any("did not respond" in i.value for i in at.info)
+
+
+@needs_data
+def test_query_param_autodemo(embedded):
+    at = AppTest.from_file(APP, default_timeout=120)
+    at.query_params["demo"] = "1"
+    at.run()
+    assert not at.exception and "to settle in your favour" in _md(at)
