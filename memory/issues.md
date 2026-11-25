@@ -5,3 +5,18 @@
 - [ ] B-04 | low | extract | Generic insurer detection falls back to the filename stem when the insurer name isn't in the file or the rates table (a warning is shown) | core/extract.py extract_statement | builder-agent
 - [ ] B-05 | low | app | The "copy" button is the st.code copy icon under the editable text area (Streamlit has no native clipboard button) | app/streamlit_app.py | builder-agent
 - [ ] B-06 | med | deploy | Not deployed yet; the hackathon deliverable needs a live link. Streamlit Cloud runs only the app, which will use the in-process fallback (fine) | - | builder-agent
+- [ ] UX-01 | high | ux | After demo click the € headline is below the fold at 1280x720 (y≈682/720); page does not scroll; judges see the upload form. Show results first / collapse uploaders when a result exists | app/streamlit_app.py:320-360 | found-by ux-auditor
+- [ ] UX-02 | high | ux | Insurer email embeds broker-facing explanation ("no seu sistema", "confirme antes de faturar", "é provável um estorno") and repeats the reference; needs separate insurer-facing sentence per discrepancy | core/match.py:240-244, core/report.py:56-58 | found-by ux-auditor
+- [ ] UX-03 | high | ux | Live link (Streamlit Cloud, no API) will always show "Servidor indisponível" banner, reads as an error in the demo; add standalone mode with neutral wording | app/streamlit_app.py:72,219-220 | found-by ux-auditor
+- [ ] UX-04 | high | ux | Headline "1.276,88 € a receber" is gross; ignores 187,92 € overpaid while tabs show net "A reclamar (líquido)" (sum 1.088,96 €). Show net headline + breakdown | app/streamlit_app.py:222-236,293 | found-by ux-auditor
+- [ ] UX-05 | med | ux | Mixed number formats: table "63.14 €" (%.2f), "0.6 s", "~5.4 h", ISO "2026-10", "1 seguradoras" plural bug | app/streamlit_app.py:227,235-236,270 | found-by ux-auditor
+- [ ] UX-06 | med | ux | Before/after buried in 2 of 4 small metrics; 1.5 min/line unsourced; excludes review time. Make one prominent honest line "~5,4 h → 0,6 s + ~10 min revisão" | app/streamlit_app.py:26,231-236 | found-by ux-auditor
+- [ ] UX-07 | med | ux | Discrepancy explanations lack a "what to do" action (only unknown_policy has one) | core/match.py:150,240,299,319,340,381 | found-by ux-auditor
+- [ ] UX-08 | med | ux | Table shows ~10/15 rows (inner scroll) and is duplicated by 15 expanders; use full-height table + row-selection detail panel | app/streamlit_app.py:263-281 | found-by ux-auditor
+- [ ] UX-09 | med | ux | Email shown twice (text_area + st.code that overflows sideways); no real copy button; edits lost on language switch | app/streamlit_app.py:298-305 | found-by ux-auditor
+- [ ] UX-10 | med | ux | Default Streamlit red theme (button, chips, tabs) clashes with green brand; red chips look like errors; no .streamlit/config.toml | app/streamlit_app.py:201-213 | found-by ux-auditor
+- [ ] UX-11 | med | ux | Filters are all-selected multiselects (remove 4 chips to see one insurer), chips truncated | app/streamlit_app.py:256-258 | found-by ux-auditor
+- [ ] UX-12 | med | ux | Uploader says "Upload"/"200MB per file" in English while API limit is 10 MB; Deploy button/menu visible. Set server.maxUploadSize=10, client.toolbarMode=minimal | app/streamlit_app.py:323-327 | found-by ux-auditor
+- [ ] UX-13 | med | ux | Key info in low-contrast grey st.caption + ~14px table text; washes out on projector | app/streamlit_app.py:230,237,297,304 | found-by ux-auditor
+- [ ] UX-14 | med | ux | Sign of "Diferença (€)" unexplained (negative = insurer's favour) | app/streamlit_app.py:268 | found-by ux-auditor
+- [ ] UX-15 | med | ux | Streamlit Cloud sleep/cold start risk during live pitch; add ?demo=1 auto-run, warm up, local backup + video | - | found-by ux-auditor
