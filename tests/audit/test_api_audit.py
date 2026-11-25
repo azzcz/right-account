@@ -49,14 +49,12 @@ def test_temp_dirs_cleaned():
 
 
 @needs_data
-@pytest.mark.xfail(strict=True, reason="AUDIT-12 request size not bounded: 25 MB statement accepted (200) instead of 413")
 def test_oversized_request_rejected_early():
     _, rec = demo_files()
     r = client.post("/reconcile", files=[("statements", ("big.csv", b"a" * (25 * 1024 * 1024))), ("receipts", rec)])
     assert r.status_code == 413
 
 
-@pytest.mark.xfail(strict=True, reason="AUDIT-13 504 timeout does not stop the worker thread")
 def test_timeout_cancels_work(monkeypatch):
     done = threading.Event()
 
@@ -72,7 +70,6 @@ def test_timeout_cancels_work(monkeypatch):
     assert not done.is_set()
 
 
-@pytest.mark.xfail(strict=True, reason="AUDIT-19 422 validation error echoes uploaded file content back")
 def test_validation_error_does_not_echo_file_content():
     r = client.post("/reconcile", files=[("statements", ("", b"Ana Cliente;123456789")), ("receipts", ("r.csv", b"x"))])
     assert r.status_code == 422 and "Ana Cliente" not in r.text
