@@ -32,7 +32,7 @@ For the Nova SBE pitch, Mon 30 Nov (afternoon), and for recording the video. Ass
 |---|---|---|---|
 | 1 | Tab 1, landing in EN | H1 "Conta Certa", demo button visible | Wrong language → click "EN" (top right) |
 | 2 | Click **Run the October demo** | ≤ 3 s: headline **€1,088.96**, breakdown €1,276.88 / €187.92, before/after card | Spinner > 10 s → switch to Tab 2 (already computed). Error → Tab 3 (local) |
-| 3 | Click the Atlântica Seguros, Missing commission, **+€468.80** row | Detail panel: receipt row 45, statement: no matching line, agreed rate 8% | Row not at top → Insurer filter = Atlântica Seguros |
+| 3 | Scroll to the detail panel under the table ("Show details and evidence for issue" defaults to #1 Atlântica Seguros, Missing commission, **+€468.80**) | Receipt 265103834, due €468.80, paid €0.00; evidence: receipt row 45, statement: no matching line, agreed rate 8% | Different issue shown → pick #1 in that selectbox |
 | 4 | Open "3 policies written differently … not errors" | AU-0804508 ↔ AU804508 etc. | Skip if behind time |
 | 5 | Scroll to **By insurer**, click **Algarve Garantia** tab | Amounts + Portuguese email + English preview | — |
 | 6 | Click **Copy email** | Button shows "Copied ✓" | Clipboard blocked → say "copies it to the clipboard" and move on |

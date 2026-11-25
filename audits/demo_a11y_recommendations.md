@@ -3,7 +3,40 @@
 Author: demo-a11y-advisor, 2026-11-25. Scope: the working tree as of ~14:10 (builder mid-edit, snapshot copied to /tmp so the run was stable), `RUN_MODE=embedded` (the way the live link runs), Streamlit 1.67, system Chrome via Playwright.
 Re-run the probe any time: `python pitch/tools/a11y_probe.py http://localhost:8501 /tmp/da_out` (needs `npm i axe-core` in `/tmp/da`, see the script header).
 
-## 1. What I measured
+## 0. Re-check of the latest working tree (14:40) — read this first
+
+The builder shipped most of section 2 while this audit was being written. I re-ran the full probe on a fresh snapshot of the working tree (`pitch/screens/da_*` now show this version; `da_1280x720_05_PT.png`, `da_1280x720_06_PT_landing.png` added).
+
+| Item | Status now | Evidence |
+|---|---|---|
+| P0-01 English default, `?lang=pt` | **Fixed** | Landing EN; `<html lang>` switches to `pt-PT` in PT |
+| P0-02 Email PT-PT + English preview | **Fixed** | "Email to the insurer — Portuguese (PT-PT), editable" + "English preview (for you, not sent)" |
+| P0-03 Filters after language switch | **Fixed** | PT→EN: labels translated, "Show" radio keeps its selection |
+| P0-04 Uploader text | **Fixed** | EN native "Upload"; PT "Escolher ficheiros" via `::after`, no glued text |
+| P0-05 Demo-first landing | **Fixed** | "▶ Run the October demo (5 insurers, 216 receipts)" primary; Tab stop #5 (was #12) |
+| P0-06 Before/after card | **Fixed** | "~5.4 h → ~12 min", estimate footnote visible |
+| P1-01 Headline | **Fixed** | Amount on one line, 66.6 px at 1280, 68 px at 1920 |
+| P1-03/04/09/10 Table, keyboard detail, sign legend, EN evidence | **Fixed** | HTML table, 7 columns, sorted by amount, "Show details and evidence for issue" selectbox, "receipt row 45" in EN |
+| P1-05 Focus ring + borders | **Fixed** | 3 px solid ring on every control in the Tab walk |
+| P1-07 Timer | **Fixed** | "under 1 s to check" |
+| P0-07 Deploy + offline fallback | Open (deploy owner) | see `pitch/demo_runbook.md` |
+
+axe-core on the new version: landing — `heading-order` (moderate), `presentation-role-conflict` (minor, Streamlit internal). Results — `heading-order` (moderate) and **`scrollable-region-focusable` (serious)** on the English preview box. Measured text contrast: every pair ≥ 6.5:1 (lowest: white on #0E6B47 buttons and #0E6B47 tab labels, 6.54:1).
+
+**Still open (new IDs in memory/issues.md):**
+
+| ID | Pri | Fix |
+|---|---|---|
+| DA-13 | P0 (a11y, 2 min) | Add `tabindex="0"` to `<div class='cc-preview' role='region' …>` so keyboard users can scroll it (axe serious, WCAG 2.1.1) |
+| DA-14 | P1 | Tab order ends in a loop IFRAME→BODY ×4: copy-button iframes inside **hidden** insurer tabs (width 0) take focus. Render the copy button only for the visible insurer (replace `st.tabs` with an insurer `st.segmented_control`/`selectbox` so only one panel exists), or give hidden iframes `tabindex=-1` |
+| DA-15 | P1 | Headings: h1 → h3. Use h2 for "Upload files", "Issues", "By insurer" (`st.header(..., anchor=False)` styled to 1.45 rem) |
+| DA-16 | P1 (demo) | At 1280x720 the top band ends at y=411 and the header is 165 px tall because "New check" sits under the language radio; the table header lands at y≈690 with no rows visible. Put "New check" on the same line as the language control and trim the "Language / Idioma" label (`label_visibility="collapsed"` with an `aria-label`) so 2-3 issue rows are in the wow frame |
+| DA-17 | P2 | Uploader hint duplicated (dropzone "10MB per file • PDF, XLSX, CSV" and the note under it); Copy email button smaller and styled differently from "Open in email app"/"Download (.txt)" — match 40 px height, 1 rem text |
+| DA-18 | P2 | "keyboard_arrow_right" still in expander accessible names (Streamlit); verify icons offline on the demo laptop |
+
+Sections 1-2 below are the original audit of the earlier tree, kept for the record and for the CSS/palette, which still applies.
+
+## 1. What I measured (earlier tree, ~13:45)
 
 | Check | Result | Verdict |
 |---|---|---|
