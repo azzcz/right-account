@@ -1,40 +1,40 @@
 Ramo;Apolice;Recibo;Cliente;Dt Cobranca;Premio;Taxa Com;Comissao
-Automóvel;AG592272;79647942;Bruno da Silva Machado Ferreira;01-10-2026;831,02;8,50;70,64
-Automóvel;AG838999;57940576;Sandra de Jesus Monteiro Ribeiro;02-10-2026;137,54;8,50;11,69
-Automóvel;AG595695;74512349;João da Silva Moreira Antunes;03-10-2026;480,28;8,50;40,82
-Saúde;AG525983;58835076;José Filipe Matos Fonseca;05-10-2026;94,05;10,00;9,41
-Automóvel;AG743789;80575855;Tiago Filipe Neves Pereira;05-10-2026;49,19;8,50;4,18
-Acidentes de Trabalho;AG772318;76072552;Farmácia do Largo, Lda;05-10-2026;1157,05;7,50;86,78
-Automóvel;AG926531;89403699;Gonçalo do Rosário Fonseca Reis;05-10-2026;429,65;8,50;36,52
-Acidentes de Trabalho;AG984255;57002391;Carpintaria Bela Vista, Lda;05-10-2026;1900,49;7,50;142,54
-Automóvel;AG416927;71329961;Patrícia Isabel Marques Ferreira;07-10-2026;130,59;8,50;11,10
-Habitação;AG947203;59043876;Manuel Isabel Costa Cunha;07-10-2026;223,14;16,00;35,70
-Saúde;AG809907;68888852;Beatriz Luís Correia Pires;08-10-2026;37,92;10,00;3,79
-Automóvel;AG279375;51987348;Filipa Lopes Araújo;10-10-2026;69,59;8,50;5,92
-Saúde;AG657757;72421613;Marta de Fátima Ramos Araújo;11-10-2026;59,57;10,00;5,96
-Saúde;AG733612;92713527;Mariana Augusto Simões Correia;11-10-2026;989,11;10,00;98,91
-Automóvel;AG275013;36056834;José Isabel Ribeiro Cunha;12-10-2026;40,28;8,50;3,42
-Acidentes de Trabalho;AG414653;80021953;Café São João, Lda;12-10-2026;805,02;7,50;60,38
-Habitação;AG228511;99734813;Luís dos Santos Almeida Pires;13-10-2026;136,67;16,00;21,87
-Automóvel;AG268531;92108130;João da Silva Reis Correia;13-10-2026;177,03;8,50;15,05
-Automóvel;AG546943;64567886;Paulo Luís Fonseca Correia;13-10-2026;68,55;8,50;5,83
-Saúde;AG882735;91369157;Filipa Isabel Soares Pinto;14-10-2026;96,50;10,00;9,65
-Saúde;AG452640;60347215;Marta Augusto Mendes Alves;16-10-2026;1321,93;10,00;132,19
-Saúde;AG322672;57139976;Catarina do Rosário Nunes Pires;18-10-2026;95,54;10,00;9,55
-Automóvel;AG460032;93177065;Isabel Filipe Oliveira Sousa;18-10-2026;425,16;8,50;36,14
+Automóvel;AG350658;24484444;Hugo da Conceição Pereira Vieira;02-10-2026;234,84;8,50;19,96
+Habitação;AG724205;11459661;Diogo da Conceição Machado Simões;02-10-2026;518,26;16,00;82,92
+Habitação;AG861258;70375761;Marta Augusto Carvalho Alves;02-10-2026;148,55;16,00;23,77
+Habitação;AG933373;58338924;Jorge Augusto Almeida Gonçalves;02-10-2026;48,79;16,00;7,81
+Acidentes de Trabalho;AG394965;66484928;Construções Nova Era, Lda;03-10-2026;803,81;7,50;60,29
+Acidentes de Trabalho;AG500450;27180885;Serralharia Alvorada, Lda;03-10-2026;1542,75;7,50;115,71
+Habitação;AG255112;21061980;Leonor Luís Rocha Neves;04-10-2026;339,96;16,00;54,39
+Saúde;AG706799;86038297;Joana Isabel Carvalho Ferreira;04-10-2026;70,85;10,00;7,09
+Saúde;AG461471;30118143;Miguel de Jesus Ferreira Vieira;05-10-2026;1374,42;10,00;137,44
+Habitação;AG801053;20538024;Luís Maria Pires Martins;05-10-2026;351,16;16,00;56,19
+Habitação;AG197221;32113753;Tiago Luís Pinto Correia;06-10-2026;201,70;16,00;32,27
+Acidentes de Trabalho;AG277084;72175694;Transportes Primavera, Lda;06-10-2026;1711,72;7,50;128,38
+Automóvel;AG210021;91988673;João Augusto Cunha Monteiro;10-10-2026;230,38;8,50;19,58
+Automóvel;AG784324;76798885;Ana dos Santos Reis Antunes;10-10-2026;95,62;8,50;8,13
+Acidentes de Trabalho;AG456832;10129917;Talho Avenida, Lda;11-10-2026;2058,21;7,50;154,37
+Automóvel;AG116671;60925154;Gonçalo Manuel Reis Machado;13-10-2026;406,86;8,50;34,58
+Habitação;ag 132 735;;VASCO DOS SANTOS MARQUES TEIXEIRA;13-10-2026;226,54;16,00;36,25
+Automóvel;AG887905;71329961;Patrícia de Jesus Ferreira Teixeira;14-10-2026;34,91;8,50;2,97
+Saúde;AG988773;81290659;Jorge Manuel Araújo Reis;14-10-2026;96,50;10,00;9,65
+Habitação;AG372130;88915897;Helena dos Santos Cardoso Rocha;15-10-2026;270,43;16,00;43,27
+Habitação;AG516308;68471316;Luís de Fátima Cruz Ramos;17-10-2026;261,07;16,00;41,77
+Automóvel;AG322672;57139976;Joana de Jesus Nunes Pires;18-10-2026;185,27;8,50;15,75
+Automóvel;AG330579;74370141;Beatriz do Rosário Ferreira Vieira;18-10-2026;154,75;8,50;13,15
 Acidentes de Trabalho;AG483168;41334471;Talho Central, Lda;18-10-2026;1220,11;7,50;91,51
-Automóvel;AG487686;58756995;Diogo Isabel Oliveira Carvalho;19-10-2026;630,36;8,50;53,58
-Automóvel;AG593647;98711838;Fernando da Conceição Machado Correia;20-10-2026;842,72;8,50;71,63
-Habitação;AG140667;80509888;Filipa Augusto Araújo Reis;22-10-2026;241,32;16,00;38,61
-Responsabilidade Civil;AG276232;14798027;Talho Ribeirinha, Lda;22-10-2026;1140,00;13,00;184,20
-Habitação;AG757585;84755563;Ricardo Luís Neves Monteiro;22-10-2026;37,16;16,00;5,95
-Automóvel;AG124548;75978974;Nuno dos Santos Lopes Araújo;23-10-2026;332,83;8,50;28,29
-Habitação;AG198481;51726810;Pedro dos Santos Carvalho Lopes;24-10-2026;121,47;16,00;19,44
-Habitação;AG252748;42084316;António Cunha Ferreira;24-10-2026;99,70;16,00;15,95
-Habitação;AG779106;93196077;Beatriz Luís Pereira Ribeiro;25-10-2026;81,87;16,00;13,10
-Automóvel;AG571685;47060655;Paulo Augusto Alves Sousa;26-10-2026;201,84;8,50;17,16
-Automóvel;AG105343;72295386;Inês do Rosário Machado Rodrigues;27-10-2026;19,93;8,50;1,69
-Saúde;AG141268;72543283;Nuno Isabel Pires Moreira;30-10-2026;118,32;10,00;11,83
-Automóvel;AG582859;77639274;Filipa de Fátima Matos Costa;30-10-2026;856,19;8,50;72,78
-Habitação;ag 994 448;;MARIA DO ROSÁRIO MOREIRA CORREIA;30-10-2026;296,76;16,00;47,48
-TOTAL;;;;;15996,45;;1531,24
+Habitação;AG947203;59043876;Manuel da Conceição Cunha Antunes;19-10-2026;114,03;16,00;18,24
+Automóvel;AG392473;52867813;Rui Augusto Cunha Pires;21-10-2026;245,15;8,50;20,84
+Habitação;AG643590;98301264;Lurdes de Fátima Machado Carvalho;21-10-2026;274,08;16,00;43,85
+Habitação;AG778362;39686696;Rita Moreira Lopes;23-10-2026;212,23;16,00;33,96
+Acidentes de Trabalho;AG962892;57940576;Oficina Sol Nascente, Lda;23-10-2026;2460,68;7,50;184,55
+Habitação;AG198481;51726810;António de Jesus Carvalho Lopes;24-10-2026;121,47;16,00;19,44
+Responsabilidade Civil;AG467220;58756995;Padaria Avenida, Lda;24-10-2026;1140,00;13,00;184,20
+Saúde;AG105343;72295386;Joana Maria Machado Rodrigues;27-10-2026;50,83;10,00;5,08
+Saúde;AG727894;87866330;Filipa Maria Gonçalves Pires;27-10-2026;315,05;10,00;31,51
+Automóvel;AG381838;32960077;Jorge Reis Lopes;28-10-2026;971,23;8,50;82,55
+Habitação;AG714036;98172026;Leonor Luís Rodrigues Pereira;28-10-2026;168,44;16,00;26,95
+Habitação;AG180773;49278635;Luís Filipe Monteiro Teixeira;29-10-2026;129,81;16,00;20,77
+Habitação;AG760728;76959375;Nuno Isabel Reis Gonçalves;29-10-2026;53,17;16,00;8,51
+Habitação;AG373374;43815490;Beatriz Maria Cunha Pires;30-10-2026;16,97;16,00;2,72
+TOTAL;;;;;18860,60;;1880,37

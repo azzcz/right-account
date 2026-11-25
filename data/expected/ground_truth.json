@@ -17,8 +17,8 @@
       "id": "GT-02",
       "type": "missing_commission",
       "insurer": "Lusitânia Proteção",
-      "policy_number": "93867735",
-      "receipt_number": "LPR7124454",
+      "policy_number": "10830746",
+      "receipt_number": "LPR8245557",
       "expected_delta_eur": "82.67",
       "note": "Recibo MRH cobrado em outubro sem linha no extrato."
     },
@@ -26,8 +26,8 @@
       "id": "GT-03",
       "type": "missing_commission",
       "insurer": "Tejo Vida & Não Vida",
-      "policy_number": "TV563987",
-      "receipt_number": "2026106636",
+      "policy_number": "TV608866",
+      "receipt_number": "2026101284",
       "expected_delta_eur": "460.00",
       "note": "Recibo Vida Risco anual em falta no extrato."
     },
@@ -35,8 +35,8 @@
       "id": "GT-04",
       "type": "missing_commission",
       "insurer": "Algarve Garantia",
-      "policy_number": "AG669291",
-      "receipt_number": "74094463",
+      "policy_number": "AG134479",
+      "receipt_number": "64122511",
       "expected_delta_eur": "63.14",
       "note": "Recibo automóvel cobrado no fim do mês, ausente do extrato."
     },
@@ -53,8 +53,8 @@
       "id": "GT-06",
       "type": "rate_mismatch",
       "insurer": "Norte Mútua",
-      "policy_number": "NM1200528",
-      "receipt_number": "NMR26-63419",
+      "policy_number": "NM2206449",
+      "receipt_number": "NMR26-80956",
       "expected_delta_eur": "57.75",
       "note": "Taxa aplicada 7% em vez de 8,5% acordados (AT)."
     },
@@ -62,8 +62,8 @@
       "id": "GT-07",
       "type": "rate_mismatch",
       "insurer": "Tejo Vida & Não Vida",
-      "policy_number": "TV275249",
-      "receipt_number": "2026103627",
+      "policy_number": "TV164209",
+      "receipt_number": "2026103514",
       "expected_delta_eur": "25.20",
       "note": "Taxa de 10% aplicada; acordado 12% em Saúde."
     },
@@ -71,8 +71,8 @@
       "id": "GT-08",
       "type": "amount_mismatch",
       "insurer": "Lusitânia Proteção",
-      "policy_number": "83979868",
-      "receipt_number": "LPR3457781",
+      "policy_number": "83139730",
+      "receipt_number": "LPR6739115",
       "expected_delta_eur": "54.00",
       "note": "Comissão 28,13 € não corresponde a 9,5% de 864,50 € (82,13 €)."
     },
@@ -80,8 +80,8 @@
       "id": "GT-09",
       "type": "amount_mismatch",
       "insurer": "Algarve Garantia",
-      "policy_number": "AG276232",
-      "receipt_number": "14798027",
+      "policy_number": "AG467220",
+      "receipt_number": "58756995",
       "expected_delta_eur": "-36.00",
       "note": "Dígitos trocados: 184,20 € pagos em vez de 148,20 € (seguradora pagou a mais)."
     },
@@ -89,8 +89,8 @@
       "id": "GT-10",
       "type": "premium_mismatch",
       "insurer": "Norte Mútua",
-      "policy_number": "NM1735250",
-      "receipt_number": "NMR26-22449",
+      "policy_number": "NM4523843",
+      "receipt_number": "NMR26-71757",
       "expected_delta_eur": "19.20",
       "note": "Extrato usa prémio anterior à alteração de capital (760,00 € vs 920,00 €)."
     },
@@ -107,26 +107,26 @@
       "id": "GT-12",
       "type": "duplicate_line",
       "insurer": "Tejo Vida & Não Vida",
-      "policy_number": "TV851022",
-      "receipt_number": "2026103040",
-      "expected_delta_eur": "-104.71",
+      "policy_number": "TV989284",
+      "receipt_number": "2026104107",
+      "expected_delta_eur": "-48.42",
       "note": "Recibo listado duas vezes no extrato."
     },
     {
       "id": "GT-13",
       "type": "duplicate_line",
       "insurer": "Lusitânia Proteção",
-      "policy_number": "52520258",
-      "receipt_number": "LPR6807789",
-      "expected_delta_eur": "-18.54",
+      "policy_number": "30559483",
+      "receipt_number": "LPR7130488",
+      "expected_delta_eur": "-24.07",
       "note": "Linha repetida noutra página do extrato."
     },
     {
       "id": "GT-14",
       "type": "unknown_policy",
       "insurer": "Norte Mútua",
-      "policy_number": "NM1185563",
-      "receipt_number": "NMR26-86303",
+      "policy_number": "NM8725756",
+      "receipt_number": "NMR26-76053",
       "expected_delta_eur": "-69.78",
       "note": "Apólice não existe na carteira do mediador."
     },
@@ -134,8 +134,8 @@
       "id": "GT-15",
       "type": "unknown_policy",
       "insurer": "Algarve Garantia",
-      "policy_number": "AG882735",
-      "receipt_number": "91369157",
+      "policy_number": "AG988773",
+      "receipt_number": "81290659",
       "expected_delta_eur": "-9.65",
       "note": "Recibo pago diretamente à seguradora / apólice desconhecida."
     }
@@ -155,9 +155,9 @@
       "id": "N-02",
       "kind": "policy_format",
       "insurer": "Lusitânia Proteção",
-      "receipt_number": "LPR2504190",
-      "receipt_policy_number": "66767680",
-      "statement_policy_number": "0066 767 680",
+      "receipt_number": "LPR7007886",
+      "receipt_policy_number": "46040639",
+      "statement_policy_number": "0046 040 639",
       "statement_receipt_number": "",
       "note": "Apólice com zeros à esquerda e espaços; sem recibo. Deve casar por fuzzy."
     },
@@ -165,9 +165,9 @@
       "id": "N-03",
       "kind": "policy_format",
       "insurer": "Algarve Garantia",
-      "receipt_number": "84389081",
-      "receipt_policy_number": "AG994448",
-      "statement_policy_number": "ag 994 448",
+      "receipt_number": "97434076",
+      "receipt_policy_number": "AG132735",
+      "statement_policy_number": "ag 132 735",
       "statement_receipt_number": "",
       "note": "Apólice em minúsculas com espaços, nome em maiúsculas; sem recibo. Deve casar por fuzzy (comparar nomes sem diferenciar maiúsculas)."
     },
@@ -175,26 +175,26 @@
       "id": "N-04",
       "kind": "rounding_within_tolerance",
       "insurer": "Tejo Vida & Não Vida",
-      "receipt_number": "2026104459",
-      "receipt_policy_number": "TV573697",
-      "statement_policy_number": "TV573697",
-      "statement_receipt_number": "2026104459",
+      "receipt_number": "2026104057",
+      "receipt_policy_number": "TV255420",
+      "statement_policy_number": "TV255420",
+      "statement_receipt_number": "2026104057",
       "note": "Comissão difere 0,01 € do cálculo (arredondamento da seguradora); tolerância 0,02 €."
     },
     {
       "id": "N-05",
       "kind": "same_policy_two_receipts",
       "insurer": "Atlântica Seguros",
-      "receipt_number": "263020737|264852144",
-      "receipt_policy_number": "SA-0011545",
-      "statement_policy_number": "SA-0011545",
-      "statement_receipt_number": "263020737|264852144",
+      "receipt_number": "263020737|269768211",
+      "receipt_policy_number": "SA-0802391",
+      "statement_policy_number": "SA-0802391",
+      "statement_receipt_number": "263020737|269768211",
       "note": "Mesma apólice (Saúde mensal) com dois recibos distintos no mês (setembro em atraso + outubro). Não é duplicado."
     }
   ],
   "summary": {
     "total_owed_to_broker": "1276.88",
-    "total_overpaid_by_insurer": "238.68",
+    "total_overpaid_by_insurer": "187.92",
     "error_count": 15,
     "errors_by_type": {
       "missing_commission": 4,
@@ -212,40 +212,40 @@
       "file": "atlantica_seguros_extrato_2026-10.pdf",
       "receipts": 56,
       "statement_lines": 55,
-      "statement_premium_total": "23447.41",
-      "statement_commission_total": "2820.27"
+      "statement_premium_total": "18529.93",
+      "statement_commission_total": "2288.34"
     },
     {
       "insurer": "Lusitânia Proteção",
       "file": "lusitania_protecao_extrato_comissoes_2026-10.pdf",
       "receipts": 45,
       "statement_lines": 45,
-      "statement_premium_total": "20230.57",
-      "statement_commission_total": "2102.87"
+      "statement_premium_total": "22363.25",
+      "statement_commission_total": "2083.05"
     },
     {
       "insurer": "Tejo Vida & Não Vida",
       "file": "tejo_vida_nao_vida_comissoes_2026-10.xlsx",
       "receipts": 42,
       "statement_lines": 42,
-      "statement_premium_total": "23017.33",
-      "statement_commission_total": "2524.55"
+      "statement_premium_total": "20585.77",
+      "statement_commission_total": "2256.15"
     },
     {
       "insurer": "Norte Mútua",
       "file": "norte_mutua_extrato_2026-10.xlsx",
       "receipts": 35,
       "statement_lines": 36,
-      "statement_premium_total": "17189.57",
-      "statement_commission_total": "2049.49"
+      "statement_premium_total": "16383.54",
+      "statement_commission_total": "1788.31"
     },
     {
       "insurer": "Algarve Garantia",
       "file": "algarve_garantia_comissoes_202610.csv",
       "receipts": 38,
       "statement_lines": 38,
-      "statement_premium_total": "15996.45",
-      "statement_commission_total": "1531.24"
+      "statement_premium_total": "18860.60",
+      "statement_commission_total": "1880.37"
     }
   ]
 }

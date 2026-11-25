@@ -127,8 +127,10 @@ class Gen:
 
     def person(self) -> str:
         while True:
-            m = self.r.choice(MIDDLE)
-            n = " ".join(p for p in [self.r.choice(FIRST), m, self.r.choice(LAST), self.r.choice(LAST)] if p)
+            f = self.r.choice(FIRST)
+            m = self.r.choice([x for x in MIDDLE if x != f])
+            l1, l2 = self.r.sample(LAST, 2)
+            n = " ".join(p for p in [f, m, l1, l2] if p)
             if n not in self.used_names:
                 self.used_names.add(n)
                 return n
@@ -229,7 +231,12 @@ def build():
     taken: set[str] = set()
 
     def pick(ins, lob, premium=None, frac=None):
-        r = first_of(recs, ins, lob, taken)
+        try:
+            r = first_of(recs, ins, lob, taken)
+        except RuntimeError:  # convert a spare auto receipt into the needed line of business
+            r = first_of(recs, ins, "auto", taken)
+            g.used_pol.discard(r["policy"])
+            r.update(lob=lob, policy=g.policy(ins, lob), client=g.client(lob))
         taken.add(r["receipt"])
         if premium is not None:
             r["premium"] = q(premium)
