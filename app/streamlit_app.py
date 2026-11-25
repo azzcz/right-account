@@ -39,6 +39,8 @@ T = {
         "receipts_help": "CSV ou Excel · até 10 MB",
         "rates": "Taxas de comissão acordadas (opcional)",
         "rates_help": "JSON · se não carregar, usamos a tabela de taxas configurada",
+        "rates_help_en_short": "",
+        "pick_insurer": "Seguradora",
         "drop": "Arraste os ficheiros para aqui", "browse": "Escolher ficheiros",
         "run": "Conferir comissões",
         "demo": "Usar dados de demonstração",
@@ -114,6 +116,8 @@ T = {
         "receipts_help": "CSV or Excel · up to 10 MB",
         "rates": "Agreed commission rates (optional)",
         "rates_help": "JSON · if not provided, the configured rate table is used",
+        "rates_help_en_short": "If not provided, the configured rate table is used.",
+        "pick_insurer": "Insurer",
         "drop": "Drag files here", "browse": "Browse files",
         "run": "Check commissions",
         "demo": "Use demo data",
@@ -245,7 +249,8 @@ def inject_css(t: dict, lang: str) -> None:
     uploader_pt = ""
     if lang == "pt":  # Streamlit's uploader chrome is English-only; translate it in PT mode only (WCAG 2.5.3)
         uploader_pt = f"""
-        [data-testid="stFileUploaderDropzoneInstructions"] span {{ display:none; }}
+        [data-testid="stFileUploaderDropzoneInstructions"] span,
+        [data-testid="stFileUploaderDropzoneInstructions"] small {{ display:none; }}
         [data-testid="stFileUploaderDropzoneInstructions"] > div::after {{ content:"{t['drop']}"; color:var(--ink); }}
         [data-testid="stFileUploaderDropzone"] button [data-testid="stMarkdownContainer"] p {{ display:none; }}
         [data-testid="stFileUploaderDropzone"] button [data-testid="stMarkdownContainer"]::after {{ content:"{t['browse']}"; font-size:1rem; }}
@@ -256,10 +261,10 @@ def inject_css(t: dict, lang: str) -> None:
         :root {{ --ink:#111827; --ink2:#374151; --ink3:#4B5563; --brand9:#0B3D2E; --brand7:#0E6B47; --brand05:#E7F3EC;
                  --surface:#F4F8F5; --line:#7A8A82; --hair:#D7E2DC; --accent:#FBBF24; --against:#9A3412; }}
         html, body, [class*="st-"] {{ font-feature-settings:"tnum" 1, "lnum" 1; }}
-        .block-container {{ padding-top:.9rem; padding-bottom:2rem; max-width:1200px; }}
+        .block-container {{ padding-top:.6rem; padding-bottom:2rem; max-width:1200px; }}
         h1, h2, h3 {{ color:var(--ink); letter-spacing:-.01em; }}
-        h2, h3 {{ font-size:1.45rem !important; font-weight:700 !important; margin-top:1.2rem !important; }}
-        .cc-top {{ display:flex; gap:.8rem; align-items:center; margin:0 0 .5rem 0; }}
+        h2, h3 {{ font-size:1.45rem !important; font-weight:700 !important; margin-top:.2rem !important; padding-top:.4rem !important; }}
+        .cc-top {{ display:flex; gap:.8rem; align-items:center; margin:0; }}
         .cc-logo {{ display:inline-flex; align-items:center; justify-content:center; width:2.7rem; height:2.7rem;
                     border-radius:12px; background:var(--brand9); color:#fff; font-weight:800; font-size:1rem; flex:none; }}
         div.cc-brand {{ font-size:1.75rem; font-weight:800; color:var(--brand9); margin:0; padding:0; line-height:1.1; }}
@@ -327,8 +332,8 @@ def note(text: str) -> None:
 def copy_button(text: str, label: str, done: str, aria: str = "") -> None:
     safe = json.dumps(text).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     st.iframe(
-        f"""<button id="b" aria-label="{html.escape(aria or label)}" style="font: 15px sans-serif; padding: 7px 14px; border-radius: 8px; border: 1px solid #0E6B47;
-        background:#0E6B47; color:#fff; cursor:pointer; font-weight:600">{label}</button>
+        f"""<button id="b" aria-label="{html.escape(aria or label)}" style="font: 600 16px 'Source Sans Pro', 'Source Sans 3', system-ui, sans-serif; height: 2.6rem;
+        padding: 0 16px; border-radius: 10px; border: 1px solid #7A8A82; background:#0E6B47; color:#fff; cursor:pointer">{label}</button>
         <script>
         const t = {safe};
         document.getElementById('b').onclick = async () => {{
@@ -338,7 +343,7 @@ def copy_button(text: str, label: str, done: str, aria: str = "") -> None:
           document.getElementById('b').innerText = {json.dumps(done)};
         }};
         </script>""",
-        height=46,
+        height=48,
     )
 
 
@@ -400,7 +405,7 @@ def render_result(res: ReconciliationResult, t: dict, lang: str, fell_back: bool
                 st.markdown(f"- {w}")
 
     # ---------------- discrepancies
-    st.subheader(t["table"], anchor=False)
+    st.header(t["table"], anchor=False)
     if not res.discrepancies:
         st.success("✅ " + t["no_issues"])
     else:
@@ -447,10 +452,13 @@ def render_result(res: ReconciliationResult, t: dict, lang: str, fell_back: bool
 
     # ---------------- per insurer
     if res.insurers:
-        st.subheader(t["per_insurer"], anchor=False)
-        tabs = st.tabs([f"{s.insurer} · {E(s.net_claim, signed=True)}" for s in res.insurers])
-        for tab, s in zip(tabs, res.insurers):
-            with tab:
+        st.header(t["per_insurer"], anchor=False)
+        names = [s.insurer for s in res.insurers]
+        nets = {s.insurer: s.net_claim for s in res.insurers}
+        chosen = st.radio(t["pick_insurer"], names, horizontal=True, key="ins_sel",
+                          format_func=lambda n: f"{n} · {E(nets[n], signed=True)}")
+        for s in [x for x in res.insurers if x.insurer == chosen]:
+            with st.container(border=True):
                 a, b, c, dcol = st.columns(4)
                 a.metric(t["receive"], E(s.owed_to_broker))
                 b.metric(t["paid_more"], E(s.overpaid_by_insurer))
@@ -469,7 +477,7 @@ def render_result(res: ReconciliationResult, t: dict, lang: str, fell_back: bool
                     with cp:
                         st.markdown(f"<div class='cc-label'>{t['email_preview']}</div>", unsafe_allow_html=True)
                         prev = html.escape(s.email_draft_en).replace("\n", "<br/>")
-                        st.markdown(f"<div class='cc-preview' role='region' aria-label='{t['email_preview']}'>"
+                        st.markdown(f"<div class='cc-preview' tabindex='0' role='region' aria-label='{t['email_preview']}'>"
                                     f"{prev}</div>", unsafe_allow_html=True)
                         note(t["preview_note"])
                 subject, _, body = text.partition("\n\n")
@@ -548,12 +556,14 @@ def upload_section(t: dict, with_demo: bool = True) -> None:
     with c1:
         stm_files = st.file_uploader(t["statements"], type=["pdf", "xlsx", "csv"], accept_multiple_files=True,
                                      key="up_stm")
-        note(t["statements_help"])
+        if t is T["pt"]:
+            note(t["statements_help"])
     with c2:
         rec_file = st.file_uploader(t["receipts"], type=["csv", "xlsx"], key="up_rec")
-        note(t["receipts_help"])
+        if t is T["pt"]:
+            note(t["receipts_help"])
         rates_file = st.file_uploader(t["rates"], type=["json"], key="up_rates")
-        note(t["rates_help"])
+        note(t["rates_help"] if t is T["pt"] else t["rates_help_en_short"])
     b1, b2, _ = st.columns([1, 1, 2])
     run_clicked = b1.button(t["run"], type="primary" if not with_demo else "secondary", key="btn_run", width="stretch")
     demo_clicked = b2.button("▶ " + t["demo"], key="btn_demo2", width="stretch") if with_demo else False
@@ -584,14 +594,16 @@ def main() -> None:
     inject_css(t, lang)
 
     has_result = "result" in st.session_state
-    top_l, top_r = st.columns([5, 1.6])
+    top_l, top_r = st.columns([5, 2.2], vertical_alignment="center")
     with top_l:
         st.markdown(f"""<header class='cc-top'><span class='cc-logo' aria-hidden='true'>€✓</span>
             <span><div class='cc-brand' role='heading' aria-level='1'>Conta Certa</div><span class='cc-tag'>{t['tagline']}</span></span></header>""",
                     unsafe_allow_html=True)
     with top_r:
-        st.radio("Language / Idioma", ["EN", "PT"], horizontal=True, key="lang")
-        if has_result and st.button(t["new_run"], key="btn_new"):
+        r1, r2 = st.columns([1.1, 1], vertical_alignment="center")
+        with r1:
+            st.radio("Language / Idioma", ["EN", "PT"], horizontal=True, key="lang", label_visibility="collapsed")
+        if has_result and r2.button(t["new_run"], key="btn_new"):
             for k in list(st.session_state.keys()):
                 if k not in ("lang", "_auto_demo_done"):
                     st.session_state.pop(k, None)
@@ -617,7 +629,7 @@ def main() -> None:
             do_run(t, True)
             st.rerun()
         note(t["hero_own"])
-        st.subheader(t["step1"], anchor=False)
+        st.header(t["step1"], anchor=False)
         upload_section(t, with_demo=False)
         if not st.session_state.get("error"):
             st.info("📂 " + t["need_files"])

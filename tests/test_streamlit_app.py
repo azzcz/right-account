@@ -53,7 +53,7 @@ def test_demo_flow_embedded_en_default_then_pt(embedded):
     assert "€1,276.88" in md and "€187.92" in md and "15 issues" in md and "5 insurers" in md
     assert "October 2026" in md and "to be validated with brokers" in md
     assert not at.info  # embedded mode: no fallback banner
-    assert len(at.tabs) == 5 and len(at.text_area) == 5
+    assert len(at.radio(key='ins_sel').options) == 5 and len(at.text_area) == 1
     email = at.text_area[0].value  # the email itself stays in formal PT-PT
     assert email.startswith("Assunto:") and "Exmos. Senhores" in email
     assert "seu sistema" not in email and "confirme antes" not in email
@@ -79,7 +79,7 @@ def test_demo_flow_embedded_en_default_then_pt(embedded):
     assert at.text_area[0].value == "EDITADO"
     # reset
     at.button(key="btn_new").click().run()
-    assert not at.exception and not at.tabs
+    assert not at.exception and not at.text_area
 
 
 @needs_data
