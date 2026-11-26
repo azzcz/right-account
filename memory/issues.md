@@ -105,3 +105,4 @@
 - [x] BE-R4-02 | low | backend | Pass 4 'single open receipt' counts other-month twins: two-month export + premium-mismatched line w/o receipt no. -> unknown_policy + missing_commission instead of premium_mismatch (net equal, gross/labels wrong). Prefer in-period candidates in pass 4 | core/match.py pass 4 | found-by backend-auditor (re-audit r4) | fixed-by builder-agent | 9103166
 - [x] UX-R4-03 | see audits r4 | fixed-by builder-agent | 2e70dfe (+62b3dea test fix)
 - [x] UX-R4-05 | see audits r4 | fixed-by builder-agent | 2e70dfe (+62b3dea test fix)
+- [ ] UX-R5-01 | low | ux | [2026-11-26] [ux-auditor] Copy email button names "Source Sans 3"/"Source Sans Pro" (not loaded) -> fallback font; app family is "Source Sans" | app/streamlit_app.py copy_button | found-by ux-auditor
