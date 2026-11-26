@@ -55,3 +55,14 @@ def test_r4_reversal_netted_by_policy_or_normalised_receipt(name):
 
 def test_r4_pass4_prefers_in_period_receipt():
     assert _head("r4_twins_premium_mismatch_no_recno") == _head("r4_twins_premium_mismatch_single_month")
+
+
+# ---------------- final verification (backend-auditor) ----------------
+@pytest.mark.xfail(strict=True, reason="BE-F-01 receipt-less reversal with a DIFFERENT premium (-250 vs 518,26, dated "
+                                       "September) is attached to the only receipt group on the policy and claimed as "
+                                       "'estorno indevido' +40 € in the insurer email; ambiguous -> should stay informational")
+def test_f_loose_reversal_with_other_premium_not_claimed():
+    s = M._alg_line("11459661")
+    stm, rec_ = M._alg_with([[s[0], s[1], "", s[3], "15-09-2026", "-250,00", s[6], "-40,00"]])
+    res = reconcile(stm, rec_)
+    assert res.totals.owed_to_broker == OWED, res.totals.owed_to_broker

@@ -106,3 +106,4 @@
 - [x] UX-R4-03 | see audits r4 | fixed-by builder-agent | 2e70dfe (+62b3dea test fix)
 - [x] UX-R4-05 | see audits r4 | fixed-by builder-agent | 2e70dfe (+62b3dea test fix)
 - [ ] UX-R5-01 | low | ux | [2026-11-26] [ux-auditor] Copy email button names "Source Sans 3"/"Source Sans Pro" (not loaded) -> fallback font; app family is "Source Sans" | app/streamlit_app.py copy_button | found-by ux-auditor
+- [ ] BE-F-01 | low | backend | Receipt-less reversal with a DIFFERENT premium (e.g. -250 vs 518,26, other month) is attached to the only receipt group on the policy and claimed 'estorno indevido' (+40 €) with no warning; attach only on |premium| match, else informational | core/match.py _net_per_receipt (pick rule) | found-by backend-auditor (final)
