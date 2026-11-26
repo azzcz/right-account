@@ -21,6 +21,17 @@ TYPE_LABELS_PT = {
     "unknown_policy": "Apólice sem recibo cobrado",
     "premium_mismatch": "Prémio diferente",
 }
+CLAWBACK_LABEL = {"pt": "Estorno indevido", "en": "Unjustified clawback"}
+CLAWBACK_ACTION = {"pt": "Pedir a reposição à seguradora (incluído no email).",
+                   "en": "Ask the insurer to reinstate it (in the email)."}
+
+
+def type_label(d: Discrepancy, lang: str = "pt") -> str:
+    if d.is_clawback and d.delta > 0:
+        return CLAWBACK_LABEL[lang]
+    return (TYPE_LABELS_PT if lang == "pt" else TYPE_LABELS_EN)[d.type]
+
+
 TYPE_LABELS_EN = {
     "missing_commission": "Missing commission",
     "rate_mismatch": "Wrong rate",
@@ -64,6 +75,9 @@ def email_item(d: Discrepancy, lang: str = "pt") -> str:
     if lang == "pt":
         side = "a nosso favor" if d.delta > 0 else "a vosso favor"
         art, em = ("O", "No") if d.receipt_number else ("A", "Na")  # recibo (m.) / apólice (f.)
+        if d.is_clawback and d.delta > 0:
+            return (f"{em} {r}, cobrado por nós, consta um estorno de {e(-d.actual)}. Não havendo motivo para a "
+                    f"anulação, solicitamos a reposição de {e(d.delta)} a nosso favor.")
         if d.type == "missing_commission":
             return (f"{art} {r}, cobrado por nós com prémio comercial de {e(d.receipt_premium)}, não consta do extrato. "
                     f"Comissão devida: {p(d.agreed_rate)} × {e(d.receipt_premium)} = {e(d.expected)}.")
@@ -86,6 +100,9 @@ def email_item(d: Discrepancy, lang: str = "pt") -> str:
         return (f"{art} {r}, tomador {d.client_name}, consta do extrato com uma comissão de {e(d.actual)}, mas não temos registo "
                 "da cobrança do recibo correspondente. Solicitamos a V. Exas. a confirmação.")
     side = "in our favour" if d.delta > 0 else "in your favour"
+    if d.is_clawback and d.delta > 0:
+        return (f"For {r}, collected by us, the statement shows a clawback of {e(-d.actual)}. As there is no reason "
+                f"for the cancellation, please reinstate {e(d.delta)} in our favour.")
     if d.type == "missing_commission":
         return (f"{r[0].upper() + r[1:]}, collected by us with a commercial premium of {e(d.receipt_premium)}, is not on "
                 f"the statement. Commission due: {p(d.agreed_rate)} × {e(d.receipt_premium)} = {e(d.expected)}.")

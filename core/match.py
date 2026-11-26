@@ -66,12 +66,40 @@ def _did(kind: str, *parts: str) -> str:
     return f"{kind[:3].upper()}-{h}"
 
 
+def _clawback_collected(k: str, insurer: str, line: CommissionLine, delta: Decimal, expected: Decimal,
+                        amt: Decimal, evidence: list[str], rec: Optional[Receipt] = None,
+                        rate: Optional[Decimal] = None) -> Discrepancy:
+    """Estorno (negative commission) on a receipt that the broker collected: the reversal is not justified by the
+    collection, so the amount is owed back to the broker (delta > 0)."""
+    return Discrepancy(
+        id=_did("clawback", k, line.policy_number, line.receipt_number or "", line.source_ref),
+        type="amount_mismatch", insurer=insurer, policy_number=line.policy_number,
+        receipt_number=line.receipt_number or (rec.receipt_number if rec else None),
+        client_name=line.client_name or (rec.client_name if rec else ""),
+        expected=expected, actual=amt, delta=money(delta), is_clawback=True,
+        statement_premium=line.premium, receipt_premium=rec.premium if rec else None, agreed_rate=rate,
+        explanation_pt=(f"Estorno de {fmt_eur(-amt)} num recibo que consta como cobrado por si. A anulação não se "
+                        f"justifica: a pedir a reposição de {fmt_eur(delta)} (a seu favor)."),
+        explanation_en=(f"Clawback of {_fmt.eur(-amt, 'en')} on a receipt you collected. The reversal is not justified: "
+                        f"ask for {_fmt.eur(delta, 'en')} back (in your favour)."),
+        evidence=evidence, severity=severity_for(delta, "amount_mismatch"))
+
+
 def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates: RateTable,
-                    unreadable: Optional[list[dict]] = None) -> MatchOutput:
+                    unreadable: Optional[list[dict]] = None,
+                    period_of: Optional[dict[str, str]] = None) -> MatchOutput:
     """Deterministic: same inputs (same order) -> same output.
 
     `unreadable`: statement rows that exist but could not be read (see extract.RowMeta). Their receipts are set
-    aside (warning) instead of being reported as missing commissions."""
+    aside (warning) instead of being reported as missing commissions.
+    `period_of`: insurer key -> statement period ("*" = default). Receipts of another period are still matched (late
+    receipts paid this month are fine) but are never claimed as missing commission."""
+    period_of = period_of or {}
+
+    def other_period(r: Receipt) -> bool:
+        ref = period_of.get(norm_insurer(r.insurer), period_of.get("*", ""))
+        return bool(r.period and ref and r.period != ref)
+
     warnings: list[str] = []
     discrepancies: list[Discrepancy] = []
     fuzzy_list: list[FuzzyMatch] = []
@@ -146,6 +174,11 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
         if dkey in seen_keys:
             first = seen_keys[dkey]
             amt = money(line.commission_amount)
+            if amt < 0 and first.commission_amount > 0:
+                # BE-R-03: estorno of a receipt the statement itself paid (and the broker collected): ask for it back
+                discrepancies.append(_clawback_collected(k, display_name[k], line, -amt, Decimal("0.00"), amt,
+                                                         [f"Pagamento: {first.source_ref}", f"Estorno: {line.source_ref}"]))
+                continue
             discrepancies.append(
                 Discrepancy(
                     id=_did("duplicate_line", k, line.policy_number, line.receipt_number or "", line.source_ref),
@@ -352,6 +385,11 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
             is_clawback=amt < 0,
         )
         ev_rate = f"Taxa acordada: {fmt_pct(rate)}"
+        if amt < 0:
+            # BE-R-03: lone estorno line on a receipt the broker collected: commission due + reversal to recover
+            discrepancies.append(_clawback_collected(k, display_name[k], line, delta, expected, amt,
+                                                     evidence + [ev_rate], rec=rec, rate=rate))
+            continue
 
         if not within_pct(line.premium, rec.premium, PREMIUM_PCT_TOL):
             discrepancies.append(
@@ -415,10 +453,15 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
 
     # ---- receipts with no statement line ----
     no_statement: dict[str, int] = {}
+    excluded_other_period: dict[str, int] = {}
+    late_paid = sum(1 for _l, r, _f in pairs if other_period(r))
     for i, r in enumerate(receipts):
         if i in used:
             continue
         k = norm_insurer(r.insurer)
+        if other_period(r):
+            excluded_other_period[r.period] = excluded_other_period.get(r.period, 0) + 1
+            continue
         if k not in statement_insurers:
             no_statement[k] = no_statement.get(k, 0) + 1
             continue
@@ -456,6 +499,11 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
                 agreed_rate=rate,
             )
         )
+    if excluded_other_period:
+        det = ", ".join(f"{n} de {p}" for p, n in sorted(excluded_other_period.items()))
+        warnings.append(f"Recibos de outros períodos excluídos da conferência: {det}.")
+    if late_paid:
+        warnings.append(f"{late_paid} recibo(s) cobrado(s) noutro mês e pago(s) neste extrato — normal, conferido(s) como os restantes.")
     for k, n in sorted(no_statement.items()):
         warnings.append(
             f"{display_name[k]}: {n} recibo(s) cobrado(s) mas nenhum extrato carregado para esta seguradora — não verificados."

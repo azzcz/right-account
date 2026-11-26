@@ -322,9 +322,10 @@ def rows_to_lines(table_rows: list[tuple[list, str]], mapping: dict[str, int], *
         m = _month_of(_cell(row, mapping.get("collected_date")))
         if m:
             meta.date_months[m] += 1
+        row_ins = clean_id(_cell(row, mapping.get("insurer"))) if "insurer" in mapping else None
         out.append(
             CommissionLine(
-                insurer=insurer,
+                insurer=row_ins or insurer,
                 statement_period=line_period,
                 policy_number=pol,
                 client_name=str(_cell(row, mapping.get("client_name")) or "").strip(),
@@ -672,7 +673,7 @@ def extract_statement(data: bytes, filename: str, known_insurers: Optional[list[
         if lines:
             ins = detect_insurer(text, name, known) or layout.insurer
             if ins != layout.insurer:
-                lines = [l.model_copy(update={"insurer": ins}) for l in lines]
+                lines = [l.model_copy(update={"insurer": ins}) if l.insurer == layout.insurer else l for l in lines]
             log.info("%s: layout %s -> %d lines (%s)", name, layout.name, len(lines), ins)
             return _finish(ExtractResult(name, ins, period, lines, f"layout:{layout.name}", warnings + lw), meta, text)
 

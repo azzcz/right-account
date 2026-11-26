@@ -60,16 +60,12 @@ def test_r_half_cent_rounding_half_up():
 
 
 # ---------------- new bugs ----------------
-@pytest.mark.xfail(strict=True, reason="BE-R-01 receipts collected 30/09 but paid on the October statement are excluded "
-                                       "by the period filter and reported as unknown_policy 'likely clawback'")
 def test_r_late_receipts_not_flagged():
     res = _run("r_late_receipts")
     bad = [d for d in res.discrepancies if d.policy_number in ("AG900001", "AG900002")]
     assert bad == [], [(d.type, d.delta) for d in bad]
 
 
-@pytest.mark.xfail(strict=True, reason="BE-R-02 combined file with a Seguradora column: every line attributed to one "
-                                       "insurer (Algarve lines become Tejo 'clawbacks', overpaid +1,880 €)")
 def test_r_two_insurers_one_file_split_by_column():
     res = _run("r_two_insurers_one_file")
     names = {s.insurer for s in res.insurers}
@@ -77,8 +73,6 @@ def test_r_two_insurers_one_file_split_by_column():
     assert not [d for d in res.discrepancies if d.insurer.startswith("Tejo") and d.policy_number.startswith("AG")]
 
 
-@pytest.mark.xfail(strict=True, reason="BE-R-03 estorno of a collected receipt: duplicate_line with POSITIVE delta "
-                                       "but text says 'paid twice, in the insurer's favour' (contradiction in email)")
 def test_r_negative_line_on_collected_receipt_explained_consistently():
     res = _run("r_negative_premium_matched")
     d = next(x for x in res.discrepancies if x.receipt_number == "11459661")
@@ -86,8 +80,6 @@ def test_r_negative_line_on_collected_receipt_explained_consistently():
     assert not (d.delta > 0 and favour_insurer), (d.type, d.delta, d.explanation_pt)
 
 
-@pytest.mark.xfail(strict=True, reason="BE-R-04 runs are fork()ed from the threaded uvicorn server; children deadlock "
-                                       "on the log-file buffer lock -> 504 after 60 s in ~5% of concurrent runs")
 def test_r_killable_runs_do_not_fork_threaded_server():
     """When BE-R-04 is fixed: workers come from a forkserver pool (fork() from the threaded server deadlocked ~5% of
     concurrent runs on the RotatingFileHandler buffer lock)."""
@@ -96,8 +88,6 @@ def test_r_killable_runs_do_not_fork_threaded_server():
     assert ctx is not None and ctx.get_start_method() in ("forkserver", "spawn")
 
 
-@pytest.mark.xfail(strict=True, reason="BE-R-05 oversized CHUNKED upload is answered 400 'error parsing the body' "
-                                       "instead of 413 with the size message")
 def test_r_chunked_oversize_is_413():
     from fastapi.testclient import TestClient
 
@@ -113,7 +103,11 @@ def test_r_chunked_oversize_is_413():
     assert r.status_code == 413, (r.status_code, r.text[:120])
 
 
-@pytest.mark.xfail(strict=True, reason="BE-R-06 malformed numbers still accepted: '12.5.3' -> 1253, '--5' -> 5")
 @pytest.mark.parametrize("raw", ["12.5.3", "--5", "1.23.456,7"])
 def test_r_parse_decimal_rejects_malformed_grouping(raw):
     assert parse_decimal(raw) is None
+
+
+def test_r_expected_changes_are_exact():
+    for name, exp in M.EXPECTED.items():
+        assert _headline(_run(name)) == exp, name

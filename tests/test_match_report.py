@@ -131,3 +131,19 @@ def test_summaries_email_csv():
 
 def test_fmt_eur():
     assert fmt_eur(D("1234.5")) == "1.234,50 €" and fmt_eur(D("-3")) == "-3,00 €"
+
+
+def test_lone_estorno_on_collected_receipt_is_clawback_with_consistent_text():
+    from core.report import email_item, type_label
+    m = run([line("AU-1", "R1", "-100.00", "0.10", "-10.00")], [rec("AU-1", "R1", "100.00")])
+    (d,) = m.discrepancies
+    assert d.is_clawback and d.delta == D("20.00")  # 10 due + 10 reversed
+    assert "a seu favor" in d.explanation_pt and "a favor da seguradora" not in d.explanation_pt
+    assert "solicitamos a reposição" in email_item(d, "pt") and type_label(d, "en") == "Unjustified clawback"
+
+
+def test_estorno_after_payment_same_receipt():
+    m = run([line("AU-1", "R1", "100.00", "0.10", "10.00", ref="a"), line("AU-1", "R1", "-100.00", "0.10", "-10.00", ref="b")],
+            [rec("AU-1", "R1", "100.00")])
+    (d,) = m.discrepancies
+    assert d.is_clawback and d.delta == D("10.00") and d.type == "amount_mismatch"

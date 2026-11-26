@@ -91,21 +91,28 @@ def parse_decimal(value) -> Optional[Decimal]:
     s = _NUM_RE.sub("", s)
     if s.startswith("-"):
         neg, s = (not neg) if neg else True, s[1:]
+    if "-" in s or "+" in s:
+        return None  # more than one sign ("--5") or a sign in the middle
     if not s or not any(ch.isdigit() for ch in s):
         return None
     if "," in s and "." in s:
-        if s.rfind(",") > s.rfind("."):  # 1.234,56
-            s = s.replace(".", "").replace(",", ".")
-        else:  # 1,234.56
-            s = s.replace(",", "")
+        dec = "," if s.rfind(",") > s.rfind(".") else "."
+        th = "." if dec == "," else ","
+        whole, frac = s.rsplit(dec, 1)
+        if th in frac or dec in whole or not re.fullmatch(r"\d{1,3}(" + re.escape(th) + r"\d{3})+", whole):
+            return None  # malformed grouping, e.g. "1.23.456,7"
+        s = whole.replace(th, "") + "." + frac
     elif "," in s:
-        # 1234,56 or 1.234 style thousands with comma? Treat comma as decimal unless it is a
-        # clean thousands grouping like 1,234,567
-        if re.fullmatch(r"\d{1,3}(,\d{3}){2,}", s):
+        # 1234,56 -> decimal comma; 1,234,567 -> thousands grouping; anything else with 2+ commas is malformed
+        if s.count(",") > 1:
+            if not re.fullmatch(r"\d{1,3}(,\d{3})+", s):
+                return None
             s = s.replace(",", "")
         else:
             s = s.replace(",", ".")
     elif s.count(".") > 1:
+        if not re.fullmatch(r"\d{1,3}(\.\d{3})+", s):
+            return None  # "12.5.3"
         s = s.replace(".", "")  # 1.234.567
     elif "." in s and re.fullmatch(r"[1-9]\d{0,2}\.\d{3}", s):
         # ambiguous "1.234": in PT documents this is a thousands separator

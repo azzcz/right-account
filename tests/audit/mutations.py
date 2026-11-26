@@ -6,6 +6,7 @@ data/) and returns (statements, receipts_file). `run()` classifies the outcome a
   crash     -> an exception escaped core.pipeline.reconcile (other than InputError)
   input_err -> InputError (clean, user-facing refusal)
   WRONG     -> headline differs and no relevant warning (worst: silent wrong answer)
+  correct   -> headline differs exactly as the ground truth for that mutation says (a new, correct flag)
 """
 from __future__ import annotations
 
@@ -483,6 +484,14 @@ def m_r_correction_statement() -> Files:
 
 MUTATIONS: dict[str, Callable[[], Files]] = {k[2:]: v for k, v in globals().items() if k.startswith("m_")}
 
+# Mutations that SHOULD change the headline: (owed, overpaid, n discrepancies) per the ground truth of the mutation.
+# Added by builder-agent (fix round 2) so the classifier doesn't call a correct new flag "WRONG"; each value is
+# also asserted in tests/audit/test_reaudit.py.
+EXPECTED: dict[str, tuple[Decimal, Decimal, int]] = {
+    "r_zero_rate_line": (Decimal("1359.80"), Decimal("187.92"), 16),           # +82.92 rate_mismatch (paid at 0%)
+    "r_negative_premium_matched": (Decimal("1359.80"), Decimal("187.92"), 16),  # +82.92 unjustified clawback
+}
+
 
 # ------------------------------------------------------------------ runner
 @dataclass
@@ -521,7 +530,10 @@ def run(name: str, warn_words: tuple[str, ...] = ()) -> Outcome:
     new_w = [w for w in res.warnings if w not in b.warnings]
     detail = f"owed {res.totals.owed_to_broker} over {res.totals.overpaid_by_insurer} n={len(res.discrepancies)}; " \
              f"new warnings: {new_w[:3]}"
-    if same:
+    exp = EXPECTED.get(name)
+    if exp and (res.totals.owed_to_broker, res.totals.overpaid_by_insurer, len(res.discrepancies)) == exp:
+        kind = "correct"
+    elif same:
         kind = "same"
     elif new_w and (not warn_words or any(any(w in x.lower() for w in warn_words) for x in new_w)):
         kind = "warning"

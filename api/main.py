@@ -46,10 +46,6 @@ app = FastAPI(title="Conta Certa API", version=VERSION,
 _RUN_SLOTS = asyncio.Semaphore(MAX_CONCURRENT_RUNS)
 
 
-class _TooLarge(Exception):
-    pass
-
-
 class BodySizeLimit:
     """Pure-ASGI guard: rejects requests whose body exceeds MAX_REQUEST_BYTES, by Content-Length up front or by
     counting streamed chunks (chunked uploads), before anything is spooled to disk."""
@@ -65,28 +61,32 @@ class BodySizeLimit:
             if k == b"content-length" and v.isdigit() and int(v) > limit:
                 return await _send_413(send)
         seen = 0
-        started = False
+        over = False
+        replaced = False
 
         async def recv():
-            nonlocal seen
+            nonlocal seen, over
+            if over:
+                return {"type": "http.request", "body": b"", "more_body": False}
             msg = await receive()
             if msg["type"] == "http.request":
                 seen += len(msg.get("body", b""))
                 if seen > limit:
-                    raise _TooLarge()
+                    # end the stream here (nothing more is read or spooled); the response is replaced by a 413
+                    over = True
+                    return {"type": "http.request", "body": b"", "more_body": False}
             return msg
 
         async def snd(msg):
-            nonlocal started
-            if msg["type"] == "http.response.start":
-                started = True
+            nonlocal replaced
+            if over:
+                if not replaced:
+                    replaced = True
+                    await _send_413(send)
+                return
             await send(msg)
 
-        try:
-            await self.app(scope, recv, snd)
-        except _TooLarge:
-            if not started:
-                await _send_413(send)
+        await self.app(scope, recv, snd)
 
 
 async def _send_413(send):
@@ -123,8 +123,6 @@ async def access_log(request: Request, call_next):
     t = time.perf_counter()
     try:
         resp = await call_next(request)
-    except _TooLarge:
-        raise
     except Exception as e:
         log.error("unhandled error on %s %s: %s", request.method, request.url.path, type(e).__name__)
         return JSONResponse({"detail": "Erro interno. Tente novamente ou use os dados de demonstração."}, 500)
@@ -147,6 +145,30 @@ def _safe_name(name: Optional[str]) -> str:
     return Path(name or "ficheiro").name[:120] or "ficheiro"
 
 
+def _pick_ctx():
+    """BE-R-04: never fork() the threaded server (a child can inherit a held lock and deadlock).
+    forkserver (Linux) forks from a clean single-threaded server process with core preloaded; spawn elsewhere
+    (macOS/Windows default). Job callables must be module-level (picklable)."""
+    methods = mp.get_all_start_methods()
+    forced = os.environ.get("CC_MP_START", "")
+    if forced in ("spawn", "forkserver") and forced in methods:
+        return mp.get_context(forced) if forced == "spawn" else _forkserver(mp.get_context("forkserver"))
+    if "forkserver" in methods:
+        return _forkserver(mp.get_context("forkserver"))
+    return mp.get_context("spawn")
+
+
+def _forkserver(ctx):
+    try:
+        ctx.set_forkserver_preload(["core.pipeline", "core.extract", "pdfplumber", "openpyxl"])
+    except Exception:  # pragma: no cover
+        pass
+    return ctx
+
+
+_MP_CTX = _pick_ctx()
+
+
 def _child(conn, fn, args):
     try:
         res = fn(*args)
@@ -160,24 +182,21 @@ def _child(conn, fn, args):
 
 
 def _run_killable(fn, args, timeout: float):
-    """Run fn in a forked child process so a timeout really stops the work (threads can't be killed).
-    Falls back to in-thread execution where fork is unavailable."""
-    try:
-        ctx = mp.get_context("fork")
-    except ValueError:  # pragma: no cover - non-POSIX
-        return ("ok", fn(*args).model_dump(mode="json"))
-    parent, child = ctx.Pipe(duplex=False)
-    p = ctx.Process(target=_child, args=(child, fn, args), daemon=True)
+    """Run fn in a child process from _MP_CTX so a timeout really stops the work (threads can't be killed)."""
+    parent, child = _MP_CTX.Pipe(duplex=False)
+    p = _MP_CTX.Process(target=_child, args=(child, fn, args), daemon=True)
     p.start()
     child.close()
     try:
         if parent.poll(timeout):
             return parent.recv()
         return ("timeout", None)
+    except EOFError:  # child died without answering
+        return ("err", "ChildDied")
     finally:
         if p.is_alive():
             p.kill()
-        p.join(1)
+        p.join(2)
         parent.close()
 
 

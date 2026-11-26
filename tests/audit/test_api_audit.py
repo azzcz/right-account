@@ -55,19 +55,19 @@ def test_oversized_request_rejected_early():
     assert r.status_code == 413
 
 
-def test_timeout_cancels_work(monkeypatch):
-    done = threading.Event()
+def test_timeout_cancels_work(monkeypatch, tmp_path):
+    """A timed-out run is killed: the job never finishes (its marker file is never written).
+    (Adapted for BE-R-04: workers start via forkserver/spawn, so the job must be a module-level function.)"""
+    from functools import partial
 
-    def slow():
-        time.sleep(1.0)
-        done.set()
-        raise RuntimeError("never returned")
-    monkeypatch.setattr(apimain, "RUN_TIMEOUT_S", 0.2)
-    monkeypatch.setattr(apimain, "reconcile_demo", slow)
+    from tests.audit._jobs import slow_job
+    marker = tmp_path / "done.txt"
+    monkeypatch.setattr(apimain, "RUN_TIMEOUT_S", 0.3)
+    monkeypatch.setattr(apimain, "reconcile_demo", partial(slow_job, str(marker)))
     r = client.post("/reconcile/demo")
     assert r.status_code == 504
-    time.sleep(1.3)
-    assert not done.is_set()
+    time.sleep(1.5)
+    assert not marker.exists()
 
 
 def test_validation_error_does_not_echo_file_content():

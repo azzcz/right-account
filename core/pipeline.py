@@ -11,7 +11,7 @@ from typing import Optional
 
 from .extract import ExtractionError, extract_statement, llm_enabled
 from .match import reconcile_lines
-from .models import CommissionLine, ReconciliationResult, Timings
+from .models import CommissionLine, ReconciliationResult, Timings, money
 from .normalize import norm_insurer
 from .rates import RateTable, load_rates
 from .receipts import ReceiptsError, parse_receipts
@@ -87,52 +87,70 @@ def reconcile(statements: list[tuple[str, bytes]], receipts_file: tuple[str, byt
             warnings.append(f"{name}: erro inesperado ao ler o ficheiro; ficheiro ignorado.")
             methods[name] = "erro"
             continue
-        # align insurer naming with the receipts export / rates table
-        canon = rates.canonical_name(res.insurer) or next(
-            (r.insurer for r in receipts if norm_insurer(r.insurer) == norm_insurer(res.insurer)), res.insurer)
-        if canon != res.insurer:
-            res.lines = [l.model_copy(update={"insurer": canon}) for l in res.lines]
-        k = norm_insurer(canon)
-        # same insurer statement uploaded again under another export (different bytes, same receipts)
-        recnos = {l.receipt_number.strip().upper() for l in res.lines if l.receipt_number}
-        prev = seen_recnos.get(k, set())
-        if recnos and prev and len(recnos & prev) >= 0.5 * len(recnos):
-            warnings.append(f"{name}: o extrato de {canon} já foi carregado ({', '.join(files_by_insurer[k])}) — "
-                            f"{len(recnos & prev)} recibos repetidos. Ficheiro ignorado (extrato duplicado).")
-            methods[name] = "repetido"
-            continue
-        seen_recnos.setdefault(k, set()).update(recnos)
-        if k in period_by_insurer and res.period and period_by_insurer[k] != res.period:
-            warnings.append(f"{name}: extrato de {canon} de período diferente ({res.period}) de outro extrato "
-                            f"da mesma seguradora ({period_by_insurer[k]}) — ficheiro ignorado.")
-            methods[name] = "período diferente"
-            continue
-        period_by_insurer.setdefault(k, res.period or default_period)
-        lines.extend(res.lines)
-        unreadable.extend({**u, "insurer": canon} for u in res.unreadable)
-        files_by_insurer.setdefault(k, []).append(name)
-        methods[name] = res.method
+        # align insurer naming with the receipts export / rates table — PER LINE (BE-R-02: a combined file may hold
+        # several insurers in a 'Seguradora' column)
+        def canon_of(name_: str) -> Optional[str]:
+            return rates.canonical_name(name_) or next(
+                (r.insurer for r in receipts if norm_insurer(r.insurer) == norm_insurer(name_)), None)
+
+        groups: dict[str, list[CommissionLine]] = {}
+        unknown_ins: Counter = Counter()
+        for l in res.lines:
+            c = canon_of(l.insurer)
+            if c is None and l.insurer == res.insurer:
+                c = res.insurer  # file-level insurer not in rates/receipts: keep (warned later by matching)
+            if c is None:
+                unknown_ins[l.insurer] += 1
+                continue
+            groups.setdefault(c, []).append(l if l.insurer == c else l.model_copy(update={"insurer": c}))
+        for u, n in sorted(unknown_ins.items()):
+            warnings.append(f"{name}: seguradora '{u}' desconhecida (não está nas taxas nem nos recibos) — "
+                            f"{n} linha(s) ignorada(s).")
         warnings.extend(res.warnings)
+        used_file = False
+        for canon, glines in groups.items():
+            k = norm_insurer(canon)
+            # same insurer statement uploaded again under another export (different bytes, same receipts)
+            keys = {(l.receipt_number.strip().upper(), money(l.commission_amount)) for l in glines if l.receipt_number}
+            recnos = {r for r, _ in keys}
+            prev_keys = seen_recnos.get(k, set())
+            prev = {r for r, _ in prev_keys}
+            overlap = recnos & prev
+            if recnos and prev and len(overlap) >= 0.5 * len(recnos):
+                same_amounts = {kk for kk in keys if kk[0] in overlap} <= prev_keys
+                if same_amounts:
+                    warnings.append(f"{name}: o extrato de {canon} já foi carregado ({', '.join(files_by_insurer[k])}) — "
+                                    f"{len(overlap)} recibos repetidos. Ficheiro ignorado (extrato duplicado).")
+                    continue
+                # BE-R-07: overlapping receipts with different amounts -> correction statement; keep new/changed lines
+                glines = [l for l in glines if not l.receipt_number or
+                          (l.receipt_number.strip().upper(), money(l.commission_amount)) not in prev_keys]
+                warnings.append(f"{name}: parece um extrato retificativo de {canon} — {len(glines)} linha(s) nova(s) "
+                                "ou alterada(s) incluída(s); as linhas iguais ao extrato principal foram ignoradas.")
+            seen_recnos.setdefault(k, set()).update(keys)
+            if k in period_by_insurer and res.period and period_by_insurer[k] != res.period:
+                warnings.append(f"{name}: extrato de {canon} de período diferente ({res.period}) de outro extrato "
+                                f"da mesma seguradora ({period_by_insurer[k]}) — ficheiro ignorado.")
+                continue
+            period_by_insurer.setdefault(k, res.period or default_period)
+            lines.extend(glines)
+            unreadable.extend({**u, "insurer": canon} for u in res.unreadable
+                              if canon_of(u["insurer"]) in (canon, None))
+            files_by_insurer.setdefault(k, []).append(name)
+            used_file = True
+        methods[name] = res.method if used_file else "repetido"
     t_extract = time.perf_counter()
 
     if not lines and statements:
         warnings.append("Nenhum extrato pôde ser lido. Verifique os ficheiros carregados.")
 
-    # ---- period guard: reconcile each insurer only against receipts of its statement period ----
-    kept_receipts = []
-    excluded_other_period: Counter = Counter()
-    for r in receipts:
-        k = norm_insurer(r.insurer)
-        ref = period_by_insurer.get(k, default_period)
-        if r.period and ref and r.period != ref:
-            excluded_other_period[r.period] += 1
-            continue
-        kept_receipts.append(r)
-    if excluded_other_period:
-        det = ", ".join(f"{n} de {p}" for p, n in sorted(excluded_other_period.items()))
-        warnings.append(f"Recibos de outros períodos excluídos da conferência: {det}.")
+    # ---- period guard (BE-R-01): match against ALL receipts; the period only decides which UNMATCHED receipts can
+    # be claimed as missing (done in reconcile_lines), and blocks an insurer whose statement period has no receipts.
+    ref_period = {norm_insurer(r.insurer): period_by_insurer.get(norm_insurer(r.insurer), default_period) for r in receipts}
     blocked: set[str] = set()
-    rec_count = Counter(norm_insurer(r.insurer) for r in kept_receipts)
+    rec_count = Counter(norm_insurer(r.insurer) for r in receipts
+                        if not (r.period and ref_period.get(norm_insurer(r.insurer)) and
+                                r.period != ref_period[norm_insurer(r.insurer)]))
     any_rec = Counter(norm_insurer(r.insurer) for r in receipts)
     for k, files in files_by_insurer.items():
         if rec_count[k] == 0:
@@ -151,7 +169,11 @@ def reconcile(statements: list[tuple[str, bytes]], receipts_file: tuple[str, byt
         for k in blocked:
             for f in files_by_insurer.pop(k, []):
                 methods[f] = "não conferido"
-    m = reconcile_lines(lines, kept_receipts, rates, unreadable)
+    kept_receipts = [r for r in receipts if norm_insurer(r.insurer) not in blocked]
+    period_of = {k: v for k, v in ref_period.items() if v}
+    if default_period:
+        period_of.setdefault("*", default_period)
+    m = reconcile_lines(lines, kept_receipts, rates, unreadable, period_of)
     warnings.extend(m.warnings)
     period = default_period or (lines[0].statement_period if lines else "")
     summaries, totals = build_summaries(period, lines, kept_receipts, m, files_by_insurer)
