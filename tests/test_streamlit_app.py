@@ -26,8 +26,7 @@ def _md(at):
 
 
 def _table_rows(at):
-    tbl = [m.value for m in at.markdown if "<table" in m.value and "<style" not in m.value]
-    return tbl[0].count("<tr>") - 1 if tbl else 0
+    return len([b for b in at.button if b.key and b.key.startswith("row_")])
 
 
 def test_empty_state(embedded):
@@ -60,12 +59,12 @@ def test_demo_flow_embedded_en_default_then_pt(embedded):
     assert email.startswith("Assunto:") and "Exmos. Senhores" in email
     assert "seu sistema" not in email and "confirme antes" not in email
     assert "English preview" in md and "Dear Sir or Madam" in md and "not sent" in md  # EN preview alongside
-    assert at.dataframe[0].value.shape[0] == 15 and _table_rows(at) == 15  # grid + sr-only table
+    assert _table_rows(at) == 15  # one clickable row button per issue
     # escaping: table is HTML, so file-derived text must be escaped
     assert "<script" not in md
     # filters
     at.selectbox(key="f_type_en").set_value("duplicate_line").run()
-    assert not at.exception and _table_rows(at) == 2 and at.dataframe[0].value.shape[0] == 2
+    assert not at.exception and _table_rows(at) == 2
     at.radio(key="f_dir_en").set_value("pos").run()
     assert not at.exception and any("No issues match" in w.value for w in at.warning)
     # PT toggle
@@ -108,9 +107,24 @@ def _picker(at):
     return next(sb for sb in at.selectbox if sb.key and sb.key.startswith("pick_"))
 
 
+def _selected_row(at):
+    sel = [b for b in at.button if b.key and b.key.startswith("row_") and b.proto.type == "primary"]
+    assert len(sel) == 1, [b.key for b in sel]
+    return sel[0].key.split("_")[-1]
+
+
+def _assert_in_sync(at):
+    """Single source of truth: highlighted row == dropdown value == card."""
+    p = _picker(at)
+    row_id = _selected_row(at)
+    assert p.value == row_id, (p.value, row_id)
+    assert at.session_state["sel_id"] == row_id
+    return row_id
+
+
 @needs_data
 def test_detail_follows_filters_never_stale(embedded):
-    """UX-R-01 regression: after any filter change the picker label and the detail panel describe the SAME issue."""
+    """UX-R-01 regression: after any filter change the picker, the highlighted row and the card agree."""
     at = AppTest.from_file(APP, default_timeout=120).run()
     at.button(key="btn_demo").click().run()
     for step in [lambda: at.radio(key="f_dir_en").set_value("neg"),
@@ -120,13 +134,30 @@ def test_detail_follows_filters_never_stale(embedded):
         step()
         at.run()
         assert not at.exception
-        p = _picker(at)
-        label = p.format_func(p.value) if callable(getattr(p, "format_func", None)) else str(p.value)
-        title = _detail_title(at)
-        d_insurer = label.split(" · ")[0].split(". ", 1)[1]
-        assert d_insurer in title, (label, title)
-    # choose another issue with the keyboard picker -> panel follows
+        _assert_in_sync(at)
+
+
+@needs_data
+def test_row_and_dropdown_stay_in_sync_both_ways(embedded):
+    """UX-R3-01: row -> dropdown, then dropdown -> row, never disagree."""
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    at.button(key="btn_demo").click().run()
+    rows = [b for b in at.button if b.key and b.key.startswith("row_")]
+    # row then dropdown
+    rows[5].click().run()
+    assert not at.exception and _assert_in_sync(at) == rows[5].key.split("_")[-1]
+    title_row = _detail_title(at)
+    assert title_row.split("cc-detail-title'>")[1].startswith("6.")
     p = _picker(at)
-    if len(p.options) > 1:
-        p.set_value(p.options[1]).run()
-        assert not at.exception
+    p.set_value(p.options[0] if False else _picker(at).options[0]).run()
+    first_id = at.session_state["sel_id"]
+    assert not at.exception and _assert_in_sync(at) == first_id
+    assert _detail_title(at).split("cc-detail-title'>")[1].startswith("1.")
+    # dropdown then row
+    p = _picker(at)
+    p.set_value(p.options[2]).run()
+    assert _assert_in_sync(at)
+    rows = [b for b in at.button if b.key and b.key.startswith("row_")]
+    rows[9].click().run()
+    assert not at.exception and _assert_in_sync(at) == rows[9].key.split("_")[-1]
+    assert _detail_title(at).split("cc-detail-title'>")[1].startswith("10.")

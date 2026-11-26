@@ -72,6 +72,7 @@ T = {
         "dir_all": "Tudo", "dir_pos": "A seu favor", "dir_neg": "A favor da seg.",
         "table": "Divergências",
         "pick": "Ver detalhe e evidência da divergência",
+        "rows_hint": "Clique numa linha (ou use Tab + Enter) para ver a evidência ao lado.",
         "under_1s": "menos de 1 s", "result_aria": "Resultado da conferência",
         "ba_aria": "Antes e depois", "estimate": "estimativa", "to_check": "a conferir", "issue_word": "divergência",
         "legend": "Coluna «A seu favor»: + = a seguradora deve-lhe · − = a seguradora pagou a mais. Ordenado pelo valor.",
@@ -154,6 +155,7 @@ T = {
         "dir_all": "Everything", "dir_pos": "In your favour", "dir_neg": "Insurer's favour",
         "table": "Issues",
         "pick": "Show details and evidence for issue",
+        "rows_hint": "Click a row (or Tab + Enter) to see its evidence on the right.",
         "under_1s": "under 1 s", "result_aria": "Reconciliation result",
         "ba_aria": "Before and after", "estimate": "estimate", "to_check": "to check", "issue_word": "issue",
         "legend": "“In your favour”: + = the insurer owes you · − = the insurer overpaid you. Sorted by amount.",
@@ -332,7 +334,7 @@ def inject_css(t: dict, lang: str) -> None:
         /* hero (landing) */
         .st-key-hero {{ background:var(--surface); border:1px solid var(--line); border-left:6px solid var(--accent);
                         border-radius:16px; padding:1.4rem 1.6rem 1rem 1.6rem; margin:.4rem 0 1rem 0; }}
-        h2.cc-hero-h {{ font-size:2rem !important; font-weight:800 !important; color:var(--brand9) !important;
+        div.cc-hero-h {{ font-size:2rem !important; font-weight:800 !important; color:var(--brand9) !important;
                         margin:0 0 .3rem 0 !important; padding:0 !important; }}
         .cc-hero-sub {{ font-size:1.15rem; color:var(--ink); max-width:48rem; margin:0 0 .9rem 0; }}
         .cc-hero-meta {{ font-size:.95rem; color:var(--ink3); margin:.5rem 0 0 0; }}
@@ -351,11 +353,40 @@ def inject_css(t: dict, lang: str) -> None:
         .cc-ins .num.pos {{ color:var(--brand9); }} .cc-ins .num.neg {{ color:var(--against); }}
         .cc-ins .explain {{ grid-column:1/-1; font-size:1rem; color:var(--ink); border-top:1px solid var(--hair); padding-top:.5rem; }}
         /* email action row: same height, left aligned */
-        .cc-copy {{ font:400 .95rem "Source Sans Pro", "Source Sans 3", system-ui, sans-serif; min-height:2.6rem; padding:0 .9rem;
+        .cc-copy {{ font:400 1rem "Source Sans Pro", "Source Sans 3", sans-serif; height:2.6rem; min-height:2.6rem; padding:0 .75rem;
                     border-radius:10px; border:1px solid var(--brand7); background:var(--brand7); color:#fff; cursor:pointer; }}
         .cc-copy:hover {{ background:var(--brand9); }}
         .st-key-email_actions .stButton button, .st-key-email_actions .stDownloadButton button,
         .st-key-email_actions .stLinkButton a {{ min-height:2.6rem; }}
+        /* issues table: header + one button per row, laid out as a grid of cells (code spans in the label) */
+        .cc-thead, [class*="st-key-irow_"] button p {{ display:grid; grid-template-columns:2rem minmax(8rem,1.15fr) minmax(9rem,1.4fr) 7rem 5.9rem;
+                        column-gap:.6rem; align-items:center; width:100%; text-align:left; margin:0; }}
+        .cc-thead {{ font-weight:700; color:var(--ink); background:var(--surface); border:1px solid var(--line);
+                     border-radius:12px 12px 0 0; padding:.55rem .8rem; font-size:.95rem; }}
+        .cc-thead .r {{ text-align:right; }}
+        .st-key-issue_rows {{ border:1px solid var(--line); border-top:0; border-radius:0 0 12px 12px; overflow:hidden; gap:0 !important; }}
+        .st-key-issue_rows > div {{ margin:0 !important; }}
+        [class*="st-key-irow_"] {{ gap:0 !important; }}
+        .st-key-issue_rows [class*="st-key-irow_"] .stButton button {{ width:100%; border:0 !important; border-bottom:1px solid var(--hair) !important;
+              border-radius:0 !important; background:#fff !important; color:var(--ink) !important; padding:.5rem .8rem !important;
+              min-height:2.7rem; justify-content:flex-start !important; box-shadow:none !important; }}
+        .st-key-issue_rows [class*="st-key-irow_"] .stButton button:hover {{ background:var(--brand05) !important; }}
+        [class*="st-key-irow_"] button code {{ background:none !important; color:inherit !important; padding:0 !important;
+              font-family:inherit !important; font-size:1.02rem !important; white-space:nowrap; overflow:hidden;
+              text-overflow:ellipsis; border:0 !important; }}
+        [class*="st-key-irow_"] button code:nth-of-type(1) {{ color:var(--ink3) !important; font-variant-numeric:tabular-nums; }}
+        [class*="st-key-irow_"] button code:nth-of-type(4) {{ text-align:right; font-weight:800 !important; font-size:1.1rem !important;
+              font-variant-numeric:tabular-nums; }}
+        [class*="st-key-irow_pos"] button code:nth-of-type(4) {{ color:var(--brand9) !important; }}
+        [class*="st-key-irow_neg"] button code:nth-of-type(4) {{ color:var(--against) !important; }}
+        .st-key-issue_rows [class*="st-key-irow_"][class*="_sel_"] .stButton button {{ background:var(--brand05) !important;
+              box-shadow:inset 5px 0 0 var(--brand7) !important; }}
+        [class*="st-key-irow_"][class*="_sel_"] button code:nth-of-type(1) {{ color:var(--brand9) !important; font-weight:800 !important; }}
+        [class*="st-key-irow_"] button:focus-visible {{ outline:3px solid var(--brand9) !important; outline-offset:-3px !important; }}
+        .cc-evh {{ font-weight:700; margin-top:.2rem; }}
+        ul.cc-ev {{ margin:.2rem 0 0 1.1rem; padding:0; }}
+        ul.cc-ev li {{ margin:.15rem 0; color:var(--ink); }}
+        .cc-file {{ overflow-wrap:anywhere; }}
         {uploader_pt}
         </style>
         """,
@@ -520,54 +551,64 @@ def render_result(res: ReconciliationResult, t: dict, lang: str, fell_back: bool
                                    mime="text/plain", key=f"dl_{key}")
 
 
+def _cell(text: str) -> str:
+    """One table cell inside a row-button label (markdown code span, styled as a cell by CSS)."""
+    return "`" + str(text).replace("`", "'") + "`"
+
+
 def render_issues(rows, t: dict, lang: str, labels: dict, actions: dict, E, fkey: str) -> None:
-    """Issues table (left) and the selected issue's evidence (right, sticky) in one view.
-    Click a row in the grid, or use the keyboard picker: both drive the same selection. Every widget key includes
-    the filter state, so a filter change resets the selection and nothing can show a stale label (UX-R-01)."""
+    """Issues table (left) + evidence card (right, sticky).
+
+    Single source of truth: st.session_state['sel_id']. Each table row is ONE button (whole row clickable, keyboard
+    operable, accessible name = the row's text); the dropdown is bound to the same state through callbacks, so the
+    highlighted row, the dropdown and the card can never disagree (UX-R3-01). Keys include the filter state (UX-R-01)."""
     ids = [d.id for d in rows]
     by_id = {d.id: d for d in rows}
-    cur = st.session_state.get("sel_id")
-    if cur not in by_id:
-        cur = ids[0]
+    pick_key = f"pick_{fkey}"
+    if st.session_state.get("sel_id") not in by_id:
+        st.session_state["sel_id"] = ids[0]
+    if st.session_state.get(pick_key) not in by_id:
+        st.session_state[pick_key] = st.session_state["sel_id"]
+
+    def select(i: str) -> None:
+        st.session_state["sel_id"] = i
+        st.session_state[pick_key] = i
+
+    def picked() -> None:
+        st.session_state["sel_id"] = st.session_state[pick_key]
+
+    cur = st.session_state["sel_id"]
     note(t["legend"])
-    left, right = st.columns([1.45, 1], gap="medium")
+    left, right = st.columns([1.6, 1], gap="medium")
     with left:
-        df = pd.DataFrame([{
-            t["col_ins"]: d.insurer, t["col_type"]: type_label(d, lang),
-            t["col_delta"]: float(d.delta), t["col_sev"]: t["sev"][d.severity]} for d in rows])
-        sty = df.style.format({t["col_delta"]: lambda v: fmt.eur(v, lang, signed=True)})
-        ev = st.dataframe(
-            sty, hide_index=True, width="stretch", height=35 * (len(df) + 1) + 40, key=f"grid_{fkey}",
-            on_select="rerun", selection_mode="single-row", alt=t["table_aria"],
-            column_config={t["col_ins"]: st.column_config.TextColumn(width=165),
-                           t["col_type"]: st.column_config.TextColumn(width=195),
-                           t["col_delta"]: st.column_config.NumberColumn(width=118),
-                           t["col_sev"]: st.column_config.TextColumn(width=95)})
-        try:
-            gsel = list(ev.selection.rows)
-        except Exception:
-            gsel = []
-        prev_key = f"_gprev_{fkey}"
-        if gsel and gsel != st.session_state.get(prev_key) and gsel[0] < len(rows):
-            cur = ids[gsel[0]]  # a new click in the grid wins
-        st.session_state[prev_key] = gsel
-        # screen-reader text alternative of the canvas grid (WCAG 1.1.1)
-        st.markdown(issues_table(rows, t, labels, lang, sr_only=True), unsafe_allow_html=True)
+        st.markdown(
+            f"<div class='cc-thead' aria-hidden='true'><span>#</span><span>{html.escape(t['col_ins'])}</span>"
+            f"<span>{html.escape(t['col_type'])}</span><span class='r'>{html.escape(t['col_delta'])}</span>"
+            f"<span>{html.escape(t['col_sev'])}</span></div>", unsafe_allow_html=True)
+        with st.container(key="issue_rows", gap=None):
+            for n, d in enumerate(rows, 1):
+                sign = "pos" if d.delta > 0 else ("neg" if d.delta < 0 else "zero")
+                marker = "▶" if d.id == cur else str(n)
+                label = " ".join([_cell(marker), _cell(d.insurer), _cell(type_label(d, lang)),
+                                  _cell(fmt.eur(d.delta, lang, signed=True)), _cell(t["sev"][d.severity])])
+                with st.container(key=f"irow_{sign}_{'sel' if d.id == cur else 'x'}_{n}"):
+                    st.button(label, key=f"row_{fkey}_{d.id}", on_click=select, args=(d.id,), width="stretch",
+                              type="primary" if d.id == cur else "secondary",
+                              help=None)
+        st.markdown(f"<div class='cc-note'>{t['rows_hint']}</div>", unsafe_allow_html=True)
     with right:
         with st.container(border=True, key="detail_card"):
-            picked = st.selectbox(
-                t["pick"], ids, index=ids.index(cur), key=f"pick_{fkey}_{cur}",
-                format_func=lambda i: f"{ids.index(i) + 1}. {by_id[i].insurer} · {type_label(by_id[i], lang)} · "
-                                      f"{E(by_id[i].delta, signed=True)}")
-            if picked in by_id:
-                cur = picked
-            st.session_state["sel_id"] = cur
-            d = by_id[cur]
+            st.selectbox(
+                t["pick"], ids, key=pick_key, on_change=picked,
+                format_func=lambda i: f"{ids.index(i) + 1} · {E(by_id[i].delta, signed=True)} · {by_id[i].insurer}")
+            d = by_id[st.session_state["sel_id"]]
             sign_cls = "pos" if d.delta > 0 else ("neg" if d.delta < 0 else "")
             st.markdown(
-                f"<div class='cc-dhead' data-testid='cc-detail-title'>{html.escape(type_label(d, lang))} · "
-                f"{html.escape(d.insurer)}</div><div class='cc-damt {sign_cls}'>{E(d.delta, signed=True)} "
-                f"<span class='cc-dsev'>{html.escape(t['sev'][d.severity])}</span></div>", unsafe_allow_html=True)
+                f"<div class='cc-dhead' data-testid='cc-detail-title'>{ids.index(d.id) + 1}. "
+                f"{html.escape(type_label(d, lang))} · {html.escape(d.insurer)}</div>"
+                f"<div class='cc-damt {sign_cls}'>{E(d.delta, signed=True)} "
+                f"<span class='cc-dsev'>{html.escape(t['dir_pos'] if d.delta > 0 else t['dir_neg'] if d.delta < 0 else '')}"
+                f" · {html.escape(t['sev'][d.severity])}</span></div>", unsafe_allow_html=True)
             st.markdown(f"**{t['col_pol']}:** {d.policy_number} · **{t['col_rec']}:** {d.receipt_number or '—'}  \n"
                         f"**{t['col_client']}:** {d.client_name or '—'}  \n"
                         f"**{t['col_exp']}:** {E(d.expected) if d.expected is not None else '—'} · "
@@ -575,7 +616,22 @@ def render_issues(rows, t: dict, lang: str, labels: dict, actions: dict, E, fkey
             st.markdown(f"**{t['what']}:** " + (d.explanation_pt if lang == "pt" else d.explanation_en))
             todo = (CLAWBACK_ACTION[lang] if d.is_clawback and d.delta > 0 else actions[d.type])
             st.markdown(f"**{t['todo']}:** " + todo)
-            st.markdown(f"**{t['evidence']}:**\n" + "\n".join(f"- `{evidence_text(e, lang)}`" for e in d.evidence))
+            items = "".join(f"<li>{evidence_html(e, lang)}</li>" for e in d.evidence)
+            st.markdown(f"<div class='cc-evh'>{t['evidence']}</div><ul class='cc-ev'>{items}</ul>",
+                        unsafe_allow_html=True)
+
+
+def evidence_html(e: str, lang: str) -> str:
+    """Evidence as plain text: label, then the file name in bold (wraps anywhere), then the location."""
+    txt = evidence_text(e, lang)
+    label, sep, rest = txt.partition(": ")
+    if not sep:
+        return html.escape(txt)
+    m = re.match(r"^(\S+\.(?:csv|xlsx|xlsm|pdf))(.*)$", rest, re.I)
+    if m:
+        return (f"{html.escape(label)}: <b class='cc-file'>{html.escape(m.group(1))}</b>"
+                f"{(' — ' + html.escape(m.group(2).strip())) if m.group(2).strip() else ''}")
+    return f"{html.escape(label)}: {html.escape(rest)}"
 
 
 EVIDENCE_EN = [("1.ª ocorrência", "1st occurrence"), ("Duplicado", "Duplicate"), ("Extrato", "Statement"),
@@ -735,7 +791,7 @@ def main() -> None:
     else:
         # demo-first landing: hero card, one primary button (the demo); upload form below
         with st.container(key="hero"):
-            st.markdown(f"<h2 class='cc-hero-h'>{t['hero_h']}</h2><p class='cc-hero-sub'>{t['hero_sub']}</p>",
+            st.markdown(f"<div class='cc-hero-h' role='heading' aria-level='2'>{t['hero_h']}</div><p class='cc-hero-sub'>{t['hero_sub']}</p>",
                         unsafe_allow_html=True)
             if st.button(t["hero_demo"], type="primary", key="btn_demo"):
                 do_run(t, True)
