@@ -108,7 +108,7 @@ def _picker(at):
 
 
 def _selected_row(at):
-    sel = [b for b in at.button if b.key and b.key.startswith("row_") and b.proto.type == "primary"]
+    sel = [b for b in at.button if b.key and b.key.startswith("row_") and "(selected)" in b.label]
     assert len(sel) == 1, [b.key for b in sel]
     return sel[0].key.split("_")[-1]
 

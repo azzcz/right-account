@@ -16,7 +16,7 @@ BROKER_DEFAULT = "Mediadora Silva & Filhos, Lda"
 TYPE_LABELS_PT = {
     "missing_commission": "Comissão em falta",
     "rate_mismatch": "Taxa errada",
-    "amount_mismatch": "Valor de comissão errado",
+    "amount_mismatch": "Valor errado",
     "duplicate_line": "Linha duplicada",
     "unknown_policy": "Apólice sem recibo cobrado",
     "premium_mismatch": "Prémio diferente",
@@ -35,7 +35,7 @@ def type_label(d: Discrepancy, lang: str = "pt") -> str:
 TYPE_LABELS_EN = {
     "missing_commission": "Missing commission",
     "rate_mismatch": "Wrong rate",
-    "amount_mismatch": "Wrong commission amount",
+    "amount_mismatch": "Wrong amount",
     "duplicate_line": "Duplicate line",
     "unknown_policy": "Not collected by you",
     "premium_mismatch": "Premium differs",

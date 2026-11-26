@@ -72,7 +72,8 @@ T = {
         "dir_all": "Tudo", "dir_pos": "A seu favor", "dir_neg": "A favor da seg.",
         "table": "Divergências",
         "pick": "Ver detalhe e evidência da divergência",
-        "rows_hint": "Clique numa linha (ou use Tab + Enter) para ver a evidência ao lado.",
+        "rows_hint": "Clique numa linha (ou use Tab + Enter) para ver a evidência (ao lado, ou abaixo em ecrãs pequenos).",
+        "selected_word": "(selecionada)",
         "under_1s": "menos de 1 s", "result_aria": "Resultado da conferência",
         "ba_aria": "Antes e depois", "estimate": "estimativa", "to_check": "a conferir", "issue_word": "divergência",
         "legend": "Coluna «A seu favor»: + = a seguradora deve-lhe · − = a seguradora pagou a mais. Ordenado pelo valor.",
@@ -155,7 +156,8 @@ T = {
         "dir_all": "Everything", "dir_pos": "In your favour", "dir_neg": "Insurer's favour",
         "table": "Issues",
         "pick": "Show details and evidence for issue",
-        "rows_hint": "Click a row (or Tab + Enter) to see its evidence on the right.",
+        "rows_hint": "Click a row (or Tab + Enter) to see its evidence (on the right, or below on small screens).",
+        "selected_word": "(selected)",
         "under_1s": "under 1 s", "result_aria": "Reconciliation result",
         "ba_aria": "Before and after", "estimate": "estimate", "to_check": "to check", "issue_word": "issue",
         "legend": "“In your favour”: + = the insurer owes you · − = the insurer overpaid you. Sorted by amount.",
@@ -359,7 +361,7 @@ def inject_css(t: dict, lang: str) -> None:
         .st-key-email_actions .stButton button, .st-key-email_actions .stDownloadButton button,
         .st-key-email_actions .stLinkButton a {{ min-height:2.6rem; }}
         /* issues table: header + one button per row, laid out as a grid of cells (code spans in the label) */
-        .cc-thead, [class*="st-key-irow_"] button p {{ display:grid; grid-template-columns:1.6rem minmax(8rem,1.3fr) minmax(9rem,1.45fr) 6.6rem 5.4rem;
+        .cc-thead, [class*="st-key-irow_"] button p {{ display:grid; grid-template-columns:2.2rem minmax(0,1.25fr) minmax(0,1.25fr) 6.6rem 5.6rem;
                         column-gap:.6rem; align-items:center; width:100%; text-align:left; margin:0; }}
         .cc-thead {{ font-weight:700; color:var(--ink); background:var(--surface); border:1px solid var(--line);
                      border-radius:12px 12px 0 0; padding:.55rem .8rem; font-size:.95rem; }}
@@ -379,9 +381,21 @@ def inject_css(t: dict, lang: str) -> None:
               font-variant-numeric:tabular-nums; }}
         [class*="st-key-irow_pos"] button code:nth-of-type(4) {{ color:var(--brand9) !important; }}
         [class*="st-key-irow_neg"] button code:nth-of-type(4) {{ color:var(--against) !important; }}
-        .st-key-issue_rows [class*="st-key-irow_"][class*="_sel_"] .stButton button {{ background:var(--brand05) !important;
-              box-shadow:inset 5px 0 0 var(--brand7) !important; }}
-        [class*="st-key-irow_"][class*="_sel_"] button code:nth-of-type(1) {{ color:var(--brand9) !important; font-weight:800 !important; }}
+        .st-key-issue_rows [class*="st-key-irow_"] .stButton button:has(code:nth-of-type(6)) {{ background:var(--brand05) !important;
+              box-shadow:inset 5px 0 0 var(--brand7) !important; color:var(--ink) !important; }}
+        [class*="st-key-irow_"] button:has(code:nth-of-type(6)) code:nth-of-type(1) {{ color:var(--brand9) !important; font-weight:800 !important; }}
+        [class*="st-key-irow_"] button > div, [class*="st-key-irow_"] button > div > span,
+        [class*="st-key-irow_"] button [data-testid="stMarkdownContainer"] {{ width:100% !important; display:block !important; }}
+        [class*="st-key-irow_"] button p {{ justify-items:start; }}
+        [class*="st-key-irow_"] button code:nth-of-type(4) {{ justify-self:end; }}
+        [class*="st-key-irow_"] button code:nth-of-type(6) {{ position:absolute !important; width:1px; height:1px; overflow:hidden;
+              clip:rect(0 0 0 0); white-space:nowrap; }}
+        [class*="st-key-irow_"] button code {{ max-width:100%; }}
+        @media (max-width: 640px) {{
+          .cc-thead, [class*="st-key-irow_"] button p {{ grid-template-columns:2.2rem 1fr 6.2rem !important; }}
+          .cc-thead span:nth-child(3), .cc-thead span:nth-child(5),
+          [class*="st-key-irow_"] button code:nth-of-type(3), [class*="st-key-irow_"] button code:nth-of-type(5) {{ display:none !important; }}
+        }}
         [class*="st-key-irow_"] button:focus-visible {{ outline:3px solid var(--brand9) !important; outline-offset:-3px !important; }}
         .cc-evh {{ font-weight:700; margin-top:.2rem; }}
         ul.cc-ev {{ margin:.2rem 0 0 1.1rem; padding:0; }}
@@ -404,7 +418,7 @@ def copy_button(text: str, label: str, done: str, aria: str = "", uid: str = "cc
     safe = json.dumps(text).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     bid = "cc-copy-" + "".join(ch for ch in uid if ch.isalnum())[:40]
     st.html(
-        f"""<button id="{bid}" class="cc-copy" type="button" aria-label="{html.escape(aria or label)}">{html.escape(label)}</button>
+        f"""<button id="{bid}" class="cc-copy" type="button" aria-label="{html.escape(aria or label)}" style="font-family:'Source Sans 3','Source Sans Pro',sans-serif;font-size:1rem;font-weight:400;line-height:1;height:2.6rem;padding:0 .75rem">{html.escape(label)}</button>
         <script>
         (function() {{
           const b = document.getElementById({json.dumps(bid)}); if (!b) return;
@@ -588,12 +602,16 @@ def render_issues(rows, t: dict, lang: str, labels: dict, actions: dict, E, fkey
         with st.container(key="issue_rows", gap=None):
             for n, d in enumerate(rows, 1):
                 sign = "pos" if d.delta > 0 else ("neg" if d.delta < 0 else "zero")
-                marker = "▶" if d.id == cur else str(n)
-                label = " ".join([_cell(marker), _cell(d.insurer), _cell(type_label(d, lang)),
-                                  _cell(fmt.eur(d.delta, lang, signed=True)), _cell(t["sev"][d.severity])])
-                with st.container(key=f"irow_{sign}_{'sel' if d.id == cur else 'x'}_{n}"):
+                marker = f"▶ {n}" if d.id == cur else str(n)
+                cells = [_cell(marker), _cell(d.insurer), _cell(type_label(d, lang)),
+                         _cell(fmt.eur(d.delta, lang, signed=True)), _cell(t["sev"][d.severity])]
+                if d.id == cur:
+                    cells.append(_cell(t["selected_word"]))  # visually hidden by CSS, read by screen readers
+                label = " ".join(cells)
+                # stable key (no selection in it): the focused row is not remounted on Enter (UX-R4-02)
+                with st.container(key=f"irow_{sign}_{n}"):
                     st.button(label, key=f"row_{fkey}_{d.id}", on_click=select, args=(d.id,), width="stretch",
-                              type="primary" if d.id == cur else "secondary",
+                              type="secondary",  # same component for every row: focus survives the rerun
                               help=None)
         st.markdown(f"<div class='cc-note'>{t['rows_hint']}</div>", unsafe_allow_html=True)
     with right:
@@ -604,7 +622,7 @@ def render_issues(rows, t: dict, lang: str, labels: dict, actions: dict, E, fkey
             d = by_id[st.session_state["sel_id"]]
             sign_cls = "pos" if d.delta > 0 else ("neg" if d.delta < 0 else "")
             st.markdown(
-                f"<div class='cc-dhead' data-testid='cc-detail-title'>{ids.index(d.id) + 1}. "
+                f"<div class='cc-dhead' data-testid='cc-detail-title' aria-live='polite' aria-atomic='true'>{ids.index(d.id) + 1}. "
                 f"{html.escape(type_label(d, lang))} · {html.escape(d.insurer)}</div>"
                 f"<div class='cc-damt {sign_cls}'>{E(d.delta, signed=True)} "
                 f"<span class='cc-dsev'>{html.escape(t['dir_pos'] if d.delta > 0 else t['dir_neg'] if d.delta < 0 else '')}"
