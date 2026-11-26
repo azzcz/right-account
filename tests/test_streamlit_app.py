@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 import pytest
@@ -147,12 +148,12 @@ def test_row_and_dropdown_stay_in_sync_both_ways(embedded):
     rows[5].click().run()
     assert not at.exception and _assert_in_sync(at) == rows[5].key.split("_")[-1]
     title_row = _detail_title(at)
-    assert title_row.split("cc-detail-title'>")[1].startswith("6.")
+    assert re.search(r"cc-detail-title[^>]*>(\d+)\.", title_row).group(1) == "6"
     p = _picker(at)
     p.set_value(p.options[0] if False else _picker(at).options[0]).run()
     first_id = at.session_state["sel_id"]
     assert not at.exception and _assert_in_sync(at) == first_id
-    assert _detail_title(at).split("cc-detail-title'>")[1].startswith("1.")
+    assert re.search(r"cc-detail-title[^>]*>(\d+)\.", _detail_title(at)).group(1) == "1"
     # dropdown then row
     p = _picker(at)
     p.set_value(p.options[2]).run()
@@ -160,4 +161,4 @@ def test_row_and_dropdown_stay_in_sync_both_ways(embedded):
     rows = [b for b in at.button if b.key and b.key.startswith("row_")]
     rows[9].click().run()
     assert not at.exception and _assert_in_sync(at) == rows[9].key.split("_")[-1]
-    assert _detail_title(at).split("cc-detail-title'>")[1].startswith("10.")
+    assert re.search(r"cc-detail-title[^>]*>(\d+)\.", _detail_title(at)).group(1) == "10"
