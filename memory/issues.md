@@ -98,3 +98,6 @@
 - [x] UX-R3-07 | see audits | fixed-by builder-agent | 0160ee1
 - [x] UX-R3-08 | see audits | fixed-by builder-agent | 0160ee1
 - [ ] UX-R3-09 | low | ux | mobile 390 px: the row grid truncates insurer/type (amount stays visible) | app | ux-auditor
+- [ ] UX-R4-01 | med | ux | [2026-11-26] [ux-auditor] Issue-table columns ragged: rows with truncated Type ("Wrong commission a…") start ~12 px left of other rows; header aligns with them. Make the label grid full width (button > div / stMarkdownContainer width:100%) and shorten EN "Wrong commission amount" -> "Wrong amount" | app/streamlit_app.py:362-385 | found-by ux-auditor
+- [ ] UX-R4-02 | med | a11y | [2026-11-26] [ux-auditor] Enter on an issue row drops focus to BODY (row container key encodes 'sel'/'x' -> remount). Stable key irow_{sign}_{n}, style the selected row via stBaseButton-primary, aria-live on the detail title | app/streamlit_app.py:594 | found-by ux-auditor
+- [ ] UX-R4-04 | low | ux | [2026-11-26] [ux-auditor] UX-R3-06 not fixed: Copy email (st.html) still in a different/larger font than the other buttons; set the font inline | app/streamlit_app.py:370-390 | found-by ux-auditor
