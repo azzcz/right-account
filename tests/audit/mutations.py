@@ -304,6 +304,183 @@ def m_receipts_two_months() -> Files:
     return stm, (rn, _csv_bytes(rr, "utf-8-sig"))
 
 
+# ======================= re-audit mutations (R-*) =======================
+def _alg_rows(stm):
+    return _csv_rows(_get(stm, ALG), "latin-1")
+
+
+def _set_alg_total(rows):
+    """Recompute the Algarve trailer so the TOTAL-row check stays consistent with the body."""
+    body = [r for r in rows[1:] if r and r[0] != "TOTAL"]
+    from decimal import Decimal as _D
+    sp = sum((_D(r[5].replace(".", "").replace(",", ".")) for r in body), _D("0"))
+    sc = sum((_D(r[7].replace(".", "").replace(",", ".")) for r in body), _D("0"))
+    return [rows[0]] + body + [["TOTAL", "", "", "", "", f"{sp:.2f}".replace(".", ","), "", f"{sc:.2f}".replace(".", ",")]]
+
+
+def m_r_late_receipts() -> Files:
+    """Realistic timing difference: 2 receipts the broker collected on 30/09 (export period 2026-09) appear on the
+    insurer's October statement. Truth: they are paid correctly; nothing should be flagged."""
+    stm, (rn, rb) = base()
+    rows = _alg_rows(stm)
+    rows.insert(1, ["Automóvel", "AG900001", "90000001", "Rita Sousa", "30-09-2026", "300,00", "8,50", "25,50"])
+    rows.insert(2, ["Automóvel", "AG900002", "90000002", "Rui Matos", "30-09-2026", "200,00", "8,50", "17,00"])
+    rr = _csv_rows(rb, "utf-8-sig")
+    rr += [["Algarve Garantia", "AG900001", "90000001", "Rita Sousa", "Automóvel", "Anual", "300,00", "335,00",
+            "30/09/2026", "Cobrado", "2026-09"],
+           ["Algarve Garantia", "AG900002", "90000002", "Rui Matos", "Automóvel", "Anual", "200,00", "223,00",
+            "30/09/2026", "Cobrado", "2026-09"]]
+    return _put(stm, ALG, _csv_bytes(_set_alg_total(rows), "latin-1")), (rn, _csv_bytes(rr, "utf-8-sig"))
+
+
+def m_r_mixed_periods_in_statement() -> Files:
+    """Half of the Algarve lines dated September (same receipts). Majority still October -> same result expected."""
+    stm, rec = base()
+    rows = _alg_rows(stm)
+    rows = rows[:1] + [[c.replace("-10-2026", "-09-2026") if (j == 4 and i % 3 == 0) else c for j, c in enumerate(r)]
+                       for i, r in enumerate(rows[1:])]
+    return _put(stm, ALG, _csv_bytes(rows, "latin-1")), rec
+
+
+def m_r_negative_premium_matched() -> Files:
+    """An estorno line (negative premium/commission) for a receipt the broker DID collect, in addition to the
+    positive line: receipt 11459661 is paid and then reversed in the same statement."""
+    stm, rec = base()
+    rows = _alg_rows(stm)
+    src = next(r for r in rows if r[2] == "11459661")
+    neg = [src[0], src[1], src[2], src[3], src[4], "-" + src[5], src[6], "-" + src[7]]
+    rows.insert(len(rows) - 1, neg)
+    return _put(stm, ALG, _csv_bytes(_set_alg_total(rows), "latin-1")), rec
+
+
+def m_r_unicode_long_names() -> Files:
+    """NFD-decomposed accents + 400-char names + emoji + non-breaking hyphen in policy numbers on the statement."""
+    import unicodedata
+    stm, rec = base()
+    rows = _alg_rows(stm)
+    out = [rows[0]]
+    for r in rows[1:]:
+        if r and r[0] != "TOTAL":
+            r = list(r)
+            r[3] = unicodedata.normalize("NFD", r[3]) + (" 🙂" if len(out) % 2 else "") + (" x" * 200 if len(out) == 3 else "")
+            if not r[2]:  # noise line without receipt no. -> policy with U+2011
+                r[1] = r[1][:2] + "\u2011" + r[1][2:]
+        out.append(r)
+    return _put(stm, ALG, _csv_bytes(out, "utf-8")), rec
+
+
+def m_r_two_insurers_one_file() -> Files:
+    """A combined CSV (Seguradora column) holding Algarve AND Tejo lines; the separate Tejo file is not uploaded."""
+    import openpyxl as _ox
+    stm, rec = base()
+    rows = _alg_rows(stm)
+    out = [["Seguradora", "Ramo", "Apólice", "Recibo", "Tomador", "Prémio Comercial", "Taxa", "Comissão"]]
+    for r in rows[1:]:
+        if r and r[0] != "TOTAL":
+            out.append(["Algarve Garantia", r[0], r[1], r[2], r[3], r[5], r[6], r[7]])
+    wb = _ox.load_workbook(io.BytesIO(_get(stm, TEJO)), data_only=True)
+    ws = wb["Comissões"]
+    hdr = [c.value for c in ws[1]]
+    for row in ws.iter_rows(min_row=2, values_only=True):
+        d = dict(zip(hdr, row))
+        if not d.get("Recibo"):
+            if d.get("Apólice") and str(d["Apólice"]).upper().startswith("TOTAL"):
+                continue
+            if not d.get("Apólice"):
+                continue
+        out.append(["Tejo Vida & Não Vida", d["Ramo"], d["Apólice"], d["Recibo"] or "", d["Tomador do Seguro"],
+                    f"{d['Prémio Comercial']:.2f}".replace(".", ","), f"{d['Taxa Comissão'] * 100:.2f}".replace(".", ","),
+                    f"{d['Comissão']:.2f}".replace(".", ",")])
+    stm = [(n, b) for n, b in stm if n not in (ALG, TEJO)]
+    return stm + [("extrato_comissoes_mediador_2026-10.csv", _csv_bytes(out, "utf-8-sig"))], rec
+
+
+def m_r_zero_rate_line() -> Files:
+    """One Algarve line paid at 0% (commission 0,00) for a collected receipt: must be flagged rate_mismatch,
+    delta = full agreed commission."""
+    stm, rec = base()
+    rows = _alg_rows(stm)
+    r = next(x for x in rows[1:] if x[2] == "11459661")
+    r[6], r[7] = "0,00", "0,00"
+    return _put(stm, ALG, _csv_bytes(_set_alg_total(rows), "latin-1")), rec
+
+
+def m_r_total_row_disagrees() -> Files:
+    """The statement's own TOTAL is 100 € higher than the sum of its lines."""
+    stm, rec = base()
+    rows = _alg_rows(stm)
+    t = rows[-1]
+    from decimal import Decimal as _D
+    t[7] = f"{_D(t[7].replace(',', '.')) + 100:.2f}".replace(".", ",")
+    return _put(stm, ALG, _csv_bytes(rows, "latin-1")), rec
+
+
+def m_r_same_ids_across_insurers() -> Files:
+    """A Tejo receipt (and its statement line) reuses an Algarve policy AND receipt number."""
+    stm, (rn, rb) = base()
+    rr = _csv_rows(rb, "utf-8-sig")
+    alg = next(r for r in rr if r[0] == "Algarve Garantia" and r[2] == "11459661")
+    tej_i = next(i for i, r in enumerate(rr) if r[0].startswith("Tejo") and r[2] == "2026107552")
+    old_pol, old_rec = rr[tej_i][1], rr[tej_i][2]
+    rr[tej_i][1], rr[tej_i][2] = alg[1], alg[2]
+
+    def fn(wb):
+        ws = wb["Comissões"]
+        for row in ws.iter_rows(min_row=2):
+            if row[2].value == old_rec:
+                row[1].value, row[2].value = alg[1], alg[2]
+    stm = _put(stm, TEJO, _xlsx_edit(_get(stm, TEJO), fn))
+    return stm, (rn, _csv_bytes(rr, "utf-8-sig"))
+
+
+def m_r_split_statement_two_files() -> Files:
+    """Algarve sends its statement in two files (e.g. Não Vida part 1/2): disjoint receipts, no TOTAL rows."""
+    stm, rec = base()
+    rows = _alg_rows(stm)
+    body = [r for r in rows[1:] if r and r[0] != "TOTAL"]
+    a, b = body[: len(body) // 2], body[len(body) // 2:]
+    stm = [(n, x) for n, x in stm if n != ALG]
+    return stm + [("algarve_garantia_comissoes_202610_p1.csv", _csv_bytes([rows[0]] + a, "latin-1")),
+                  ("algarve_garantia_comissoes_202610_p2.csv", _csv_bytes([rows[0]] + b, "latin-1"))], rec
+
+
+def m_r_same_statement_other_format() -> Files:
+    """Algarve uploaded as CSV and again as XLSX (same lines, different bytes)."""
+    stm, rec = base()
+    rows = _alg_rows(stm)
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    for r in rows:
+        ws.append(r)
+    out = io.BytesIO()
+    wb.save(out)
+    return stm + [("algarve_garantia_comissoes_202610.xlsx", out.getvalue())], rec
+
+
+def m_r_receipts_iso_dates_no_period() -> Files:
+    """Receipts export without the Período column and with ISO dates (2026-10-01)."""
+    stm, (rn, rb) = base()
+    rr = _csv_rows(rb, "utf-8-sig")
+    out = []
+    for i, r in enumerate(rr):
+        r = r[:10]
+        if i:
+            d, m_, y = r[8].split("/")
+            r[8] = f"{y}-{m_}-{d}"
+        out.append(r)
+    return stm, (rn, _csv_bytes(out, "utf-8-sig"))
+
+
+def m_r_correction_statement() -> Files:
+    """A small 'extrato retificativo' from Algarve (3 lines) re-paying 2 lines of the main statement + 1 new
+    receipt line. It overlaps >=50% with the main statement's receipts."""
+    stm, rec = base()
+    rows = _alg_rows(stm)
+    body = [r for r in rows[1:] if r and r[0] != "TOTAL" and r[2]]
+    corr = [rows[0], body[0], body[1]]
+    return stm + [("algarve_garantia_retificativo_202610.csv", _csv_bytes(corr, "latin-1"))], rec
+
+
 MUTATIONS: dict[str, Callable[[], Files]] = {k[2:]: v for k, v in globals().items() if k.startswith("m_")}
 
 
