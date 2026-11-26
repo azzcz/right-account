@@ -482,6 +482,76 @@ def m_r_correction_statement() -> Files:
     return stm + [("algarve_garantia_retificativo_202610.csv", _csv_bytes(corr, "latin-1"))], rec
 
 
+# ======================= re-audit round 3 mutations (R3-*) =======================
+def m_r3_two_month_export_twins() -> Files:
+    """Receipts export covering Sept + Oct: every Oct receipt has a September twin (same policy/premium, new receipt
+    no., period 2026-09) listed BEFORE it. Statement lines without receipt no. must still pair with the Oct receipt."""
+    stm, (rn, rb) = base()
+    rr = _csv_rows(rb, "utf-8-sig")
+    out = [rr[0]]
+    for r in rr[1:]:
+        out.append([r[0], r[1], r[2] + "9", r[3], r[4], r[5], r[6], r[7], "30/09/2026", r[9], "2026-09"])
+    out += rr[1:]
+    return stm, (rn, _csv_bytes(out, "utf-8-sig"))
+
+
+def m_r3_correction_acerto_line() -> Files:
+    """Algarve sends a rectificativo with one 'acerto' line: -36,00 on receipt 58756995, correcting its own
+    overpayment (GT-09, paid 184,20 vs due 148,20). Truth: that receipt is now settled (net delta 0, no claim)."""
+    stm, rec = base()
+    rows = _alg_rows(stm)
+    src = next(r for r in rows if r[2] == "58756995")
+    corr = [rows[0], [src[0], src[1], src[2], src[3], src[4], "0,00", "", "-36,00"]]
+    return stm + [("algarve_garantia_retificativo_202610.csv", _csv_bytes(corr, "latin-1"))], rec
+
+
+def m_r3_pay_and_reverse_uncollected() -> Files:
+    """Insurer pays AND reverses, in the same statement, a receipt the broker never collected. Truth: net 0, nothing to
+    claim and nothing to refund."""
+    stm, rec = base()
+    rows = _alg_rows(stm)
+    rows.insert(1, ["Automóvel", "AG777001", "77700101", "Cliente Anulado", "10-10-2026", "200,00", "8,50", "17,00"])
+    rows.insert(2, ["Automóvel", "AG777001", "77700101", "Cliente Anulado", "20-10-2026", "-200,00", "8,50", "-17,00"])
+    return _put(stm, ALG, _csv_bytes(_set_alg_total(rows), "latin-1")), rec
+
+
+def m_r3_negative_receipt_and_line() -> Files:
+    """The broker's export has a refund receipt (-200,00) and the statement the matching -17,00 commission line.
+    Truth: consistent, nothing to flag."""
+    stm, (rn, rb) = base()
+    rows = _alg_rows(stm)
+    rows.insert(1, ["Automóvel", "AG888001", "88800101", "Cliente Reembolsado", "12-10-2026", "-200,00", "8,50", "-17,00"])
+    rr = _csv_rows(rb, "utf-8-sig")
+    rr.append(["Algarve Garantia", "AG888001", "88800101", "Cliente Reembolsado", "Automóvel", "Anual", "-200,00",
+               "-223,00", "12/10/2026", "Cobrado", "2026-10"])
+    return _put(stm, ALG, _csv_bytes(_set_alg_total(rows), "latin-1")), (rn, _csv_bytes(rr, "utf-8-sig"))
+
+
+def m_r3_xlsx_formulas_no_cache() -> Files:
+    """Tejo XLSX where 'Comissão' cells are formulas (=G2*H2) with no cached values (file written by a script,
+    never opened in Excel). openpyxl data_only=True reads None. Truth: graceful refusal/warning, no false claims."""
+    stm, rec = base()
+
+    def fn(wb):
+        ws = wb["Comissões"]
+        hdr = [c.value for c in ws[1]]
+        ci, pi, ri = hdr.index("Comissão") + 1, hdr.index("Prémio Comercial") + 1, hdr.index("Taxa Comissão") + 1
+        from openpyxl.utils import get_column_letter as L
+        for row in range(2, ws.max_row + 1):
+            if isinstance(ws.cell(row, ci).value, (int, float)) and ws.cell(row, 3).value:
+                ws.cell(row, ci).value = f"=ROUND({L(pi)}{row}*{L(ri)}{row},2)"
+    return _put(stm, TEJO, _xlsx_edit(_get(stm, TEJO), fn)), rec
+
+
+def m_r3_combined_file_abbrev_names() -> Files:
+    """Combined CSV whose Seguradora column uses abbreviations ('ALG', 'TEJO')."""
+    stm, rec = m_r_two_insurers_one_file()
+    name, data = stm[-1]
+    rows = list(csv.reader(io.StringIO(data.decode("utf-8-sig")), delimiter=";"))
+    rows = [rows[0]] + [["ALG" if r[0].startswith("Algarve") else "TEJO", *r[1:]] for r in rows[1:]]
+    return stm[:-1] + [(name, _csv_bytes(rows, "utf-8-sig"))], rec
+
+
 MUTATIONS: dict[str, Callable[[], Files]] = {k[2:]: v for k, v in globals().items() if k.startswith("m_")}
 
 # Mutations that SHOULD change the headline: (owed, overpaid, n discrepancies) per the ground truth of the mutation.
