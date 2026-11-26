@@ -552,6 +552,81 @@ def m_r3_combined_file_abbrev_names() -> Files:
     return stm[:-1] + [(name, _csv_bytes(rows, "utf-8-sig"))], rec
 
 
+# ======================= re-audit round 4 mutations (R4-*) =======================
+def _alg_with(extra_rows, at_end=True):
+    stm, rec = base()
+    rows = _alg_rows(stm)
+    for r in extra_rows:
+        rows.insert(len(rows) - 1 if at_end else 1, r)
+    return _put(stm, ALG, _csv_bytes(_set_alg_total(rows), "latin-1")), rec
+
+
+def _alg_line(recno):
+    stm, _ = base()
+    return next(r for r in _alg_rows(stm) if r[2] == recno)
+
+
+def m_r4_three_lines_pay_reverse_repay() -> Files:
+    """Receipt 11459661 (paid 82,92 correctly): reversed and re-paid in the same statement. Truth: no change."""
+    s = _alg_line("11459661")
+    neg = [s[0], s[1], s[2], s[3], s[4], "-" + s[5], s[6], "-" + s[7]]
+    return _alg_with([neg, list(s)])
+
+
+def m_r4_net_crosses_zero() -> Files:
+    """Receipt 11459661 (due 82,92, paid 82,92) gets an estorno of -100,00: net -17,08 on a collected receipt.
+    Truth: unjustified reversal, owed +100,00 (due 82,92 - paid -17,08)."""
+    s = _alg_line("11459661")
+    return _alg_with([[s[0], s[1], s[2], s[3], s[4], "0,00", "", "-100,00"]])
+
+
+def m_r4_acerto_leaves_2_cents() -> Files:
+    """GT-09 (paid 184,20, due 148,20) corrected by -35,98: residual overpayment 0,02 = tolerance. Truth: no flag."""
+    s = _alg_line("58756995")
+    return _alg_with([[s[0], s[1], s[2], s[3], s[4], "0,00", "", "-35,98"]])
+
+
+def m_r4_acerto_leaves_3_cents() -> Files:
+    """GT-09 corrected by -35,97: residual overpayment 0,03 > tolerance. Truth: one flag of -0,03 (in insurer's favour)."""
+    s = _alg_line("58756995")
+    return _alg_with([[s[0], s[1], s[2], s[3], s[4], "0,00", "", "-35,97"]])
+
+
+def m_r4_reverse_without_receipt_no() -> Files:
+    """Collected receipt 11459661 (policy AG724205) paid +82,92 and reversed -82,92 on a line WITHOUT receipt no.
+    Truth: unjustified clawback on a collected receipt, owed +82,92."""
+    s = _alg_line("11459661")
+    return _alg_with([[s[0], s[1], "", s[3], s[4], "-" + s[5], s[6], "-" + s[7]]])
+
+
+def m_r4_reverse_receipt_leading_zero() -> Files:
+    """Same as r_negative_premium_matched but the estorno line writes the receipt as '011459661'.
+    Truth: as r_negative_premium_matched (+82,92 owed)."""
+    s = _alg_line("11459661")
+    return _alg_with([[s[0], s[1], "0" + s[2], s[3], s[4], "-" + s[5], s[6], "-" + s[7]]])
+
+
+def m_r4_twins_premium_mismatch_no_recno() -> Files:
+    """Two-month export (Sep twins) + the N-03 noise line (no receipt no.) with a premium 5% off.
+    Truth: exactly what the single-month export gives for the same statement."""
+    stm, rec = base()
+    rows = _alg_rows(stm)
+    for r in rows[1:]:
+        if r and r[0] != "TOTAL" and not r[2]:
+            from decimal import Decimal as _D
+            p = _D(r[5].replace(",", "."))
+            r[5] = f"{(p * _D('1.05')).quantize(_D('0.01'))}".replace(".", ",")
+    stm = _put(stm, ALG, _csv_bytes(rows, "latin-1"))
+    _, twins = m_r3_two_month_export_twins()
+    return stm, twins
+
+
+def m_r4_twins_premium_mismatch_single_month() -> Files:
+    """Control for r4_twins_premium_mismatch_no_recno (same statement, normal one-month export)."""
+    stm, _ = m_r4_twins_premium_mismatch_no_recno()
+    return stm, base()[1]
+
+
 MUTATIONS: dict[str, Callable[[], Files]] = {k[2:]: v for k, v in globals().items() if k.startswith("m_")}
 
 # Mutations that SHOULD change the headline: (owed, overpaid, n discrepancies) per the ground truth of the mutation.
