@@ -76,8 +76,10 @@ def email_item(d: Discrepancy, lang: str = "pt") -> str:
         side = "a nosso favor" if d.delta > 0 else "a vosso favor"
         art, em = ("O", "No") if d.receipt_number else ("A", "Na")  # recibo (m.) / apólice (f.)
         if d.is_clawback and d.delta > 0:
-            return (f"{em} {r}, cobrado por nós, consta um estorno de {e(-d.actual)}. Não havendo motivo para a "
-                    f"anulação, solicitamos a reposição de {e(d.delta)} a nosso favor.")
+            rev = d.reversed_amount if d.reversed_amount is not None else -d.actual
+            return (f"{em} {r}, cobrado por nós, consta um estorno de {e(rev)}, ficando a comissão paga em "
+                    f"{e(d.actual)} quando a devida é de {e(d.expected)}. Não havendo motivo para a anulação, "
+                    f"solicitamos a reposição de {e(d.delta)} a nosso favor.")
         if d.type == "missing_commission":
             return (f"{art} {r}, cobrado por nós com prémio comercial de {e(d.receipt_premium)}, não consta do extrato. "
                     f"Comissão devida: {p(d.agreed_rate)} × {e(d.receipt_premium)} = {e(d.expected)}.")
@@ -101,8 +103,10 @@ def email_item(d: Discrepancy, lang: str = "pt") -> str:
                 "da cobrança do recibo correspondente. Solicitamos a V. Exas. a confirmação.")
     side = "in our favour" if d.delta > 0 else "in your favour"
     if d.is_clawback and d.delta > 0:
-        return (f"For {r}, collected by us, the statement shows a clawback of {e(-d.actual)}. As there is no reason "
-                f"for the cancellation, please reinstate {e(d.delta)} in our favour.")
+        rev = d.reversed_amount if d.reversed_amount is not None else -d.actual
+        return (f"For {r}, collected by us, the statement shows a clawback of {e(rev)}, leaving {e(d.actual)} paid "
+                f"against {e(d.expected)} due. As there is no reason for the cancellation, please reinstate "
+                f"{e(d.delta)} in our favour.")
     if d.type == "missing_commission":
         return (f"{r[0].upper() + r[1:]}, collected by us with a commercial premium of {e(d.receipt_premium)}, is not on "
                 f"the statement. Commission due: {p(d.agreed_rate)} × {e(d.receipt_premium)} = {e(d.expected)}.")

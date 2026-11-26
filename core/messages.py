@@ -34,6 +34,8 @@ PATTERNS: list[tuple[str, str]] = [
      r"\1: unknown insurer '\2' (not in the rates or receipts) — \3 line(s) skipped."),
     (rf"^{_X}: parece um extrato retificativo de {_X} — {_X} linha\(s\) nova\(s\) ou alterada\(s\) incluída\(s\); as linhas iguais ao extrato principal foram ignoradas\.$",
      r"\1: looks like a correction statement from \2 — \3 new or changed line(s) included; lines identical to the main statement were ignored."),
+    (rf"^{_X}: recibo {_X} \(apólice {_X}\) pago e estornado no mesmo extrato — sem efeito, nada a reclamar\.$",
+     r"\1: receipt \2 (policy \3) paid and reversed on the same statement — no effect, nothing to claim."),
     (r"^Nenhum extrato pôde ser lido\. Verifique os ficheiros carregados\.$",
      "No statement could be read. Check the uploaded files."),
     (rf"^Recibos de outros períodos excluídos da conferência: {_X}\.$",

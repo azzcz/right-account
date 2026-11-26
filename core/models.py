@@ -95,6 +95,7 @@ class Discrepancy(_MoneyModel):
     stated_rate: Optional[Decimal] = None
     agreed_rate: Optional[Decimal] = None
     is_clawback: bool = False  # negative (estorno) statement line
+    reversed_amount: Optional[Decimal] = None  # estorno total on the receipt (positive number), when netted
 
 
 class InsurerSummary(_MoneyModel):

@@ -60,15 +60,11 @@ def test_r3_abbreviated_insurer_column_is_loud():
 
 # ------------- bugs -------------
 @needs_data
-@pytest.mark.xfail(strict=True, reason="BE-R3-01 two-month receipts export: September twins are matched to lines "
-                                       "without receipt no., the October receipts are then claimed missing (+149.17 €)")
 def test_r3_two_month_export_prefers_in_period_receipts():
     assert _head(_run("r3_two_month_export_twins")) == B_HEAD
 
 
 @needs_data
-@pytest.mark.xfail(strict=True, reason="BE-R3-02 insurer's own -36 € 'acerto' of its overpayment (GT-09) is called an "
-                                       "unjustified clawback: the email asks for the 36 € back")
 def test_r3_acerto_line_settles_the_receipt():
     res = _run("r3_correction_acerto_line")
     rec = [d for d in res.discrepancies if d.receipt_number == "58756995"]
@@ -76,16 +72,12 @@ def test_r3_acerto_line_settles_the_receipt():
 
 
 @needs_data
-@pytest.mark.xfail(strict=True, reason="BE-R3-03 pay + reverse of an UNCOLLECTED receipt: email says 'cobrado por nós' "
-                                       "and asks reinstatement (+17) while also flagging -17")
 def test_r3_pay_and_reverse_uncollected_nets_to_nothing():
     res = _run("r3_pay_and_reverse_uncollected")
     assert _head(res) == B_HEAD
 
 
 @needs_data
-@pytest.mark.xfail(strict=True, reason="BE-R3-04 refund receipt (-200) + matching -17 line flagged amount_mismatch "
-                                       "with delta 0,00 € ('-17 não corresponde a -17')")
 def test_r3_negative_receipt_and_line_consistent():
     res = _run("r3_negative_receipt_and_line")
     assert _head(res) == B_HEAD

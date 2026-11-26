@@ -68,21 +68,62 @@ def _did(kind: str, *parts: str) -> str:
 
 def _clawback_collected(k: str, insurer: str, line: CommissionLine, delta: Decimal, expected: Decimal,
                         amt: Decimal, evidence: list[str], rec: Optional[Receipt] = None,
-                        rate: Optional[Decimal] = None) -> Discrepancy:
-    """Estorno (negative commission) on a receipt that the broker collected: the reversal is not justified by the
-    collection, so the amount is owed back to the broker (delta > 0)."""
+                        rate: Optional[Decimal] = None, reversed_amt: Optional[Decimal] = None) -> Discrepancy:
+    """Net shortfall on a receipt the broker COLLECTED, caused by an estorno (negative line): the reversal is not
+    justified by the collection, so the shortfall is owed back to the broker (delta > 0). Only used with a matched
+    receipt (BE-R3-03). `amt` = net commission paid on the receipt; `reversed_amt` = estorno total (positive)."""
+    rev = money(reversed_amt if reversed_amt is not None else -amt)
     return Discrepancy(
         id=_did("clawback", k, line.policy_number, line.receipt_number or "", line.source_ref),
         type="amount_mismatch", insurer=insurer, policy_number=line.policy_number,
         receipt_number=line.receipt_number or (rec.receipt_number if rec else None),
         client_name=line.client_name or (rec.client_name if rec else ""),
-        expected=expected, actual=amt, delta=money(delta), is_clawback=True,
+        expected=expected, actual=amt, delta=money(delta), is_clawback=True, reversed_amount=rev,
         statement_premium=line.premium, receipt_premium=rec.premium if rec else None, agreed_rate=rate,
-        explanation_pt=(f"Estorno de {fmt_eur(-amt)} num recibo que consta como cobrado por si. A anulação não se "
+        explanation_pt=(f"Estorno de {fmt_eur(rev)} num recibo que consta como cobrado por si. Comissão devida: "
+                        f"{fmt_eur(expected)}; paga (líquida, após o estorno): {fmt_eur(amt)}. A anulação não se "
                         f"justifica: a pedir a reposição de {fmt_eur(delta)} (a seu favor)."),
-        explanation_en=(f"Clawback of {_fmt.eur(-amt, 'en')} on a receipt you collected. The reversal is not justified: "
-                        f"ask for {_fmt.eur(delta, 'en')} back (in your favour)."),
+        explanation_en=(f"Clawback of {_fmt.eur(rev, 'en')} on a receipt you collected. Commission due: "
+                        f"{_fmt.eur(expected, 'en')}; paid (net, after the clawback): {_fmt.eur(amt, 'en')}. The "
+                        f"reversal is not justified: ask for {_fmt.eur(delta, 'en')} back (in your favour)."),
         evidence=evidence, severity=severity_for(delta, "amount_mismatch"))
+
+
+def _net_per_receipt(lines: list[CommissionLine]) -> tuple[list[CommissionLine], dict[int, dict]]:
+    """BE-R3-02..04: all statement lines of one (insurer, receipt no.) are netted into one line before any rule runs
+    (insurer corrections/'acertos', pay-and-reverse pairs, refunds). Groups of IDENTICAL positive lines are left as
+    they are, so the duplicate rule still reports them. Returns (lines, info by id(netted line))."""
+    groups: dict[tuple, list[CommissionLine]] = {}
+    order: list = []
+    for l in lines:
+        if not l.receipt_number:
+            order.append(l)
+            continue
+        key = (norm_insurer(l.insurer), l.receipt_number.strip().upper())
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(l)
+    out: list[CommissionLine] = []
+    info: dict[int, dict] = {}
+    for item in order:
+        if isinstance(item, CommissionLine):
+            out.append(item)
+            continue
+        g = groups[item]
+        amts = {money(l.commission_amount) for l in g}
+        if len(g) == 1 or (len(amts) == 1 and next(iter(amts)) > 0):
+            out.extend(g)  # single line, or exact duplicates (reported by the duplicate rule)
+            continue
+        pos = [l for l in g if l.commission_amount > 0]
+        base = max(pos, key=lambda l: l.commission_amount) if pos else g[0]
+        net = money(sum((l.commission_amount for l in g), Decimal("0")))
+        neg = money(-sum((l.commission_amount for l in g if l.commission_amount < 0), Decimal("0")))
+        refs = [l.source_ref for l in g]
+        nl = base.model_copy(update={"commission_amount": net, "source_ref": " + ".join(refs)})
+        info[id(nl)] = {"has_neg": neg > 0, "reversed": neg, "refs": refs, "n": len(g)}
+        out.append(nl)
+    return out, info
 
 
 def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates: RateTable,
@@ -124,6 +165,10 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
             by_recno_norm.setdefault((k, norm_policy(r.receipt_number)), []).append(i)
         by_policy.setdefault((k, r.policy_number.strip().upper()), []).append(i)
         by_policy_norm.setdefault((k, norm_policy(r.policy_number)), []).append(i)
+    # BE-R3-01: with a multi-month receipts export, in-period receipts are always tried first
+    for idx_map in (by_recno, by_recno_norm, by_policy, by_policy_norm):
+        for key_ in idx_map:
+            idx_map[key_].sort(key=lambda i: (other_period(receipts[i]), i))
     used: set[int] = set()
 
     def first_free(cands: list[int], pred=lambda i: True) -> Optional[int]:
@@ -164,6 +209,7 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
     expected_by_ins: dict[str, Decimal] = {}
     stats = MatchStats()
 
+    lines, netinfo = _net_per_receipt(lines)
     for line in lines:
         k = norm_insurer(line.insurer)
         # ---- duplicates ----
@@ -288,6 +334,13 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
             continue
         if nr_key is not None:
             nr_seen.setdefault(nr_key, line)
+        ni_u = netinfo.get(id(line))
+        if idx is None and ni_u and abs(line.commission_amount) <= AMOUNT_TOL:
+            # paid and reversed in the same statement for a receipt the broker never collected: no effect (BE-R3-03)
+            stats.unmatched_lines += 1
+            warnings.append(f"{display_name[k]}: recibo {line.receipt_number} (apólice {line.policy_number}) pago e "
+                            "estornado no mesmo extrato — sem efeito, nada a reclamar.")
+            continue
         if idx is None and line.commission_amount < 0:
             # Estorno (clawback) line for a receipt the broker does not hold: informational, never "owed".
             stats.unmatched_lines += 1
@@ -385,11 +438,19 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
             is_clawback=amt < 0,
         )
         ev_rate = f"Taxa acordada: {fmt_pct(rate)}"
-        if amt < 0:
-            # BE-R-03: lone estorno line on a receipt the broker collected: commission due + reversal to recover
-            discrepancies.append(_clawback_collected(k, display_name[k], line, delta, expected, amt,
-                                                     evidence + [ev_rate], rec=rec, rate=rate))
-            continue
+        ni = netinfo.get(id(line))
+        if amt < 0 or (ni and ni["has_neg"]):
+            # estorno on a receipt the broker collected (netted with any payment of the same receipt)
+            if ni:
+                evidence = [f"Extrato: {r_}" for r_ in ni["refs"]] + evidence[1:]
+            if abs(delta) <= AMOUNT_TOL:
+                continue  # net result equals what is due (acerto / refund consistent): nothing to flag
+            if delta > 0:
+                discrepancies.append(_clawback_collected(
+                    k, display_name[k], line, delta, expected, amt, evidence + [ev_rate], rec=rec, rate=rate,
+                    reversed_amt=ni["reversed"] if ni else -amt))
+                continue
+            # net still above what is due -> normal rules below (amount_mismatch, in the insurer's favour)
 
         if not within_pct(line.premium, rec.premium, PREMIUM_PCT_TOL):
             discrepancies.append(
