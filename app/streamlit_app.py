@@ -359,7 +359,7 @@ def inject_css(t: dict, lang: str) -> None:
         .st-key-email_actions .stButton button, .st-key-email_actions .stDownloadButton button,
         .st-key-email_actions .stLinkButton a {{ min-height:2.6rem; }}
         /* issues table: header + one button per row, laid out as a grid of cells (code spans in the label) */
-        .cc-thead, [class*="st-key-irow_"] button p {{ display:grid; grid-template-columns:2rem minmax(8rem,1.15fr) minmax(9rem,1.4fr) 7rem 5.9rem;
+        .cc-thead, [class*="st-key-irow_"] button p {{ display:grid; grid-template-columns:1.6rem minmax(8rem,1.3fr) minmax(9rem,1.45fr) 6.6rem 5.4rem;
                         column-gap:.6rem; align-items:center; width:100%; text-align:left; margin:0; }}
         .cc-thead {{ font-weight:700; color:var(--ink); background:var(--surface); border:1px solid var(--line);
                      border-radius:12px 12px 0 0; padding:.55rem .8rem; font-size:.95rem; }}
@@ -372,7 +372,7 @@ def inject_css(t: dict, lang: str) -> None:
               min-height:2.7rem; justify-content:flex-start !important; box-shadow:none !important; }}
         .st-key-issue_rows [class*="st-key-irow_"] .stButton button:hover {{ background:var(--brand05) !important; }}
         [class*="st-key-irow_"] button code {{ background:none !important; color:inherit !important; padding:0 !important;
-              font-family:inherit !important; font-size:1.02rem !important; white-space:nowrap; overflow:hidden;
+              font-family:inherit !important; font-size:.98rem !important; white-space:nowrap; overflow:hidden;
               text-overflow:ellipsis; border:0 !important; }}
         [class*="st-key-irow_"] button code:nth-of-type(1) {{ color:var(--ink3) !important; font-variant-numeric:tabular-nums; }}
         [class*="st-key-irow_"] button code:nth-of-type(4) {{ text-align:right; font-weight:800 !important; font-size:1.1rem !important;
