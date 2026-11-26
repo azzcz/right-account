@@ -49,7 +49,10 @@ def test_premium_one_percent_edge_inclusive(prem, flag):
 @pytest.mark.parametrize("rate,flag", [("0.1005", False), ("0.0995", False), ("0.1006", True)])
 def test_rate_tolerance_edge(rate, flag):
     out = reconcile_lines([line(rate=rate, amt="10.00")], [rec()], RATES)
-    assert ("rate_mismatch" in types(out)) is flag
+    # BE-17 (builder, final round): a rate outside tolerance with the commission still exactly right is DETECTED as a
+    # note, not a €0.00 flag; detection at the edge is what this test checks
+    detected = "rate_mismatch" in types(out) or any("taxa do extrato diferente" in w for w in out.warnings)
+    assert detected is flag
 
 
 def test_no_double_count_rate_and_amount():
@@ -105,10 +108,9 @@ def test_monthly_installments_without_receipt_number_not_duplicate():
 
 
 def test_zero_delta_flags_are_noise():
-    """premium differs >1% but commission paid is exactly right: flagged with delta 0 (BE-17, low)."""
+    """premium differs >1% but commission paid is exactly right: BE-17 fixed -> no €0.00 flag, only a note."""
     out = reconcile_lines([line(prem="110.00", rate="0.10", amt="10.00")], [rec()], RATES)
-    d = out.discrepancies[0]
-    assert d.type == "premium_mismatch" and d.delta == 0 and d.severity == "medium"  # documents current behaviour
+    assert out.discrepancies == [] and any("comissão paga está certa" in w for w in out.warnings)
 
 
 def test_llm_injection_and_validation():

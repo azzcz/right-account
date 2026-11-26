@@ -52,3 +52,4 @@
 - [2026-11-26] [ux-auditor] A cheap, objective alignment check: collect getBoundingClientRect().left of each cell per column across rows; one distinct value per column means aligned.
 - [2026-11-26 16:00] [backend-auditor] Audit expected-outcome rows by re-deriving each value by hand from the mutation's semantics; a row can be "correct" today only because it encodes another open low bug (BE-17 zero-delta flag) — annotate it so the row is updated when that bug is fixed.
 - [2026-11-26 16:00] [backend-auditor] Heuristic attachment rules ("the only group on this policy") must require positive evidence (same |premium|/date) before producing a claim to a third party; otherwise stay informational.
+- [2026-11-26 21:00] [builder-agent] Fallback pairings must be as strict as the primary key (same |premium|), and anything ambiguous goes to 'needs review', never into an outbound email. Used `pytest > file; echo rc` this time before committing.

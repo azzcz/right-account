@@ -222,7 +222,7 @@ def build_summaries(period: str, lines: list[CommissionLine], receipts: list[Rec
 
 IMPORTANT_WARNING_MARKERS = ("NÃO conferid", "ignorad", "não lida", "difere do TOTAL", "não foi possível",
                              "danificado", "vazio", "digitalizado", "repetid", "excluíd", "estorno", "Sem taxa",
-                             "período diferente", "não identificada", "rejeitadas")
+                             "período diferente", "não identificada", "rejeitadas", "A rever")
 
 
 def is_important_warning(w: str) -> bool:

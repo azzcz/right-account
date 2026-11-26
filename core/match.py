@@ -97,6 +97,7 @@ def _net_per_receipt(lines: list[CommissionLine]) -> tuple[list[CommissionLine],
     order: list = []
     by_policy: dict[tuple, list[tuple]] = {}  # (insurer, norm policy) -> group keys
     loose_neg: list[CommissionLine] = []
+    review: set[int] = set()
     for l in lines:
         if not l.receipt_number:
             if l.commission_amount < 0:
@@ -113,11 +114,13 @@ def _net_per_receipt(lines: list[CommissionLine]) -> tuple[list[CommissionLine],
     attached: set[int] = set()
     for l in loose_neg:
         cands = by_policy.get((norm_insurer(l.insurer), norm_policy(l.policy_number)), [])
-        same_prem = [k for k in cands if any(abs(x.premium) == abs(l.premium) for x in groups[k])]
-        pick = same_prem if len(same_prem) == 1 else (cands if len(cands) == 1 else [])
-        if pick:
-            groups[pick[0]].append(l)
+        same_prem = [k for k in cands
+                     if any(within_pct(abs(x.premium), abs(l.premium), PREMIUM_PCT_TOL) for x in groups[k])]
+        if len(same_prem) == 1:  # BE-F-01: only an unambiguous (insurer, policy, |premium|) pairing is netted
+            groups[same_prem[0]].append(l)
             attached.add(id(l))
+        elif cands:
+            review.add(id(l))  # reversal on a policy with paid receipts but no clear pairing -> needs review
     order = [o for o in order if not (isinstance(o, CommissionLine) and id(o) in attached)]
     out: list[CommissionLine] = []
     info: dict[int, dict] = {}
@@ -138,6 +141,9 @@ def _net_per_receipt(lines: list[CommissionLine]) -> tuple[list[CommissionLine],
         nl = base.model_copy(update={"commission_amount": net, "source_ref": " + ".join(refs)})
         info[id(nl)] = {"has_neg": neg > 0, "reversed": neg, "refs": refs, "n": len(g)}
         out.append(nl)
+    for l in out:
+        if id(l) in review:
+            info[id(l)] = {"review": True}
     return out, info
 
 
@@ -227,6 +233,12 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
     lines, netinfo = _net_per_receipt(lines)
     for line in lines:
         k = norm_insurer(line.insurer)
+        if netinfo.get(id(line), {}).get("review"):
+            stats.unmatched_lines += 1
+            warnings.append(f"{display_name[k]}: estorno de {fmt_eur(line.commission_amount)} sem n.º de recibo na apólice "
+                            f"{line.policy_number} ({line.source_ref}) — confirme a que recibo corresponde. A rever: "
+                            "não incluído na reclamação nem no email.")
+            continue
         # ---- duplicates ----
         if not line.receipt_number:
             pending.append(line)  # no-receipt-no. duplicates are decided after matching (monthly instalments)
@@ -470,6 +482,12 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
                 continue
             # net still above what is due -> normal rules below (amount_mismatch, in the insurer's favour)
 
+        if abs(delta) <= AMOUNT_TOL and (not within_pct(line.premium, rec.premium, PREMIUM_PCT_TOL) or
+                                          (line.commission_rate is not None and abs(line.commission_rate - rate) > RATE_TOL)):
+            # BE-17: premium/rate printed differently but the commission paid is exactly what is due -> note, no flag
+            warnings.append(f"{display_name[k]}: apólice {line.policy_number} — prémio ou taxa do extrato diferente do "
+                            "esperado, mas a comissão paga está certa; nada a reclamar.")
+            continue
         if not within_pct(line.premium, rec.premium, PREMIUM_PCT_TOL):
             discrepancies.append(
                 Discrepancy(
