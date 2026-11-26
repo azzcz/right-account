@@ -124,7 +124,7 @@ def test_summaries_email_csv():
     assert s.net_claim == D("-12.00") and s.invoice_amount == D("32.00")
     assert totals.owed_to_broker == D("4.00")
     assert "Exmos. Senhores" in s.email_draft_pt and "outubro de 2026" in s.email_draft_pt
-    assert "Dear Sirs" in s.email_draft_en
+    assert "Dear Sir or Madam" in s.email_draft_en
     csv_text = discrepancies_csv(m.discrepancies)
     assert csv_text.splitlines()[0].startswith("id;seguradora;tipo") and "4,00" in csv_text
 

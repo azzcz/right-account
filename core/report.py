@@ -37,7 +37,7 @@ TYPE_LABELS_EN = {
     "rate_mismatch": "Wrong rate",
     "amount_mismatch": "Wrong commission amount",
     "duplicate_line": "Duplicate line",
-    "unknown_policy": "Policy without collected receipt",
+    "unknown_policy": "Not collected by you",
     "premium_mismatch": "Premium differs",
 }
 # What the broker should do (UI only, never in the insurer email)
@@ -141,12 +141,12 @@ def email_draft_pt(insurer: str, period: str, discs: list[Discrepancy], s: Insur
                f"o valor líquido a regularizar a vosso favor é de {eur(-net)}" if net < 0 else
                "os valores a regularizar compensam-se")
     return (
-        f"Assunto: Divergências no extrato de comissões de {pl}\n\n"
+        f"Assunto: Divergências no extrato de comissões de {pl} — {broker}\n\n"
         f"Exmos. Senhores,\n\n"
         f"Na conferência do extrato de comissões de {pl} da {insurer} com os recibos por nós cobrados, "
         f"identificámos as seguintes divergências:\n\n{body}\n\n"
-        f"Em resumo, {eur(s.owed_to_broker)} a nosso favor e {eur(s.overpaid_by_insurer)} a vosso favor; "
-        f"{net_txt}.\n\n"
+        + (f"Em resumo, {eur(s.owed_to_broker)} a nosso favor e {eur(s.overpaid_by_insurer)} a vosso favor; {net_txt}.\n\n"
+           if s.overpaid_by_insurer and s.owed_to_broker else f"Em resumo, {net_txt}.\n\n") +
         f"Agradecemos a V. Exas. a verificação e o envio de um extrato retificativo ou nota de regularização. "
         f"Ficamos ao dispor para enviar os comprovativos de cobrança.\n\n"
         f"Com os melhores cumprimentos,\n{broker}"
@@ -158,7 +158,7 @@ def email_draft_en(insurer: str, period: str, discs: list[Discrepancy], s: Insur
     pl = period_label(period, "en")
     if not discs:
         return (
-            f"Subject: Commission statement for {pl} — reconciled, no differences\n\nDear Sirs,\n\n"
+            f"Subject: Commission statement for {pl} — reconciled, no differences\n\nDear Sir or Madam,\n\n"
             f"We have reconciled the {pl} commission statement and found no differences. "
             f"We will issue the invoice for {eur(s.invoice_amount, 'en')}.\n\nKind regards,\n{broker}"
         )
@@ -167,11 +167,11 @@ def email_draft_en(insurer: str, period: str, discs: list[Discrepancy], s: Insur
     net_txt = (f"the net amount to settle in our favour is {eur(net, 'en')}" if net > 0 else
                f"the net amount to settle in your favour is {eur(-net, 'en')}" if net < 0 else "the amounts offset")
     return (
-        f"Subject: Differences in the {pl} commission statement\n\nDear Sirs,\n\n"
+        f"Subject: Differences in the {pl} commission statement — {broker}\n\nDear Sir or Madam,\n\n"
         f"Reconciling the {pl} commission statement from {insurer} against the receipts we collected, "
         f"we found the following differences:\n\n{body}\n\n"
-        f"In summary, {eur(s.owed_to_broker, 'en')} in our favour and {eur(s.overpaid_by_insurer, 'en')} in your favour; "
-        f"{net_txt}.\n\n"
+        + (f"In summary, {eur(s.owed_to_broker, 'en')} in our favour and {eur(s.overpaid_by_insurer, 'en')} in your "
+           f"favour; {net_txt}.\n\n" if s.overpaid_by_insurer and s.owed_to_broker else f"In summary, {net_txt}.\n\n") +
         f"Please review and send a corrected statement or settlement note. We can provide proof of collection.\n\n"
         f"Kind regards,\n{broker}"
     )

@@ -358,7 +358,7 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
 
         rate = agreed_rate(line, rec)
         amt = money(line.commission_amount)
-        evidence = [f"Extrato: {line.source_ref}", f"Recibo: {rec.source_ref}", f"Correspondência por {how}"]
+        evidence = [f"Extrato: {line.source_ref}", f"Recibo: {rec.source_ref}", f"Correspondência por: {how}"]
         if line.line_of_business not in ("other", rec.line_of_business) and rec.line_of_business != "other":
             evidence.append(f"Ramo diferente: extrato '{line.line_of_business}', recibos '{rec.line_of_business}' "
                             "(usada a taxa do ramo dos seus recibos)")

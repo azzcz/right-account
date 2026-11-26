@@ -24,6 +24,26 @@ Python 3.12 or newer is required (3.13 tested). `requirements.txt` holds the pin
 Before the pitch: open the link 5 minutes early (Community Cloud apps sleep when idle and take 30-60 s to wake),
 keep `make app` running locally as a backup, and have the recorded video ready.
 
+### Cold-start warm-up (do this before every pitch)
+
+Community Cloud puts idle apps to sleep. The first visitor then sees "Zzz… This app has gone to sleep" and the wake-up
+takes 30-60 s (pip cache + first `pdfplumber`/`pandas` import).
+1. 10 minutes before: open `https://<app>.streamlit.app/?demo=1` on the pitch laptop; if the sleep page shows, click
+   **Yes, get this app back up** and wait for the headline.
+2. Reload once (second load < 3 s) and leave the tab open; Cloud keeps an app awake while a session is connected.
+3. Check at 1280x720: headline, before/after card and the first table rows are visible without scrolling.
+4. Fallbacks, in order: local `make app-embedded` (already running on the laptop), then the recorded video.
+
+### Simulating Community Cloud locally (verified 2026-11-26)
+
+```bash
+python3 -m venv /tmp/ccvenv && /tmp/ccvenv/bin/pip install -r requirements.txt   # requirements.txt ONLY
+env -i HOME=/tmp PATH=/tmp/ccvenv/bin:/usr/bin:/bin RUN_MODE=embedded \
+    /tmp/ccvenv/bin/streamlit run app/streamlit_app.py --server.port 8510
+curl -s localhost:8510/_stcore/health          # -> ok
+```
+Then click **Run the October demo**: headline €1,088.96, no banner, no alerts (checked with Playwright).
+
 ## B. Railway (API + app)
 
 1. Install the CLI (`npm i -g @railway/cli`), run `railway login`, then `railway init` in the repo.
@@ -49,7 +69,8 @@ keep `make app` running locally as a backup, and have the recorded video ready.
 | `CC_REVIEW_MIN_PER_ISSUE` | app | `0.75` | Minutes to review one flagged issue (estimate) |
 | `CC_ENV` | API | — | `production` hides `/docs` and `/openapi.json` |
 | `CC_MAX_REQUEST_MB` | API | `20` | Whole-request body cap (413 above it); per-file cap is 10 MB |
-| `CC_MAX_CONCURRENT_RUNS` | API | `4` | Reconciliations running at once; each runs in a killable child process (60 s timeout) |
+| `CC_MAX_CONCURRENT_RUNS` | API | `4` | Reconciliations running at once; each runs in a killable child process (60 s timeout), started via forkserver (Linux) or spawn (macOS/Windows), never fork() |
+| `CC_MP_START` | API | auto | Force `spawn` or `forkserver` (testing the macOS path on Linux) |
 | `ANTHROPIC_API_KEY` | both | — | Enables the optional LLM extractor, which also needs a per-request opt-in. Leave unset for the demo |
 
 ## Data and logs

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -25,12 +26,17 @@ import settings  # noqa: E402
 from core import fmt  # noqa: E402
 from core.messages import localise  # noqa: E402
 from core.models import ReconciliationResult  # noqa: E402
-from core.report import (ACTIONS_EN, ACTIONS_PT, TYPE_LABELS_EN, TYPE_LABELS_PT, discrepancies_csv,  # noqa: E402
-                         is_important_warning)
+from core.report import (ACTIONS_EN, ACTIONS_PT, CLAWBACK_ACTION, TYPE_LABELS_EN, TYPE_LABELS_PT,  # noqa: E402
+                         discrepancies_csv, is_important_warning, type_label)
 
 T = {
     "pt": {
-        "tagline": "Confira as comissões das seguradoras em segundos — e saiba quanto lhe devem.",
+        "tagline": "Conferência de comissões para mediadores de seguros",
+        "net_short": "líquido", "net_claim": "Líquido a reclamar", "net_owe": "Líquido a devolver",
+        "invoice_line": "Fature o total do extrato ({inv}) como habitualmente. Reclame a diferença de {net} com o email abaixo.",
+        "hero_h": "Descubra as comissões que as seguradoras lhe devem",
+        "hero_sub": "Junte os extratos do mês e a exportação dos recibos cobrados: recebe o valor a reclamar, a evidência e o email pronto a enviar.",
+        "hero_meta": "Sem configuração · dados fictícios · 3 segundos",
         "step1": "Carregar ficheiros",
         "step1_again": "Carregar outros ficheiros",
         "statements": "Extratos de comissões das seguradoras",
@@ -107,7 +113,12 @@ T = {
         "est": settings.ESTIMATE_LABEL_PT,
     },
     "en": {
-        "tagline": "Check insurer commission statements in seconds — and see how much you are owed.",
+        "tagline": "Commission reconciliation for insurance brokers",
+        "net_short": "net", "net_claim": "Net to claim", "net_owe": "Net to return",
+        "invoice_line": "Invoice the statement total ({inv}) as usual. Claim the {net} difference with the email below.",
+        "hero_h": "Find the commissions insurers owe you",
+        "hero_sub": "Drop this month's statements and your receipts export; get the amount to claim, the evidence and the email to send.",
+        "hero_meta": "No setup · fictional data · 3 seconds",
         "step1": "Upload files",
         "step1_again": "Upload other files",
         "statements": "Insurer commission statements",
@@ -150,7 +161,7 @@ T = {
         "preview_note": "The insurer receives the Portuguese version on the left.",
         "copy_aria": "Copy the Portuguese email for",
         "hero_title": "Check every insurer commission statement against the receipts you collected — in seconds.",
-        "hero_demo": "▶ Run the October demo (5 insurers, 216 receipts)",
+        "hero_demo": "▶  Run the October demo (5 insurers, 216 receipts)",
         "hero_own": "Or upload your own files below.",
 
         "email_preview": "English preview (for you, not sent)",
@@ -318,6 +329,33 @@ def inject_css(t: dict, lang: str) -> None:
                            box-shadow:0 0 0 2px #fff !important; }}
         [data-baseweb="select"] > div:focus-within, [data-baseweb="textarea"]:focus-within {{
             outline:3px solid var(--brand9); outline-offset:2px; }}
+        /* hero (landing) */
+        .st-key-hero {{ background:var(--surface); border:1px solid var(--line); border-left:6px solid var(--accent);
+                        border-radius:16px; padding:1.4rem 1.6rem 1rem 1.6rem; margin:.4rem 0 1rem 0; }}
+        h2.cc-hero-h {{ font-size:2rem !important; font-weight:800 !important; color:var(--brand9) !important;
+                        margin:0 0 .3rem 0 !important; padding:0 !important; }}
+        .cc-hero-sub {{ font-size:1.15rem; color:var(--ink); max-width:48rem; margin:0 0 .9rem 0; }}
+        .cc-hero-meta {{ font-size:.95rem; color:var(--ink3); margin:.5rem 0 0 0; }}
+        .st-key-hero .stButton button {{ min-height:3.2rem; font-size:1.12rem; padding:0 1.6rem; }}
+        /* detail card beside the grid */
+        .st-key-detail_card {{ position:sticky; top:.8rem; }}
+        .cc-dhead {{ font-size:1.1rem; font-weight:700; color:var(--ink); margin-top:.2rem; }}
+        .cc-damt {{ font-size:1.9rem; font-weight:800; font-variant-numeric:tabular-nums; color:var(--ink); }}
+        .cc-damt.pos {{ color:var(--brand9); }} .cc-damt.neg {{ color:var(--against); }}
+        .cc-dsev {{ font-size:1rem; font-weight:600; color:var(--ink2); margin-left:.5rem; }}
+        /* insurer metric card */
+        .cc-ins {{ display:grid; grid-template-columns:repeat(4, 1fr); gap:.4rem 1.2rem; border:1px solid var(--line);
+                   border-radius:14px; padding:1rem 1.3rem; background:#fff; margin:.3rem 0 .4rem 0; }}
+        .cc-ins .lbl {{ font-size:.8rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ink2); }}
+        .cc-ins .num {{ font-size:1.6rem; font-weight:800; font-variant-numeric:tabular-nums; color:var(--ink); }}
+        .cc-ins .num.pos {{ color:var(--brand9); }} .cc-ins .num.neg {{ color:var(--against); }}
+        .cc-ins .explain {{ grid-column:1/-1; font-size:1rem; color:var(--ink); border-top:1px solid var(--hair); padding-top:.5rem; }}
+        /* email action row: same height, left aligned */
+        .cc-copy {{ font:400 .95rem "Source Sans Pro", "Source Sans 3", system-ui, sans-serif; min-height:2.6rem; padding:0 .9rem;
+                    border-radius:10px; border:1px solid var(--brand7); background:var(--brand7); color:#fff; cursor:pointer; }}
+        .cc-copy:hover {{ background:var(--brand9); }}
+        .st-key-email_actions .stButton button, .st-key-email_actions .stDownloadButton button,
+        .st-key-email_actions .stLinkButton a {{ min-height:2.6rem; }}
         {uploader_pt}
         </style>
         """,
@@ -329,21 +367,26 @@ def note(text: str) -> None:
     st.markdown(f"<div class='cc-note'>{text}</div>", unsafe_allow_html=True)
 
 
-def copy_button(text: str, label: str, done: str, aria: str = "") -> None:
+def copy_button(text: str, label: str, done: str, aria: str = "", uid: str = "cc") -> None:
+    """Copy-to-clipboard button rendered in the page DOM (st.html + JS), not an iframe: same height/style as the
+    other buttons and no extra focus stops (UX-R-04/05)."""
     safe = json.dumps(text).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
-    st.iframe(
-        f"""<button id="b" aria-label="{html.escape(aria or label)}" style="font: 600 16px 'Source Sans Pro', 'Source Sans 3', system-ui, sans-serif; height: 2.6rem;
-        padding: 0 16px; border-radius: 10px; border: 1px solid #7A8A82; background:#0E6B47; color:#fff; cursor:pointer">{label}</button>
+    bid = "cc-copy-" + "".join(ch for ch in uid if ch.isalnum())[:40]
+    st.html(
+        f"""<button id="{bid}" class="cc-copy" type="button" aria-label="{html.escape(aria or label)}">{html.escape(label)}</button>
         <script>
-        const t = {safe};
-        document.getElementById('b').onclick = async () => {{
-          try {{ await navigator.clipboard.writeText(t); }}
-          catch (e) {{ const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a);
-                       a.select(); document.execCommand('copy'); a.remove(); }}
-          document.getElementById('b').innerText = {json.dumps(done)};
-        }};
+        (function() {{
+          const b = document.getElementById({json.dumps(bid)}); if (!b) return;
+          const t = {safe};
+          b.onclick = async () => {{
+            try {{ await navigator.clipboard.writeText(t); }}
+            catch (e) {{ const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a);
+                         a.select(); document.execCommand('copy'); a.remove(); }}
+            b.innerText = {json.dumps(done)};
+          }};
+        }})();
         </script>""",
-        height=48,
+        width="content", unsafe_allow_javascript=True,
     )
 
 
@@ -373,7 +416,8 @@ def render_result(res: ReconciliationResult, t: dict, lang: str, fell_back: bool
             <div class="cc-kicker">{head_txt} · {per}</div>
             <div class="cc-amount {head_cls}" data-testid="cc-headline">{E(abs(net))}</div>
             <div class="cc-sr">{E(abs(net))} {head_txt}</div>
-            <div class="cc-break"><b>{E(owed)}</b> {t['owed']} · <b>{E(over)}</b> {t['overpaid']}</div>
+            <div class="cc-break"><b>{E(owed, signed=True)}</b> {t['owed']}</div>
+            <div class="cc-break"><b>{E(-over) if over else E(over)}</b> {t['overpaid']}</div>
             <div class="cc-meta">{fmt.plural(n_issues, t['issues_s'], t['issues_p'])} ·
             {fmt.plural(n_lines, t['lines_s'], t['lines_p'])} ·
             {fmt.plural(len(res.insurers), t['ins_s'], t['ins_p'])}</div></section>""",
@@ -425,23 +469,7 @@ def render_result(res: ReconciliationResult, t: dict, lang: str, fell_back: bool
         if not rows:
             st.warning(t["no_match_filter"])
         else:
-            note(t["legend"])
-            st.markdown(issues_table(rows, t, labels, lang), unsafe_allow_html=True)
-            opts = list(range(len(rows)))
-            pick = st.selectbox(
-                t["pick"], opts, key=f"pick_{lang}",
-                format_func=lambda i: f"{i + 1}. {rows[i].insurer} · {labels[rows[i].type]} · {rows[i].policy_number} · "
-                                      f"{E(rows[i].delta, signed=True)}")
-            d = rows[pick if pick is not None and pick < len(rows) else 0]
-            with st.container(border=True):
-                st.markdown(f"**{labels[d.type]} · {d.insurer} · {d.policy_number} · "
-                            f"{E(d.delta, signed=True)}** ({t['sev'][d.severity]})")
-                st.markdown(f"**{t['col_rec']}:** {d.receipt_number or '—'} · **{t['col_exp']}:** "
-                            f"{E(d.expected) if d.expected is not None else '—'} · **{t['col_act']}:** "
-                            f"{E(d.actual) if d.actual is not None else '—'}")
-                st.markdown(f"**{t['what']}:** " + (d.explanation_pt if lang == "pt" else d.explanation_en))
-                st.markdown(f"**{t['todo']}:** " + actions[d.type])
-                st.markdown(f"**{t['evidence']}:**\n" + "\n".join(f"- `{evidence_text(e, lang)}`" for e in d.evidence))
+            render_issues(rows, t, lang, labels, actions, E, f"{lang}_{sel_ins}_{sel_type}_{sel_dir}")
         st.download_button(t["download_csv"], discrepancies_csv(res.discrepancies).encode("utf-8-sig"),
                            file_name=f"conta_certa_{res.period}.csv", mime="text/csv", key="dl_csv")
     if res.fuzzy_matches:
@@ -455,40 +483,99 @@ def render_result(res: ReconciliationResult, t: dict, lang: str, fell_back: bool
         st.header(t["per_insurer"], anchor=False)
         names = [s.insurer for s in res.insurers]
         nets = {s.insurer: s.net_claim for s in res.insurers}
-        chosen = st.radio(t["pick_insurer"], names, horizontal=True, key="ins_sel",
-                          format_func=lambda n: f"{n} · {E(nets[n], signed=True)}")
+        chosen = st.selectbox(t["pick_insurer"], names, key="ins_sel",
+                              format_func=lambda n: f"{n} · {t['net_short']} {E(nets[n], signed=True)}")
         for s in [x for x in res.insurers if x.insurer == chosen]:
-            with st.container(border=True):
-                a, b, c, dcol = st.columns(4)
-                a.metric(t["receive"], E(s.owed_to_broker))
-                b.metric(t["paid_more"], E(s.overpaid_by_insurer))
-                c.metric(f"{t['net'].capitalize()} ({t['net_pos'] if s.net_claim >= 0 else t['net_neg']})",
-                         E(abs(s.net_claim)))
-                dcol.metric(t["invoice"], E(s.invoice_amount), help=t["invoice_help"])
-                note(f"{t['files']}: {', '.join(s.statement_files)} · "
-                     f"{fmt.plural(s.line_count, t['lines_s'], t['lines_p'])}")
-                key = f"email_{res.run_id}_{s.insurer}"
-                if lang == "pt":
-                    text = st.text_area(t["email"], value=s.email_draft_pt, height=330, key=key)
-                else:
-                    ce, cp = st.columns([3, 2])
-                    with ce:
-                        text = st.text_area(t["email"], value=s.email_draft_pt, height=360, key=key)
-                    with cp:
-                        st.markdown(f"<div class='cc-label'>{t['email_preview']}</div>", unsafe_allow_html=True)
-                        prev = html.escape(s.email_draft_en).replace("\n", "<br/>")
-                        st.markdown(f"<div class='cc-preview' tabindex='0' role='region' aria-label='{t['email_preview']}'>"
-                                    f"{prev}</div>", unsafe_allow_html=True)
-                        note(t["preview_note"])
-                subject, _, body = text.partition("\n\n")
-                subject = subject.replace("Assunto: ", "").replace("Subject: ", "")
-                b1, b2, b3 = st.columns([1, 1.3, 1])
-                with b1:
-                    copy_button(text, t["copy"], t["copied"], f"{t['copy_aria']} {s.insurer}")
-                b2.link_button(t["open_mail"], f"mailto:?subject={quote(subject)}&body={quote(body)}")
-                b3.download_button(t["download_email"], text.encode("utf-8"),
+            net_lbl = t["net_claim"] if s.net_claim >= 0 else t["net_owe"]
+            st.markdown(
+                f"""<section class="cc-ins" aria-label="{html.escape(s.insurer)}">
+                <div><div class="lbl">{t['receive']}</div><div class="num pos">{E(s.owed_to_broker)}</div></div>
+                <div><div class="lbl">{t['paid_more']}</div><div class="num neg">{E(s.overpaid_by_insurer)}</div></div>
+                <div><div class="lbl">{net_lbl}</div><div class="num">{E(abs(s.net_claim))}</div></div>
+                <div><div class="lbl">{t['invoice']}</div><div class="num">{E(s.invoice_amount)}</div></div>
+                <div class="explain">{t['invoice_line'].format(inv=E(s.invoice_amount), net=E(abs(s.net_claim)))}</div>
+                </section>""", unsafe_allow_html=True)
+            note(f"{t['files']}: {html.escape(', '.join(s.statement_files))} · "
+                 f"{fmt.plural(s.line_count, t['lines_s'], t['lines_p'])}")
+            key = f"email_{res.run_id}_{s.insurer}"
+            if lang == "pt":
+                text = st.text_area(t["email"], value=s.email_draft_pt, height=360, key=key)
+            else:
+                ce, cp = st.columns([3, 2])
+                with ce:
+                    text = st.text_area(t["email"], value=s.email_draft_pt, height=380, key=key)
+                with cp:
+                    st.markdown(f"<div class='cc-label'>{t['email_preview']}</div>", unsafe_allow_html=True)
+                    prev = html.escape(s.email_draft_en).replace("\n", "<br/>")
+                    st.markdown(f"<div class='cc-preview' tabindex='0' role='region' aria-label='{t['email_preview']}'>"
+                                f"{prev}</div>", unsafe_allow_html=True)
+                    note(t["preview_note"])
+            subject, _, body = text.partition("\n\n")
+            subject = subject.replace("Assunto: ", "").replace("Subject: ", "")
+            with st.container(horizontal=True, gap="small", key="email_actions", vertical_alignment="center"):
+                copy_button(text, t["copy"], t["copied"], f"{t['copy_aria']} {s.insurer}", uid=key)
+                st.link_button(t["open_mail"], f"mailto:?subject={quote(subject)}&body={quote(body)}")
+                st.download_button(t["download_email"], text.encode("utf-8"),
                                    file_name=f"email_{s.insurer.split()[0].lower()}_{s.period}.txt",
                                    mime="text/plain", key=f"dl_{key}")
+
+
+def render_issues(rows, t: dict, lang: str, labels: dict, actions: dict, E, fkey: str) -> None:
+    """Issues table (left) and the selected issue's evidence (right, sticky) in one view.
+    Click a row in the grid, or use the keyboard picker: both drive the same selection. Every widget key includes
+    the filter state, so a filter change resets the selection and nothing can show a stale label (UX-R-01)."""
+    ids = [d.id for d in rows]
+    by_id = {d.id: d for d in rows}
+    cur = st.session_state.get("sel_id")
+    if cur not in by_id:
+        cur = ids[0]
+    note(t["legend"])
+    left, right = st.columns([1.45, 1], gap="medium")
+    with left:
+        df = pd.DataFrame([{
+            t["col_ins"]: d.insurer, t["col_type"]: type_label(d, lang),
+            t["col_delta"]: float(d.delta), t["col_sev"]: t["sev"][d.severity]} for d in rows])
+        sty = df.style.format({t["col_delta"]: lambda v: fmt.eur(v, lang, signed=True)})
+        ev = st.dataframe(
+            sty, hide_index=True, width="stretch", height=35 * (len(df) + 1) + 40, key=f"grid_{fkey}",
+            on_select="rerun", selection_mode="single-row", alt=t["table_aria"],
+            column_config={t["col_ins"]: st.column_config.TextColumn(width=165),
+                           t["col_type"]: st.column_config.TextColumn(width=195),
+                           t["col_delta"]: st.column_config.NumberColumn(width=118),
+                           t["col_sev"]: st.column_config.TextColumn(width=95)})
+        try:
+            gsel = list(ev.selection.rows)
+        except Exception:
+            gsel = []
+        prev_key = f"_gprev_{fkey}"
+        if gsel and gsel != st.session_state.get(prev_key) and gsel[0] < len(rows):
+            cur = ids[gsel[0]]  # a new click in the grid wins
+        st.session_state[prev_key] = gsel
+        # screen-reader text alternative of the canvas grid (WCAG 1.1.1)
+        st.markdown(issues_table(rows, t, labels, lang, sr_only=True), unsafe_allow_html=True)
+    with right:
+        with st.container(border=True, key="detail_card"):
+            picked = st.selectbox(
+                t["pick"], ids, index=ids.index(cur), key=f"pick_{fkey}_{cur}",
+                format_func=lambda i: f"{ids.index(i) + 1}. {by_id[i].insurer} · {type_label(by_id[i], lang)} · "
+                                      f"{E(by_id[i].delta, signed=True)}")
+            if picked in by_id:
+                cur = picked
+            st.session_state["sel_id"] = cur
+            d = by_id[cur]
+            sign_cls = "pos" if d.delta > 0 else ("neg" if d.delta < 0 else "")
+            st.markdown(
+                f"<div class='cc-dhead' data-testid='cc-detail-title'>{html.escape(type_label(d, lang))} · "
+                f"{html.escape(d.insurer)}</div><div class='cc-damt {sign_cls}'>{E(d.delta, signed=True)} "
+                f"<span class='cc-dsev'>{html.escape(t['sev'][d.severity])}</span></div>", unsafe_allow_html=True)
+            st.markdown(f"**{t['col_pol']}:** {d.policy_number} · **{t['col_rec']}:** {d.receipt_number or '—'}  \n"
+                        f"**{t['col_client']}:** {d.client_name or '—'}  \n"
+                        f"**{t['col_exp']}:** {E(d.expected) if d.expected is not None else '—'} · "
+                        f"**{t['col_act']}:** {E(d.actual) if d.actual is not None else '—'}")
+            st.markdown(f"**{t['what']}:** " + (d.explanation_pt if lang == "pt" else d.explanation_en))
+            todo = (CLAWBACK_ACTION[lang] if d.is_clawback and d.delta > 0 else actions[d.type])
+            st.markdown(f"**{t['todo']}:** " + todo)
+            st.markdown(f"**{t['evidence']}:**\n" + "\n".join(f"- `{evidence_text(e, lang)}`" for e in d.evidence))
 
 
 EVIDENCE_EN = [("1.ª ocorrência", "1st occurrence"), ("Duplicado", "Duplicate"), ("Extrato", "Statement"),
@@ -501,14 +588,33 @@ EVIDENCE_EN = [("1.ª ocorrência", "1st occurrence"), ("Duplicado", "Duplicate"
 
 
 def evidence_text(e: str, lang: str) -> str:
+    """Translate the evidence LABELS only; file names and sheet names (inside quotes) are kept verbatim."""
     if lang == "pt":
         return e
-    for a, b in EVIDENCE_EN:
-        e = e.replace(a, b)
-    return e.replace(",", ".") if e.startswith("Agreed rate") or e.startswith("Statement rate") else e
+    label, sep, rest = e.partition(": ")
+    labels = dict(EVIDENCE_EN)
+    label = labels.get(label, label)
+    if not sep:
+        return labels.get(e, e)
+    whole = {"sem linha correspondente": "no matching line", "sem correspondência": "no match",
+             "n.º de recibo": "receipt no.", "apólice + prémio": "policy + premium",
+             "aproximação (apólice normalizada + nome)": "approximate (normalised policy + name)"}
+    if rest in whole:
+        return f"{label}: {whole[rest]}"
+    parts = re.split(r"('[^']*')", rest)  # keep quoted sheet names untouched
+    for i, part in enumerate(parts):
+        if not part.startswith("'"):
+            part = re.sub(r"\bpág\.", "p.", part)
+            part = re.sub(r"\blinha\b", "row", part)
+            part = re.sub(r"\bfolha\b", "sheet", part)
+            parts[i] = part
+    rest = "".join(parts)
+    if label in ("Agreed rate", "Statement rate"):
+        rest = rest.replace(",", ".")
+    return f"{label}: {rest}"
 
 
-def issues_table(rows, t: dict, labels: dict, lang: str) -> str:
+def issues_table(rows, t: dict, labels: dict, lang: str, sr_only: bool = False) -> str:
     """Real <table> (screen-reader friendly, tabular numbers, sign + words, never colour alone). Columns kept to
     what fits at 1280 px; receipt/due/paid are in the detail panel. All file-derived text is HTML-escaped."""
     esc = html.escape
@@ -519,10 +625,13 @@ def issues_table(rows, t: dict, labels: dict, lang: str) -> str:
     for i, d in enumerate(rows, 1):
         cls = "pos" if d.delta > 0 else ("neg" if d.delta < 0 else "zero")
         body.append(
-            f"<tr><td class='num'>{i}</td><td>{esc(d.insurer)}</td><td>{esc(labels[d.type])}</td>"
+            f"<tr><td class='num'>{i}</td><td>{esc(d.insurer)}</td><td>{esc(type_label(d, lang))}</td>"
             f"<td class='num {cls}'><b>{fmt.eur(d.delta, lang, signed=True)}</b></td>"
             f"<td class='mono'>{esc(d.policy_number)}</td><td class='client'>{esc(d.client_name)}</td>"
             f"<td class='sev {d.severity}'>{esc(t['sev'][d.severity])}</td></tr>")
+    if sr_only:
+        return (f"<div class='cc-sr'><table><caption>{esc(t['table_aria'])}</caption>"
+                f"<thead><tr>{head}</tr></thead><tbody>{''.join(body)}</tbody></table></div>")
     return (f"<div class='cc-table-wrap' tabindex='0' role='region' aria-label='{esc(t['table_aria'])}'>"
             f"<table class='cc-table'><caption class='cc-sr'>{esc(t['table_aria'])}</caption>"
             f"<thead><tr>{head}</tr></thead><tbody>{''.join(body)}</tbody></table></div>")
@@ -565,7 +674,8 @@ def upload_section(t: dict, with_demo: bool = True) -> None:
         rates_file = st.file_uploader(t["rates"], type=["json"], key="up_rates")
         note(t["rates_help"] if t is T["pt"] else t["rates_help_en_short"])
     b1, b2, _ = st.columns([1, 1, 2])
-    run_clicked = b1.button(t["run"], type="primary" if not with_demo else "secondary", key="btn_run", width="stretch")
+    ready = bool(stm_files) and rec_file is not None
+    run_clicked = b1.button(t["run"], type="primary" if ready else "secondary", key="btn_run", width="stretch")
     demo_clicked = b2.button("▶ " + t["demo"], key="btn_demo2", width="stretch") if with_demo else False
     if run_clicked:
         if not stm_files or rec_file is None:
@@ -580,9 +690,9 @@ def upload_section(t: dict, with_demo: bool = True) -> None:
 
 
 def set_doc_lang(lang: str) -> None:
-    """WCAG 3.1.1: the document language follows the UI language."""
-    st.iframe(f"<script>try{{parent.document.documentElement.lang='{'pt-PT' if lang == 'pt' else 'en'}';}}catch(e){{}}</script>",
-              height=1)
+    """WCAG 3.1.1: the document language follows the UI language (in-page script, no iframe = no focus stop)."""
+    st.html(f"<script>document.documentElement.lang='{'pt-PT' if lang == 'pt' else 'en'}';</script>",
+            unsafe_allow_javascript=True)
 
 
 def main() -> None:
@@ -623,16 +733,16 @@ def main() -> None:
         with st.expander(t["step1_again"], expanded=False):
             upload_section(t)
     else:
-        # demo-first landing: the demo button is the first control after the language switch
-        st.markdown(f"<p class='cc-hero'>{t['hero_title']}</p>", unsafe_allow_html=True)
-        if st.button(t["hero_demo"], type="primary", key="btn_demo"):
-            do_run(t, True)
-            st.rerun()
-        note(t["hero_own"])
+        # demo-first landing: hero card, one primary button (the demo); upload form below
+        with st.container(key="hero"):
+            st.markdown(f"<h2 class='cc-hero-h'>{t['hero_h']}</h2><p class='cc-hero-sub'>{t['hero_sub']}</p>",
+                        unsafe_allow_html=True)
+            if st.button(t["hero_demo"], type="primary", key="btn_demo"):
+                do_run(t, True)
+                st.rerun()
+            st.markdown(f"<p class='cc-hero-meta'>{t['hero_meta']}</p>", unsafe_allow_html=True)
         st.header(t["step1"], anchor=False)
         upload_section(t, with_demo=False)
-        if not st.session_state.get("error"):
-            st.info("📂 " + t["need_files"])
 
     st.markdown(f"<footer class='cc-footer'>{t['footer']}</footer>", unsafe_allow_html=True)
     set_doc_lang(lang)

@@ -109,7 +109,9 @@ def parse_receipts(data: bytes, filename: str = "recibos.csv") -> tuple[list[Rec
                                 "ilegíveis). Exporte novamente os recibos cobrados do período.")
         return out, warnings
     raise ReceiptsError(
-        f"{name}: não encontrei as colunas obrigatórias (seguradora, apólice, recibo, prémio comercial)"
+        f"{name}: não encontrei as colunas obrigatórias (seguradora, apólice, recibo, prémio comercial). "
+        "Exporte a lista de recibos cobrados do seu programa de gestão em CSV ou Excel com estas colunas, "
+        "ou experimente os dados de demonstração."
     )
 
 
