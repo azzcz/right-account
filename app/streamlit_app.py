@@ -355,7 +355,7 @@ def inject_css(t: dict, lang: str) -> None:
         .cc-ins .num.pos {{ color:var(--brand9); }} .cc-ins .num.neg {{ color:var(--against); }}
         .cc-ins .explain {{ grid-column:1/-1; font-size:1rem; color:var(--ink); border-top:1px solid var(--hair); padding-top:.5rem; }}
         /* email action row: same height, left aligned */
-        .cc-copy {{ font:400 1rem "Source Sans Pro", "Source Sans 3", sans-serif; height:2.6rem; min-height:2.6rem; padding:0 .75rem;
+        .cc-copy {{ font:400 1rem "Source Sans", "Source Sans Pro", "Source Sans 3", sans-serif; height:2.6rem; min-height:2.6rem; padding:0 .75rem;
                     border-radius:10px; border:1px solid var(--brand7); background:var(--brand7); color:#fff; cursor:pointer; }}
         .cc-copy:hover {{ background:var(--brand9); }}
         .st-key-email_actions .stButton button, .st-key-email_actions .stDownloadButton button,
@@ -418,7 +418,7 @@ def copy_button(text: str, label: str, done: str, aria: str = "", uid: str = "cc
     safe = json.dumps(text).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     bid = "cc-copy-" + "".join(ch for ch in uid if ch.isalnum())[:40]
     st.html(
-        f"""<button id="{bid}" class="cc-copy" type="button" aria-label="{html.escape(aria or label)}" style="font-family:'Source Sans 3','Source Sans Pro',sans-serif;font-size:1rem;font-weight:400;line-height:1;height:2.6rem;padding:0 .75rem">{html.escape(label)}</button>
+        f"""<button id="{bid}" class="cc-copy" type="button" aria-label="{html.escape(aria or label)}" style="font-family:'Source Sans','Source Sans 3','Source Sans Pro',sans-serif;font-size:1rem;font-weight:400;line-height:1;height:2.6rem;padding:0 .75rem">{html.escape(label)}</button>
         <script>
         (function() {{
           const b = document.getElementById({json.dumps(bid)}); if (!b) return;
