@@ -635,6 +635,14 @@ MUTATIONS: dict[str, Callable[[], Files]] = {k[2:]: v for k, v in globals().item
 EXPECTED: dict[str, tuple[Decimal, Decimal, int]] = {
     "r_zero_rate_line": (Decimal("1359.80"), Decimal("187.92"), 16),           # +82.92 rate_mismatch (paid at 0%)
     "r_negative_premium_matched": (Decimal("1359.80"), Decimal("187.92"), 16),  # +82.92 unjustified clawback
+    # round 4 (truths from each mutation's docstring; builder-agent added the table rows, values asserted in
+    # tests/audit/test_reaudit_r4.py)
+    "r4_net_crosses_zero": (Decimal("1376.88"), Decimal("187.92"), 16),          # owed +100.00
+    "r4_acerto_leaves_2_cents": (Decimal("1276.88"), Decimal("151.92"), 14),     # GT-09 settled, no flag
+    "r4_acerto_leaves_3_cents": (Decimal("1276.88"), Decimal("151.95"), 15),     # GT-09 -> -0.03
+    "r4_reverse_without_receipt_no": (Decimal("1359.80"), Decimal("187.92"), 16),    # +82.92
+    "r4_reverse_receipt_leading_zero": (Decimal("1359.80"), Decimal("187.92"), 16),  # +82.92
+    "r4_twins_premium_mismatch_single_month": (Decimal("1276.88"), Decimal("187.92"), 16),  # +1 premium_mismatch (control)
 }
 
 

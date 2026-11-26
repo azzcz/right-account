@@ -48,16 +48,10 @@ def test_r4_two_identical_plus_one_reverse_nets_to_one_payment():
 
 
 # ---------------- bugs ----------------
-@pytest.mark.xfail(strict=True, reason="BE-R4-01 estorno line without receipt no. (or receipt written '0…') is not "
-                                       "netted with the paid line of the same collected receipt: reported as "
-                                       "'estorno sem recibo correspondente', 82,92 € not claimed")
 @pytest.mark.parametrize("name", ["r4_reverse_without_receipt_no", "r4_reverse_receipt_leading_zero"])
 def test_r4_reversal_netted_by_policy_or_normalised_receipt(name):
     assert _head(name) == (OWED + D("82.92"), OVER, N + 1)
 
 
-@pytest.mark.xfail(strict=True, reason="BE-R4-02 pass 4 counts other-month twins: with a two-month export a premium-"
-                                       "mismatched line without receipt no. becomes unknown_policy + missing_commission "
-                                       "(gross +36,25 € each side) instead of one premium_mismatch")
 def test_r4_pass4_prefers_in_period_receipt():
     assert _head("r4_twins_premium_mismatch_no_recno") == _head("r4_twins_premium_mismatch_single_month")

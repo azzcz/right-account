@@ -95,15 +95,30 @@ def _net_per_receipt(lines: list[CommissionLine]) -> tuple[list[CommissionLine],
     they are, so the duplicate rule still reports them. Returns (lines, info by id(netted line))."""
     groups: dict[tuple, list[CommissionLine]] = {}
     order: list = []
+    by_policy: dict[tuple, list[tuple]] = {}  # (insurer, norm policy) -> group keys
+    loose_neg: list[CommissionLine] = []
     for l in lines:
         if not l.receipt_number:
+            if l.commission_amount < 0:
+                loose_neg.append(l)  # decided below: attach to its receipt's group if unambiguous
             order.append(l)
             continue
-        key = (norm_insurer(l.insurer), l.receipt_number.strip().upper())
+        # BE-R4-01: receipt numbers normalised like policy numbers ('011459661' == '11459661')
+        key = (norm_insurer(l.insurer), norm_policy(l.receipt_number))
         if key not in groups:
             groups[key] = []
             order.append(key)
+            by_policy.setdefault((key[0], norm_policy(l.policy_number)), []).append(key)
         groups[key].append(l)
+    attached: set[int] = set()
+    for l in loose_neg:
+        cands = by_policy.get((norm_insurer(l.insurer), norm_policy(l.policy_number)), [])
+        same_prem = [k for k in cands if any(abs(x.premium) == abs(l.premium) for x in groups[k])]
+        pick = same_prem if len(same_prem) == 1 else (cands if len(cands) == 1 else [])
+        if pick:
+            groups[pick[0]].append(l)
+            attached.add(id(l))
+    order = [o for o in order if not (isinstance(o, CommissionLine) and id(o) in attached)]
     out: list[CommissionLine] = []
     info: dict[int, dict] = {}
     for item in order:
@@ -302,6 +317,9 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
             continue
         k = norm_insurer(line.insurer)
         cands = [i for i in by_policy_norm.get((k, norm_policy(line.policy_number)), []) if i not in used]
+        cands_in = [i for i in cands if not other_period(receipts[i])]
+        if cands_in:  # BE-R4-02: other-month twins don't make an in-period receipt ambiguous
+            cands = cands_in
         if len(cands) == 1:
             idx = cands[0]
             used.add(idx)
