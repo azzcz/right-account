@@ -1,9 +1,4 @@
-"""Mutation harness as tests (backend-auditor). See tests/audit/mutations.py for the mutations.
-
-Passing tests document robustness that works. xfail(strict=True) tests document bugs (AUDIT-NN == BE-NN in
-audits/backend_audit.md): they fail today and will turn into XPASS (= suite failure) once fixed, so whoever fixes
-the bug must also remove the marker.
-"""
+"""Mutation harness as tests. See tests/audit/mutations.py for the mutations."""
 import pytest
 
 from core.pipeline import DATA_RAW

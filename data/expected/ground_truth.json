@@ -2,7 +2,7 @@
   "period": "2026-10",
   "seed": 20261025,
   "broker": "Mediadora Silva & Filhos, Lda",
-  "delta_convention": "positive = owed to broker; see data/FORMATS.md section 8",
+  "delta_convention": "positive = owed to broker",
   "errors": [
     {
       "id": "GT-01",

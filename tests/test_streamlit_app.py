@@ -125,7 +125,7 @@ def _assert_in_sync(at):
 
 @needs_data
 def test_detail_follows_filters_never_stale(embedded):
-    """UX-R-01 regression: after any filter change the picker, the highlighted row and the card agree."""
+    """after any filter change the picker, the highlighted row and the card agree."""
     at = AppTest.from_file(APP, default_timeout=120).run()
     at.button(key="btn_demo").click().run()
     for step in [lambda: at.radio(key="f_dir_en").set_value("neg"),
@@ -140,7 +140,7 @@ def test_detail_follows_filters_never_stale(embedded):
 
 @needs_data
 def test_row_and_dropdown_stay_in_sync_both_ways(embedded):
-    """UX-R3-01: row -> dropdown, then dropdown -> row, never disagree."""
+    """row -> dropdown, then dropdown -> row, never disagree."""
     at = AppTest.from_file(APP, default_timeout=120).run()
     at.button(key="btn_demo").click().run()
     rows = [b for b in at.button if b.key and b.key.startswith("row_")]
@@ -162,3 +162,77 @@ def test_row_and_dropdown_stay_in_sync_both_ways(embedded):
     rows[9].click().run()
     assert not at.exception and _assert_in_sync(at) == rows[9].key.split("_")[-1]
     assert re.search(r"cc-detail-title[^>]*>(\d+)\.", _detail_title(at)).group(1) == "10"
+
+
+# ------------------------------------------------------------ sources / automatic retrieval / AI reader
+def _all_md(at):
+    return _md(at) + " " + " ".join(c.value for c in at.caption)
+
+
+@needs_data
+def test_demo_goes_through_simulated_inbox_and_libax(embedded):
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    at.button(key="btn_demo").click().run()
+    assert not at.exception
+    md = _md(at)
+    assert "€1,088.96 to settle in your favour" in md
+    assert "Fetched automatically: 5 statements from 5 insurers" in md
+    assert "foto_carro.png" in md and "newsletter_novembro_2026.pdf" in md
+    assert "Libax via FRANK (simulated for the demo)" in md and "Simulated for the demo" in md
+    assert "known layout" in md and not at.info
+
+
+@needs_data
+def test_connect_demo_inbox_and_simulated_libax_then_fetch(embedded):
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    assert at.button(key="btn_fetch").proto.type == "secondary"
+    at.button(key="btn_fetch").click().run()
+    assert at.error and "Connect an email inbox" in at.error[0].value
+    at.button(key="src_demo_inbox").click().run()
+    md = _md(at)
+    assert "Simulated for the demo" in md and "read-only" in md  # label + how the real one works
+    at.radio(key="src_w_erp_mode").set_value("frank").run()
+    at.selectbox(key="src_w_erp").set_value("Libax").run()
+    at.button(key="src_erp_connect").click().run()
+    md = _md(at)
+    assert "FRANK's existing Libax integration; no direct API is assumed" in md
+    assert at.button(key="btn_fetch").proto.type == "primary"
+    assert at.button(key="btn_fetch").proto.label == "Fetch October automatically"
+    at.button(key="btn_fetch").click().run()
+    assert not at.exception and not at.error
+    md = _md(at)
+    assert "€1,088.96 to settle in your favour" in md and "Fetched automatically" in md
+
+
+@needs_data
+def test_ai_switch_with_mocked_provider(embedded, monkeypatch):
+    import core.llm as llm
+    from tests import fake_llm
+
+    key = "sk-apptest-NEVER-LOG-42"
+    calls = []
+
+    def fake_complete(cfg, system, user, **kw):
+        calls.append((cfg.provider, cfg.api_key == key))
+        return "OK" if user == "Ping." else fake_llm.read_document(user)
+    monkeypatch.setattr(llm, "complete", fake_complete)
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    assert "AI reader off: nothing leaves the server." in _md(at)
+    # without AI: the unseen-layout letter can't be read -> Algarve not checked
+    at.button(key="ai_unseen").click().run()
+    assert not at.exception and "€1,088.96" not in _md(at) and calls == []
+    at.selectbox(key="ai_w_provider").set_value("gemini").run()
+    assert at.text_input(key="ai_w_model_gemini").value == "gemini-2.5-flash"
+    at.text_input(key="ai_w_key").input(key).run()
+    at.button(key="ai_test").click().run()
+    md = _md(at)
+    assert "Connected to Google Gemini" in md and "sent to Google Gemini" in md and key not in md
+    at.button(key="ai_unseen").click().run()
+    assert not at.exception
+    md = _md(at)
+    assert "€1,088.96 to settle in your favour" in md and "Read by AI · check" in md
+    assert any(b.key and b.key.startswith("row_") and "Algarve Garantia · AI" in b.proto.label for b in at.button)
+    assert ("gemini", True) in calls
+    # forget the key: connection gone, switch falls back to 'not connected'
+    at.button(key="ai_forget").click().run()
+    assert "ai_conn" not in at.session_state and at.session_state["ai_w_key"] == ""

@@ -1,5 +1,4 @@
-"""Round-3 re-audit probes (backend-auditor). R3-* mutations live in tests/audit/mutations.py.
-Bugs are strict xfails tagged BE-R3-NN (audits/backend_reaudit_r3.md)."""
+"""Adversarial input mutations (R3-*, see tests/audit/mutations.py), timeout and concurrency tests."""
 import os
 import time
 from decimal import Decimal as D

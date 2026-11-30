@@ -21,6 +21,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from core.extract import llm_enabled  # noqa: E402
+from core.llm import PROVIDERS, LLMConfig  # noqa: E402
 from core.logsetup import setup_logging  # noqa: E402
 from core.models import ReconciliationResult  # noqa: E402
 from core.pipeline import DEFAULT_RATES, InputError, reconcile, reconcile_demo  # noqa: E402
@@ -146,7 +147,7 @@ def _safe_name(name: Optional[str]) -> str:
 
 
 def _pick_ctx():
-    """BE-R-04: never fork() the threaded server (a child can inherit a held lock and deadlock).
+    """never fork() the threaded server (a child can inherit a held lock and deadlock).
     forkserver (Linux) forks from a clean single-threaded server process with core preloaded; spawn elsewhere
     (macOS/Windows default). Job callables must be module-level (picklable)."""
     methods = mp.get_all_start_methods()
@@ -215,9 +216,18 @@ async def _run(fn, *args) -> ReconciliationResult:
 
 @app.post("/reconcile", response_model=ReconciliationResult)
 async def reconcile_endpoint(statements: list[UploadFile] = File(...), receipts: UploadFile = File(...),
-                             rates: Optional[UploadFile] = File(None), allow_llm: bool = Form(False)):
-    """allow_llm: explicit per-request opt-in to the LLM extractor (only used if ANTHROPIC_API_KEY is set and the
-    deterministic parsers fail). Default False: no data leaves the server."""
+                             rates: Optional[UploadFile] = File(None), allow_llm: bool = Form(False),
+                             ai_provider: str = Form(""), ai_model: str = Form(""), ai_key: str = Form(""),
+                             ai_base_url: str = Form("")):
+    """allow_llm: explicit per-request opt-in to the AI reader (only used for files the deterministic readers can't
+    parse). ai_provider (anthropic | openai | gemini | openai_compatible), ai_model, ai_key, ai_base_url: per-request
+    AI settings; the key is used for this request only and never logged or stored. Without them the server-side env
+    key (if any) is used. Default allow_llm=False: no data leaves the server."""
+    llm_config = None
+    if ai_provider:
+        if ai_provider not in PROVIDERS:
+            raise HTTPException(422, f"ai_provider must be one of: {', '.join(PROVIDERS)}.")
+        llm_config = LLMConfig(ai_provider, ai_model.strip(), ai_key.strip(), ai_base_url.strip())
     if len(statements) > MAX_STATEMENTS:
         raise HTTPException(413, f"Máximo de {MAX_STATEMENTS} extratos por pedido.")
     pre_warnings: list[str] = []
@@ -262,7 +272,7 @@ async def reconcile_endpoint(statements: list[UploadFile] = File(...), receipts:
         rec_path.write_bytes(rec_bytes)
 
         stm = [(p.name.split("_", 1)[1], p.read_bytes()) for p in stm_paths]
-        res = await _run(reconcile, stm, (rec_name, rec_path.read_bytes()), rate_table, bool(allow_llm))
+        res = await _run(reconcile, stm, (rec_name, rec_path.read_bytes()), rate_table, bool(allow_llm), llm_config)
     res.warnings = pre_warnings + res.warnings
     _remember(res)
     return res

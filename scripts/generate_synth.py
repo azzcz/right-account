@@ -4,7 +4,7 @@
 Deterministic: fixed seed, no wall-clock values in content. Re-run any time:
     python scripts/generate_synth.py
 
-Outputs (see data/FORMATS.md for the exact file formats):
+Outputs:
     data/raw/recibos_cobrados_2026-10.csv          broker receipts export
     data/raw/atlantica_seguros_extrato_2026-10.pdf  PDF, full grid, portrait
     data/raw/lusitania_protecao_extrato_comissoes_2026-10.pdf  PDF, rules only, landscape, grouped by ramo
@@ -718,7 +718,7 @@ def write_ground_truth(errors, noise, recs, lines):
                             statement_premium_total=f"{sum(l['premium'] for l in lines[i]):.2f}",
                             statement_commission_total=f"{sum(l['commission'] for l in lines[i]):.2f}"))
     gt = dict(period=PERIOD, seed=SEED, broker=BROKER,
-              delta_convention="positive = owed to broker; see data/FORMATS.md section 8",
+              delta_convention="positive = owed to broker",
               errors=errors, noise_cases=noise,
               summary=dict(total_owed_to_broker=f"{pos:.2f}", total_overpaid_by_insurer=f"{neg:.2f}",
                            error_count=len(errors), errors_by_type=by_type, receipts=len(recs)),

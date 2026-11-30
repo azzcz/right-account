@@ -1,5 +1,4 @@
-"""Re-audit probes (backend-auditor, round 2). New adversarial mutations R-* (tests/audit/mutations.py) plus
-regression checks on the fix round. Bugs are strict xfails tagged BE-R-NN (see audits/backend_reaudit.md)."""
+"""Adversarial input mutations (R-*, see tests/audit/mutations.py) and regression tests."""
 from decimal import Decimal as D
 
 import pytest
@@ -81,7 +80,7 @@ def test_r_negative_line_on_collected_receipt_explained_consistently():
 
 
 def test_r_killable_runs_do_not_fork_threaded_server():
-    """When BE-R-04 is fixed: workers come from a forkserver pool (fork() from the threaded server deadlocked ~5% of
+    """Workers come from a forkserver pool (fork() from the threaded server deadlocked ~5% of
     concurrent runs on the RotatingFileHandler buffer lock)."""
     import api.main as apimain
     ctx = getattr(apimain, "_MP_CTX", None)

@@ -1,9 +1,11 @@
 """Statement file -> list[CommissionLine].
 
 Strategy chain (first that yields lines wins):
-  1. Known-layout parsers (one per insurer layout documented in data/FORMATS.md), recognised by content signature.
+  1. Known-layout parsers (one per insurer layout), recognised by content signature.
   2. Generic header-mapping heuristic for unknown tabular files (CSV/XLSX/PDF tables) with PT column names.
-  3. Optional LLM extractor (only if env ANTHROPIC_API_KEY is set). Sends file text to the Anthropic API.
+  3. Optional AI reader (core/llm.py: Anthropic, OpenAI, Gemini or an OpenAI-compatible endpoint), only with an
+     explicit per-run opt-in AND a key (typed by the user in the app, or a server-side env var). Sends file text to the
+     chosen provider; its output goes through the same validation as the deterministic readers.
 
 Every line carries `confidence` and `source_ref` (file + page/row).
 """
@@ -27,7 +29,10 @@ from .tabular import (classify_header, find_header, is_blank_row, is_total_row, 
 
 log = logging.getLogger("rightaccount.extract")
 
-LLM_MODEL = "claude-sonnet-5-5"
+from . import llm as _llm
+from .llm import PROVIDERS, LLMConfig, LLMError, config_from_env
+
+LLM_MODEL = PROVIDERS["anthropic"]["model"]
 REQUIRED_FIELDS = {"policy_number", "premium", "commission_amount"}
 
 
@@ -497,8 +502,17 @@ LLM_MAX_CHARS = 150_000
 LLM_PROMPT = LLM_SYSTEM  # backwards-compatible name
 
 
-def llm_enabled() -> bool:
-    return bool(os.environ.get("ANTHROPIC_API_KEY"))
+def llm_enabled(config: Optional[LLMConfig] = None) -> bool:
+    """True if an AI reader can run: a usable per-request config, or a server-side env key."""
+    if config is not None:
+        return config.usable()
+    return config_from_env() is not None
+
+
+def resolve_llm_config(config: Optional[LLMConfig] = None) -> Optional[LLMConfig]:
+    if config is not None and config.usable():
+        return config
+    return config_from_env()
 
 
 def _amount_variants(d: Decimal) -> set[str]:
@@ -520,30 +534,34 @@ def _appears(text_compact: str, token: str) -> bool:
 
 
 def parse_llm(text: str, filename: str, insurer: str, period: str,
-              post: Optional[Callable[..., dict]] = None, warnings: Optional[list[str]] = None) -> list[CommissionLine]:
-    """Calls the Anthropic Messages API (`post` injectable for tests). The document is wrapped as data, and every
-    returned line goes through the same validation as the deterministic parsers: policy number and amounts must
-    appear verbatim in the source text, numbers must parse, rates go through resolve_rate."""
-    key = os.environ.get("ANTHROPIC_API_KEY")
-    if not key and post is None:
-        raise ExtractionError("LLM extractor disabled (no ANTHROPIC_API_KEY)")
+              post: Optional[Callable[..., dict]] = None, warnings: Optional[list[str]] = None,
+              config: Optional[LLMConfig] = None, transport=None) -> list[CommissionLine]:
+    """Calls the chosen AI provider (core/llm.py). `post` (legacy, Anthropic-shaped) or `transport`
+    (httpx.MockTransport) are injectable for tests. The document is wrapped as data, and every returned line goes
+    through the same validation as the deterministic parsers: policy number and amounts must appear verbatim in the
+    source text, numbers must parse and be sane (|commission| <= |premium|, same sign), rates go through resolve_rate."""
+    cfg = None
+    if post is None:
+        cfg = resolve_llm_config(config)
+        if cfg is None:
+            raise ExtractionError("LLM extractor disabled (no API key configured)")
     warnings = warnings if warnings is not None else []
     doc = text[:LLM_MAX_CHARS]
     if len(text) > LLM_MAX_CHARS:
         warnings.append(f"{filename}: ficheiro demasiado longo para a extração com IA — só a primeira parte foi lida.")
     doc = doc.replace("</document>", "</ document>")
-    body = {"model": LLM_MODEL, "max_tokens": 8000, "temperature": 0, "system": LLM_SYSTEM,
-            "messages": [{"role": "user", "content": f"<document>\n{doc}\n</document>"}]}
-    if post is None:
-        import httpx
-
-        r = httpx.post("https://api.anthropic.com/v1/messages", json=body, timeout=90,
-                       headers={"x-api-key": key, "anthropic-version": "2023-06-01"})
-        r.raise_for_status()
-        resp = r.json()
-    else:
+    user = f"<document>\n{doc}\n</document>"
+    if post is not None:
+        body = {"model": LLM_MODEL, "max_tokens": 8000, "temperature": 0, "system": LLM_SYSTEM,
+                "messages": [{"role": "user", "content": user}]}
         resp = post(body)
-    txt = "".join(b.get("text", "") for b in resp.get("content", []) if isinstance(b, dict) and b.get("type") == "text")
+        txt = "".join(b.get("text", "") for b in resp.get("content", [])
+                      if isinstance(b, dict) and b.get("type") == "text")
+    else:
+        try:
+            txt = _llm.complete(cfg, LLM_SYSTEM, user, transport=transport)
+        except LLMError as e:
+            raise ExtractionError(str(e)) from None
     m = re.search(r"\[.*\]", txt, re.S)
     if not m:
         raise ExtractionError("LLM returned no JSON array")
@@ -570,6 +588,9 @@ def parse_llm(text: str, filename: str, insurer: str, period: str,
             rejected += 1  # not traceable to the document -> hallucinated or injected
             continue
         prem, amt = money(prem), money(amt)
+        if abs(amt) > abs(prem) or (amt != 0 and prem != 0 and (amt > 0) != (prem > 0)):
+            rejected += 1  # numerically impossible commission -> not trusted
+            continue
         rec = clean_id(it.get("receipt_number"))
         if rec and not _appears(compact, rec):
             rec = None
@@ -582,6 +603,24 @@ def parse_llm(text: str, filename: str, insurer: str, period: str,
     if rejected:
         warnings.append(f"{filename}: {rejected} linha(s) devolvidas pela IA rejeitadas (não encontradas no documento).")
     return out
+
+
+_TOTAL_AMT = re.compile(r"-?\d{1,3}(?:\.\d{3})*,\d{2}|-?\d+,\d{2}|-?\d{1,3}(?:,\d{3})*\.\d{2}|-?\d+\.\d{2}")
+
+
+def stated_commission_total(text: str) -> Optional[Decimal]:
+    """The commission total printed in a free-form document ('Total de comissões: 1.234,56 €'), if any. Used to
+    check AI-read lines against the document's own total, exactly like the TOTAL row check of the table readers."""
+    found = None
+    for raw in text.splitlines():
+        n = strip_accents(raw).lower()
+        if "total" in n and "comiss" in n:
+            amts = _TOTAL_AMT.findall(n[n.index("comiss"):])  # first amount after the word 'comissões'
+            if amts:
+                v = parse_decimal(amts[0])
+                if v is not None:
+                    found = money(v)
+    return found
 
 
 # ---------------------------------------------------------------- period detection
@@ -640,7 +679,8 @@ def _finish(res: ExtractResult, meta: RowMeta, text: str) -> ExtractResult:
 
 
 def extract_statement(data: bytes, filename: str, known_insurers: Optional[list[str]] = None,
-                      default_period: str = "", allow_llm: bool = False) -> ExtractResult:
+                      default_period: str = "", allow_llm: bool = False,
+                      llm_config: Optional[LLMConfig] = None, llm_transport=None) -> ExtractResult:
     name = Path(filename).name
     if not data:
         raise ExtractionError(f"{name}: ficheiro vazio.")
@@ -695,20 +735,28 @@ def extract_statement(data: bytes, filename: str, known_insurers: Optional[list[
         warnings.append(f"{name}: formato desconhecido lido por mapeamento automático de colunas — confirme os valores.")
         return _finish(ExtractResult(name, insurer, period, lines, "generic", warnings), meta, text)
 
-    # 3. LLM (explicit opt-in per request AND key configured)
-    if allow_llm and llm_enabled():
+    # 3. AI reader (explicit opt-in per request AND a key: user-supplied config or server env)
+    cfg = resolve_llm_config(llm_config) if allow_llm else None
+    if cfg is not None:
         try:
-            lw = []
-            lines = parse_llm(text, name, insurer, period, warnings=lw)
+            lw: list[str] = []
+            lines = parse_llm(text, name, insurer, period, warnings=lw, config=cfg, transport=llm_transport)
             warnings.extend(lw)
             if lines:
-                warnings.append(f"{name}: extraído com IA (dados enviados à API Anthropic) — confirme os valores.")
-                return _finish(ExtractResult(name, insurer, period, lines, "llm", warnings), RowMeta(), text)
+                warnings.append(f"{name}: lido por IA ({cfg.label}; texto do ficheiro enviado a esse fornecedor) — "
+                                "confirme os valores.")
+                meta = RowMeta()
+                meta.stated_total = stated_commission_total(text)
+                return _finish(ExtractResult(name, insurer, period, lines, "llm", warnings), meta, text)
+            warnings.append(f"{name}: a IA não encontrou linhas de comissões verificáveis neste ficheiro.")
         except Exception as e:
             log.warning("LLM extractor failed on %s: %s", name, type(e).__name__)
-            warnings.append(f"{name}: extração com IA falhou.")
+            msg = str(e) if isinstance(e, ExtractionError) else "erro inesperado"
+            warnings.append(f"{name}: leitura com IA falhou ({msg}).")
 
-    raise ExtractionError(f"{name}: não foi possível encontrar uma tabela de comissões neste ficheiro.")
+    err = ExtractionError(f"{name}: não foi possível encontrar uma tabela de comissões neste ficheiro.")
+    err.ai_notes = [w for w in warnings if "IA" in w]  # surfaced by the pipeline (why the AI reader didn't help)
+    raise err
 
 
 def extract_file(path: str | Path, known_insurers: Optional[list[str]] = None, default_period: str = "") -> ExtractResult:
@@ -718,4 +766,5 @@ def extract_file(path: str | Path, known_insurers: Optional[list[str]] = None, d
 
 # used by tests / UI
 __all__ = ["extract_statement", "extract_file", "ExtractResult", "ExtractionError", "LAYOUTS", "llm_enabled",
-           "classify_header", "map_header", "resolve_rate", "parse_llm", "resolve_period", "RowMeta"]
+           "classify_header", "map_header", "resolve_rate", "parse_llm", "resolve_period", "RowMeta",
+           "resolve_llm_config", "stated_commission_total"]

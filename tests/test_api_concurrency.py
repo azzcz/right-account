@@ -1,4 +1,4 @@
-"""BE-R-04 regression: 10 parallel demo runs against a live uvicorn server, 3 rounds, 0 hangs/504s.
+"""10 parallel demo runs against a live uvicorn server, 3 rounds, 0 hangs/504s.
 (Workers start via forkserver/spawn, never fork() from the threaded server.)"""
 import socket
 import subprocess

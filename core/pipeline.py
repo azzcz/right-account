@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Optional
 
 from .extract import ExtractionError, extract_statement, llm_enabled
+from .llm import LLMConfig
 from .match import reconcile_lines
 from .models import CommissionLine, ReconciliationResult, Timings, money
 from .normalize import norm_insurer
@@ -38,7 +39,8 @@ def run_id_for(files: list[tuple[str, bytes]]) -> str:
 
 
 def reconcile(statements: list[tuple[str, bytes]], receipts_file: tuple[str, bytes],
-              rates: Optional[RateTable] = None, allow_llm: bool = False) -> ReconciliationResult:
+              rates: Optional[RateTable] = None, allow_llm: bool = False,
+              llm_config: Optional[LLMConfig] = None, llm_transport=None) -> ReconciliationResult:
     """Run the whole reconciliation. Guards against silent wrong answers:
     identical/re-uploaded statements are skipped, receipts outside the statement period are excluded,
     an insurer whose statement period has no receipts (or that has no receipts at all) is not reconciled,
@@ -77,9 +79,11 @@ def reconcile(statements: list[tuple[str, bytes]], receipts_file: tuple[str, byt
             continue
         seen_hashes[digest] = name
         try:
-            res = extract_statement(data, name, known, default_period, allow_llm=allow_llm)
+            res = extract_statement(data, name, known, default_period, allow_llm=allow_llm,
+                                    llm_config=llm_config, llm_transport=llm_transport)
         except ExtractionError as e:
             warnings.append(str(e))
+            warnings.extend(getattr(e, "ai_notes", []))
             methods[name] = "erro"
             continue
         except Exception as e:  # per-file isolation: never crash the run
@@ -87,7 +91,7 @@ def reconcile(statements: list[tuple[str, bytes]], receipts_file: tuple[str, byt
             warnings.append(f"{name}: erro inesperado ao ler o ficheiro; ficheiro ignorado.")
             methods[name] = "erro"
             continue
-        # align insurer naming with the receipts export / rates table — PER LINE (BE-R-02: a combined file may hold
+        # align insurer naming with the receipts export / rates table — PER LINE (a combined file may hold
         # several insurers in a 'Seguradora' column)
         def canon_of(name_: str) -> Optional[str]:
             return rates.canonical_name(name_) or next(
@@ -122,7 +126,7 @@ def reconcile(statements: list[tuple[str, bytes]], receipts_file: tuple[str, byt
                     warnings.append(f"{name}: o extrato de {canon} já foi carregado ({', '.join(files_by_insurer[k])}) — "
                                     f"{len(overlap)} recibos repetidos. Ficheiro ignorado (extrato duplicado).")
                     continue
-                # BE-R-07: overlapping receipts with different amounts -> correction statement; keep new/changed lines
+                # overlapping receipts with different amounts -> correction statement; keep new/changed lines
                 glines = [l for l in glines if not l.receipt_number or
                           (l.receipt_number.strip().upper(), money(l.commission_amount)) not in prev_keys]
                 warnings.append(f"{name}: parece um extrato retificativo de {canon} — {len(glines)} linha(s) nova(s) "
@@ -144,7 +148,7 @@ def reconcile(statements: list[tuple[str, bytes]], receipts_file: tuple[str, byt
     if not lines and statements:
         warnings.append("Nenhum extrato pôde ser lido. Verifique os ficheiros carregados.")
 
-    # ---- period guard (BE-R-01): match against ALL receipts; the period only decides which UNMATCHED receipts can
+    # ---- period guard: match against ALL receipts; the period only decides which UNMATCHED receipts can
     # be claimed as missing (done in reconcile_lines), and blocks an insurer whose statement period has no receipts.
     ref_period = {norm_insurer(r.insurer): period_by_insurer.get(norm_insurer(r.insurer), default_period) for r in receipts}
     blocked: set[str] = set()
@@ -191,7 +195,7 @@ def reconcile(statements: list[tuple[str, bytes]], receipts_file: tuple[str, byt
         warnings=warnings,
         fuzzy_matches=m.fuzzy,
         extraction_methods=methods,
-        llm_enabled=allow_llm and llm_enabled(),
+        llm_enabled=allow_llm and llm_enabled(llm_config),
         input_hash=run_id_for(list(statements) + [receipts_file]),
     )
     log.info("run %s: %d lines, %d receipts, %d discrepancies, %.0f ms", result.run_id, len(lines),

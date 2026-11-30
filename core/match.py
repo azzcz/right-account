@@ -71,7 +71,7 @@ def _clawback_collected(k: str, insurer: str, line: CommissionLine, delta: Decim
                         rate: Optional[Decimal] = None, reversed_amt: Optional[Decimal] = None) -> Discrepancy:
     """Net shortfall on a receipt the broker COLLECTED, caused by an estorno (negative line): the reversal is not
     justified by the collection, so the shortfall is owed back to the broker (delta > 0). Only used with a matched
-    receipt (BE-R3-03). `amt` = net commission paid on the receipt; `reversed_amt` = estorno total (positive)."""
+    receipt. `amt` = net commission paid on the receipt; `reversed_amt` = estorno total (positive)."""
     rev = money(reversed_amt if reversed_amt is not None else -amt)
     return Discrepancy(
         id=_did("clawback", k, line.policy_number, line.receipt_number or "", line.source_ref),
@@ -90,7 +90,7 @@ def _clawback_collected(k: str, insurer: str, line: CommissionLine, delta: Decim
 
 
 def _net_per_receipt(lines: list[CommissionLine]) -> tuple[list[CommissionLine], dict[int, dict]]:
-    """BE-R3-02..04: all statement lines of one (insurer, receipt no.) are netted into one line before any rule runs
+    """all statement lines of one (insurer, receipt no.) are netted into one line before any rule runs
     (insurer corrections/'acertos', pay-and-reverse pairs, refunds). Groups of IDENTICAL positive lines are left as
     they are, so the duplicate rule still reports them. Returns (lines, info by id(netted line))."""
     groups: dict[tuple, list[CommissionLine]] = {}
@@ -104,7 +104,7 @@ def _net_per_receipt(lines: list[CommissionLine]) -> tuple[list[CommissionLine],
                 loose_neg.append(l)  # decided below: attach to its receipt's group if unambiguous
             order.append(l)
             continue
-        # BE-R4-01: receipt numbers normalised like policy numbers ('011459661' == '11459661')
+        # receipt numbers normalised like policy numbers ('011459661' == '11459661')
         key = (norm_insurer(l.insurer), norm_policy(l.receipt_number))
         if key not in groups:
             groups[key] = []
@@ -116,7 +116,7 @@ def _net_per_receipt(lines: list[CommissionLine]) -> tuple[list[CommissionLine],
         cands = by_policy.get((norm_insurer(l.insurer), norm_policy(l.policy_number)), [])
         same_prem = [k for k in cands
                      if any(within_pct(abs(x.premium), abs(l.premium), PREMIUM_PCT_TOL) for x in groups[k])]
-        if len(same_prem) == 1:  # BE-F-01: only an unambiguous (insurer, policy, |premium|) pairing is netted
+        if len(same_prem) == 1:  # only an unambiguous (insurer, policy, |premium|) pairing is netted
             groups[same_prem[0]].append(l)
             attached.add(id(l))
         elif cands:
@@ -186,7 +186,7 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
             by_recno_norm.setdefault((k, norm_policy(r.receipt_number)), []).append(i)
         by_policy.setdefault((k, r.policy_number.strip().upper()), []).append(i)
         by_policy_norm.setdefault((k, norm_policy(r.policy_number)), []).append(i)
-    # BE-R3-01: with a multi-month receipts export, in-period receipts are always tried first
+    # with a multi-month receipts export, in-period receipts are always tried first
     for idx_map in (by_recno, by_recno_norm, by_policy, by_policy_norm):
         for key_ in idx_map:
             idx_map[key_].sort(key=lambda i: (other_period(receipts[i]), i))
@@ -248,7 +248,7 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
             first = seen_keys[dkey]
             amt = money(line.commission_amount)
             if amt < 0 and first.commission_amount > 0:
-                # BE-R-03: estorno of a receipt the statement itself paid (and the broker collected): ask for it back
+                # estorno of a receipt the statement itself paid (and the broker collected): ask for it back
                 discrepancies.append(_clawback_collected(k, display_name[k], line, -amt, Decimal("0.00"), amt,
                                                          [f"Pagamento: {first.source_ref}", f"Estorno: {line.source_ref}"]))
                 continue
@@ -330,7 +330,7 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
         k = norm_insurer(line.insurer)
         cands = [i for i in by_policy_norm.get((k, norm_policy(line.policy_number)), []) if i not in used]
         cands_in = [i for i in cands if not other_period(receipts[i])]
-        if cands_in:  # BE-R4-02: other-month twins don't make an in-period receipt ambiguous
+        if cands_in:  # other-month twins don't make an in-period receipt ambiguous
             cands = cands_in
         if len(cands) == 1:
             idx = cands[0]
@@ -366,7 +366,7 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
             nr_seen.setdefault(nr_key, line)
         ni_u = netinfo.get(id(line))
         if idx is None and ni_u and abs(line.commission_amount) <= AMOUNT_TOL:
-            # paid and reversed in the same statement for a receipt the broker never collected: no effect (BE-R3-03)
+            # paid and reversed in the same statement for a receipt the broker never collected: no effect
             stats.unmatched_lines += 1
             warnings.append(f"{display_name[k]}: recibo {line.receipt_number} (apólice {line.policy_number}) pago e "
                             "estornado no mesmo extrato — sem efeito, nada a reclamar.")
@@ -484,7 +484,7 @@ def reconcile_lines(lines: list[CommissionLine], receipts: list[Receipt], rates:
 
         if abs(delta) <= AMOUNT_TOL and (not within_pct(line.premium, rec.premium, PREMIUM_PCT_TOL) or
                                           (line.commission_rate is not None and abs(line.commission_rate - rate) > RATE_TOL)):
-            # BE-17: premium/rate printed differently but the commission paid is exactly what is due -> note, no flag
+            # premium/rate printed differently but the commission paid is exactly what is due -> note, no flag
             warnings.append(f"{display_name[k]}: apólice {line.policy_number} — prémio ou taxa do extrato diferente do "
                             "esperado, mas a comissão paga está certa; nada a reclamar.")
             continue

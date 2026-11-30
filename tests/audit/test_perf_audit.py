@@ -1,4 +1,4 @@
-"""Performance / scale probes (backend-auditor). 10x synthetic lines, built in memory (data/ untouched)."""
+"""Performance / scale tests. 10x synthetic lines, built in memory (data/ untouched)."""
 import time
 from decimal import Decimal as D
 

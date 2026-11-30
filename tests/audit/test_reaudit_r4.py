@@ -1,5 +1,4 @@
-"""Round-4 re-audit probes (backend-auditor): netting edge cases. Bugs are strict xfails tagged BE-R4-NN
-(audits/backend_reaudit_r4.md)."""
+"""Netting edge cases: reversals, corrections and refund pairs on the same receipt."""
 from decimal import Decimal as D
 
 import pytest
@@ -57,7 +56,7 @@ def test_r4_pass4_prefers_in_period_receipt():
     assert _head("r4_twins_premium_mismatch_no_recno") == _head("r4_twins_premium_mismatch_single_month")
 
 
-# ---------------- final verification (backend-auditor) ----------------
+# ---------------- receipt-less reversals ----------------
 def test_f_loose_reversal_with_other_premium_not_claimed():
     s = M._alg_line("11459661")
     stm, rec_ = M._alg_with([[s[0], s[1], "", s[3], "15-09-2026", "-250,00", s[6], "-40,00"]])

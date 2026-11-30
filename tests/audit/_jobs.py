@@ -1,5 +1,5 @@
 """Module-level (picklable) jobs used by API timeout tests: workers start via forkserver/spawn, so a monkeypatched
-closure can't be sent to the child (BE-R-04)."""
+closure can't be sent to the child."""
 import os
 import time
 from pathlib import Path

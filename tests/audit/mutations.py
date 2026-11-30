@@ -1,4 +1,4 @@
-"""Mutation harness (backend-auditor). Each mutation perturbs the synthetic demo inputs in memory (never touches
+"""Mutation harness. Each mutation perturbs the synthetic demo inputs in memory (never touches
 data/) and returns (statements, receipts_file). `run()` classifies the outcome against the unmutated baseline:
 
   same      -> identical headline (owed / overpaid / discrepancy count)
@@ -642,7 +642,7 @@ EXPECTED: dict[str, tuple[Decimal, Decimal, int]] = {
     "r4_acerto_leaves_3_cents": (Decimal("1276.88"), Decimal("151.95"), 15),     # GT-09 -> -0.03
     "r4_reverse_without_receipt_no": (Decimal("1359.80"), Decimal("187.92"), 16),    # +82.92
     "r4_reverse_receipt_leading_zero": (Decimal("1359.80"), Decimal("187.92"), 16),  # +82.92
-    "r4_twins_premium_mismatch_single_month": (Decimal("1276.88"), Decimal("187.92"), 15),  # control; BE-17: zero-delta premium note, no flag
+    "r4_twins_premium_mismatch_single_month": (Decimal("1276.88"), Decimal("187.92"), 15),  # control; zero-delta premium note, no flag
 }
 
 

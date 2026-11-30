@@ -48,3 +48,25 @@ def test_reconcile_bad_receipts():
 def test_reconcile_missing_receipts():
     r = client.post("/reconcile", files=[("statements", ("a.csv", b"x;y\n"))])
     assert r.status_code == 422
+
+
+def test_reconcile_accepts_per_request_ai_settings_and_never_echoes_the_key(caplog):
+    import logging
+    from pathlib import Path
+    caplog.set_level(logging.DEBUG)
+    key = "sk-api-test-NEVER-LOG-55"
+    root = Path(__file__).resolve().parent.parent
+    sample = root / "data" / "samples" / "unknown_layout_statement.pdf"
+    rec = root / "data" / "raw" / "recibos_cobrados_2026-10.csv"
+    files = [("statements", (sample.name, sample.read_bytes())), ("receipts", (rec.name, rec.read_bytes()))]
+    data = {"allow_llm": "true", "ai_provider": "openai_compatible", "ai_model": "m", "ai_key": key,
+            "ai_base_url": "http://127.0.0.1:9/v1"}  # closed port: the AI call fails fast
+    r = client.post("/reconcile", files=files, data=data)
+    assert r.status_code == 200 and key not in r.text
+    j = r.json()
+    assert j["llm_enabled"] is True and any("leitura com IA falhou" in w for w in j["warnings"])
+    assert key not in caplog.text
+    for f in (root / "logs").glob("app.log*"):
+        assert key not in f.read_text(errors="ignore")
+    bad = client.post("/reconcile", files=files, data={**data, "ai_provider": "nope"})
+    assert bad.status_code == 422 and key not in bad.text

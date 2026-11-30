@@ -1,4 +1,4 @@
-"""API probes (backend-auditor). Uses TestClient; live uvicorn probes are in audits/backend_audit.md."""
+"""API robustness tests (TestClient)."""
 import glob
 import threading
 import time
@@ -57,7 +57,7 @@ def test_oversized_request_rejected_early():
 
 def test_timeout_cancels_work(monkeypatch, tmp_path):
     """A timed-out run is killed: the job never finishes (its marker file is never written).
-    (Adapted for BE-R-04: workers start via forkserver/spawn, so the job must be a module-level function.)"""
+    (Workers start via forkserver/spawn, so the job must be a module-level function.)"""
     from functools import partial
 
     from tests.audit._jobs import slow_job
@@ -77,6 +77,6 @@ def test_validation_error_does_not_echo_file_content():
 
 @needs_data
 def test_demo_run_id_is_predictable():
-    """BE-16 (low): run_id = sha256(inputs)[:12]; anyone with the same files can fetch /export without auth."""
+    """run_id = sha256(inputs)[:12]; anyone with the same files can fetch /export without auth."""
     a = client.post("/reconcile/demo").json()["run_id"]
     assert client.get(f"/export/{a}.csv").status_code == 200
