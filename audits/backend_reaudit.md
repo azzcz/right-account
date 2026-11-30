@@ -1,4 +1,4 @@
-# Backend re-audit: Conta Certa, after the fix round (6df2466..47605eb)
+# Backend re-audit: Right Account, after the fix round (6df2466..47605eb)
 
 Auditor: backend-auditor, 2026-11-26. I verified the fixes independently rather than relying on the builder's report.
 

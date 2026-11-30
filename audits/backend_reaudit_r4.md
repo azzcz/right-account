@@ -1,4 +1,4 @@
-# Backend re-audit, round 4: Conta Certa, after fix round 3 (007e814, 0160ee1, 4bb713c)
+# Backend re-audit, round 4: Right Account, after fix round 3 (007e814, 0160ee1, 4bb713c)
 
 Auditor: backend-auditor, 2026-11-26. I verified the fixes independently.
 

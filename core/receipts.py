@@ -12,7 +12,7 @@ from .normalize import clean_id, norm_lob, parse_decimal
 from .normalize import norm_insurer
 from .tabular import find_header, is_blank_row, is_total_row, map_header, read_csv_rows, read_xlsx_sheets
 
-log = logging.getLogger("contacerta.receipts")
+log = logging.getLogger("rightaccount.receipts")
 
 REQUIRED = {"insurer", "policy_number", "receipt_number", "premium"}
 

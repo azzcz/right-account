@@ -9,7 +9,7 @@ LOG_DIR = Path(__file__).resolve().parent.parent / "logs"
 
 
 def setup_logging(level: int = logging.INFO) -> None:
-    root = logging.getLogger("contacerta")
+    root = logging.getLogger("rightaccount")
     if getattr(root, "_cc_configured", False):
         return
     LOG_DIR.mkdir(exist_ok=True)

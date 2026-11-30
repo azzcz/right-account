@@ -1,4 +1,4 @@
-"""Domain models for Conta Certa. Money is always Decimal, rounded HALF_UP to cents."""
+"""Domain models for Right Account. Money is always Decimal, rounded HALF_UP to cents."""
 from __future__ import annotations
 
 from datetime import date

@@ -1,4 +1,4 @@
-"""Conta Certa — Streamlit front-end.
+"""Right Account — Streamlit front-end.
 
 RUN_MODE=embedded (default when API_URL is not set): runs core in-process, no banner (Streamlit Community Cloud).
 RUN_MODE=api (default when API_URL is set): calls the API; if it fails, falls back to in-process with a banner.
@@ -61,7 +61,7 @@ T = {
         "issues_s": "divergência", "issues_p": "divergências",
         "ins_s": "seguradora", "ins_p": "seguradoras",
         "lines_s": "linha conferida", "lines_p": "linhas conferidas",
-        "before": "À mão", "after": "Com o Conta Certa",
+        "before": "À mão", "after": "Com o Right Account",
         "review": "para rever", "lines_word": "linhas", "per_line": "linha",
         "fuzzy": "apólices escritas de outra forma, associadas automaticamente (não são erros)",
         "fz_stmt": "Apólice no extrato", "fz_rec": "Apólice nos recibos", "fz_score": "Semelhança do nome (%)",
@@ -145,7 +145,7 @@ T = {
         "issues_s": "issue", "issues_p": "issues",
         "ins_s": "insurer", "ins_p": "insurers",
         "lines_s": "line checked", "lines_p": "lines checked",
-        "before": "By hand", "after": "With Conta Certa",
+        "before": "By hand", "after": "With Right Account",
         "review": "to review", "lines_word": "lines", "per_line": "line",
         "fuzzy": "policies written differently, matched automatically (not errors)",
         "fz_stmt": "Policy on statement", "fz_rec": "Policy in receipts", "fz_score": "Name similarity (%)",
@@ -516,7 +516,7 @@ def render_result(res: ReconciliationResult, t: dict, lang: str, fell_back: bool
         else:
             render_issues(rows, t, lang, labels, actions, E, f"{lang}_{sel_ins}_{sel_type}_{sel_dir}")
         st.download_button(t["download_csv"], discrepancies_csv(res.discrepancies).encode("utf-8-sig"),
-                           file_name=f"conta_certa_{res.period}.csv", mime="text/csv", key="dl_csv")
+                           file_name=f"right_account_{res.period}.csv", mime="text/csv", key="dl_csv")
     if res.fuzzy_matches:
         with st.expander(f"≈ {len(res.fuzzy_matches)} {t['fuzzy']}"):
             st.dataframe(pd.DataFrame([{t["col_ins"]: f.insurer, t["fz_stmt"]: f.line_policy, t["fz_rec"]: f.receipt_policy,
@@ -770,7 +770,7 @@ def set_doc_lang(lang: str) -> None:
 
 
 def main() -> None:
-    st.set_page_config(page_title="Conta Certa — commission check", page_icon="€", layout="wide")
+    st.set_page_config(page_title="Right Account — commission check", page_icon="€", layout="wide")
     if st.query_params.get("lang", "").lower() == "pt" and "lang" not in st.session_state:
         st.session_state["lang"] = "PT"
     lang = "pt" if st.session_state.get("lang", "EN") == "PT" else "en"
@@ -781,7 +781,7 @@ def main() -> None:
     top_l, top_r = st.columns([5, 2.2], vertical_alignment="center")
     with top_l:
         st.markdown(f"""<header class='cc-top'><span class='cc-logo' aria-hidden='true'>€✓</span>
-            <span><div class='cc-brand' role='heading' aria-level='1'>Conta Certa</div><span class='cc-tag'>{t['tagline']}</span></span></header>""",
+            <span><div class='cc-brand' role='heading' aria-level='1'>Right Account</div><span class='cc-tag'>{t['tagline']}</span></span></header>""",
                     unsafe_allow_html=True)
     with top_r:
         r1, r2 = st.columns([1.1, 1], vertical_alignment="center")

@@ -1,4 +1,4 @@
-# Conta Certa: demo-readiness and accessibility recommendations
+# Right Account: demo-readiness and accessibility recommendations
 
 Author: demo-a11y-advisor, 2026-11-25. Scope: the working tree as of ~14:10 (builder mid-edit, snapshot copied to /tmp so the run was stable), `RUN_MODE=embedded` (the way the live link runs), Streamlit 1.67, system Chrome via Playwright.
 Re-run the probe any time: `python pitch/tools/a11y_probe.py http://localhost:8501 /tmp/da_out` (needs `npm i axe-core` in `/tmp/da`, see the script header).
@@ -98,13 +98,13 @@ This is the strongest "would actually get used" proof in the pitch: a Lisbon bro
 In EN mode inject nothing: Streamlit's own "Upload" / "Drag and drop files here" is already English, and the "200MB per file" small text is already hidden. Chrome includes `::after` content in the accessible name, so the name then matches the visible label (WCAG 2.5.3).
 
 **P0-05 One click (or zero) to the wow moment, and a demo-first landing.** When there is no result, the landing should lead with the demo, not three uploaders:
-- Hero card above the uploaders: H1 "Conta Certa", subtitle **"Check every insurer commission statement against the receipts you collected, in seconds."**, then two buttons side by side: primary **"▶ Run the October demo (5 insurers, 216 receipts)"** and secondary **"Use my own files ↓"** (anchors to the upload card).
+- Hero card above the uploaders: H1 "Right Account", subtitle **"Check every insurer commission statement against the receipts you collected, in seconds."**, then two buttons side by side: primary **"▶ Run the October demo (5 insurers, 216 receipts)"** and secondary **"Use my own files ↓"** (anchors to the upload card).
 - Put the demo button first in DOM order so it is Tab stop #2 after the skip link (today #12).
 - Keep `?demo=1` (works, 3.1 s). Add `?demo=1&lang=en` to the runbook bookmark.
 
 **P0-06 Before/after shown as one honest comparison, readable from the back.** Replace the strikethrough line (strikethrough over digits is hard to read on a projector and reads as "fake") with a two-column comparison card next to the headline:
 ```
-BY HAND (estimate*)            WITH CONTA CERTA
+BY HAND (estimate*)            WITH RIGHT ACCOUNT
 ~5.4 h                         ~12 min
 216 lines × 1.5 min            0.7 s to check + ~11 min to review 15 issues
 * 1.5 min per line and 0.75 min per issue are estimates to be validated with brokers.
@@ -157,7 +157,7 @@ button[kind="secondary"]{border:1px solid #7A8A82!important;}
 - **P2-02** "Nova conferência / New check" button moves to the top-right next to the language control once a result exists.
 - **P2-03** Copy buttons: 5 iframes titled "st.iframe". Render only the active tab's copy button (one iframe), and set `aria-label="Copy the Portuguese email for <insurer>"` on the inner `<button>`. If `st.iframe` exposes no title, accept as known limitation.
 - **P2-04** Fuzzy-match expander title in EN: "3 policies written differently, matched automatically (not errors)". This is a trust line worth saying out loud in the demo.
-- **P2-05** Favicon/page title: `page_title="Conta Certa — commission check"`, `page_icon` a small green "€" SVG for the browser tab that appears in the video.
+- **P2-05** Favicon/page title: `page_title="Right Account — commission check"`, `page_icon` a small green "€" SVG for the browser tab that appears in the video.
 - **P2-06** Self-host/verify the Material Symbols font on the demo laptop offline (UX-19); otherwise "keyboard_arrow_right" renders as text in expanders.
 
 ## 3. Visual design direction ("polished product")
@@ -231,7 +231,7 @@ h1.cc-brand{font-size:1.75rem;font-weight:800;color:#0B3D2E;margin:0;}
 
 ## 4. Demo-flow acceptance checks (add to AppTest / probe)
 
-1. Fresh load, no query string: page language EN, H1 "Conta Certa", demo button is Tab stop ≤ 3.
+1. Fresh load, no query string: page language EN, H1 "Right Account", demo button is Tab stop ≤ 3.
 2. `?demo=1` at 1280x720: amount, breakdown, before/after card and the first 3 table rows visible without scrolling; amount on one line.
 3. Switch EN→PT→EN after a run: filters show "All", email edits persist, no PT strings in EN mode except the email body.
 4. EN mode: the editable email is Portuguese; the English preview is labelled "not sent".

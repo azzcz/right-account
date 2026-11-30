@@ -25,7 +25,7 @@ from .normalize import clean_id, norm_insurer, norm_lob, norm_text, parse_decima
 from .tabular import (classify_header, find_header, is_blank_row, is_total_row, map_header, read_csv_rows,
                       read_xlsx_sheets)
 
-log = logging.getLogger("contacerta.extract")
+log = logging.getLogger("rightaccount.extract")
 
 LLM_MODEL = "claude-sonnet-5-5"
 REQUIRED_FIELDS = {"policy_number", "premium", "commission_amount"}

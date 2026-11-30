@@ -1,4 +1,4 @@
-# Conta Certa: UX/UI re-audit, round 3
+# Right Account: UX/UI re-audit, round 3
 
 Auditor: ux-auditor, 2026-11-26. Tree: HEAD c531be2 (UX fixes in 92ca751).
 Run: `RUN_MODE=embedded` Streamlit (as on the live link), system Chrome via Playwright at 1280x720, 1920x1080 and 390x844, plus tall captures.

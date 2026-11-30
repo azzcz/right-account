@@ -1,4 +1,4 @@
-# Conta Certa: UX/UI re-audit (after the fix round)
+# Right Account: UX/UI re-audit (after the fix round)
 
 Auditor: ux-auditor, 2026-11-26. Tree: HEAD 47605eb (fix commits 517efc7, 0084bac, fae2184, 3ece9ef, 6c4c1a3).
 Run as the live link runs: `RUN_MODE=embedded` Streamlit (no API), headless, system Chrome via Playwright.

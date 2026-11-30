@@ -1,4 +1,4 @@
-# Conta Certa
+# Right Account
 
 Reconciles Portuguese insurance broker (mediador) commission statements against the receipts the broker actually
 collected, flags every missing or wrong commission, and shows **"€ X a receber"** with a ready-to-send (after review)

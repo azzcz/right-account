@@ -1,4 +1,4 @@
-"""Demo-readiness + a11y probe for Conta Certa (demo-a11y-advisor).
+"""Demo-readiness + a11y probe for Right Account (demo-a11y-advisor).
 Usage: python pitch/tools/a11y_probe.py <app_url> <outdir>
 Needs: playwright, system Chrome at /usr/bin/google-chrome, and axe-core: (mkdir -p /tmp/da && cd /tmp/da && npm i axe-core@4).
 Writes screenshots + probe_report.json (axe violations, contrast, fold positions, keyboard tab sequence)."""

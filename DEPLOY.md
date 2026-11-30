@@ -1,4 +1,4 @@
-# Deploying Conta Certa
+# Deploying Right Account
 
 Two supported setups. Both use the synthetic demo data in `data/` (fictional insurers and clients).
 

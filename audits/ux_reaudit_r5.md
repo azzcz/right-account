@@ -1,4 +1,4 @@
-# Conta Certa: UX/UI final check, round 5
+# Right Account: UX/UI final check, round 5
 
 Auditor: ux-auditor, 2026-11-26. Tree: HEAD 0df2bfd (UX fixes 2e70dfe + test fix 62b3dea; backend 9103166).
 Run: `RUN_MODE=embedded` Streamlit, system Chrome via Playwright at 1280x720, 1920x1080 (and 390x844 for the mobile fix). Keyboard-only walk of the demo flow. `pitch/tools/a11y_probe.py` (output in /tmp/ux_probe5). Screenshots: `audits/screens/r5/`.

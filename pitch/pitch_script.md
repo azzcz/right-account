@@ -1,4 +1,4 @@
-# Conta Certa — 3-minute pitch script (live, Nova SBE, Mon 30 Nov)
+# Right Account — 3-minute pitch script (live, Nova SBE, Mon 30 Nov)
 
 Audience: FRANK's co-founders (CEO, CTO, AI-agents co-founder). Language: English. Screen: the app at 1280x720 or 1920x1080, browser zoom 100-110%, opened at `?demo=1&lang=en` *only after* the problem beat (start on the landing page).
 
@@ -35,7 +35,7 @@ Audience: FRANK's co-founders (CEO, CTO, AI-agents co-founder). Language: Englis
 
 ## Beat 2 — What it is (0:25 – 0:35)
 
-> "Conta Certa — 'the right count' — does that check in under a second, and tells the broker how much they are owed and what to send each insurer."
+> "Right Account — 'the right count' — does that check in under a second, and tells the broker how much they are owed and what to send each insurer."
 
 ## Beat 3 — Live demo (0:35 – 1:40)
 
@@ -43,7 +43,7 @@ Audience: FRANK's co-founders (CEO, CTO, AI-agents co-founder). Language: Englis
 |---|---|---|
 | 0:35 | Click **"Run the October demo"** (or load `?demo=1&lang=en`) | "This is a fictional brokerage, October: five insurers, five different file layouts, and the receipts export from their management system." |
 | 0:42 | Headline appears. Point at the amount | "**€1,088.96** net in the broker's favour. Under a second. Behind it: **€1,276.88** missing or underpaid, and **€187.92** the insurers overpaid — we show both, because a broker who only claims what's in their favour loses the insurer's trust." |
-| 0:58 | Point at the before/after card | "By hand that's about **[VALIDATE] 5.4 hours** of Excel for these 216 lines. With Conta Certa it's the time to review fifteen flagged lines: about **[VALIDATE] 12 minutes**." |
+| 0:58 | Point at the before/after card | "By hand that's about **[VALIDATE] 5.4 hours** of Excel for these 216 lines. With Right Account it's the time to review fifteen flagged lines: about **[VALIDATE] 12 minutes**." |
 | 1:08 | Point at row 1 (Atlântica Seguros, Missing commission, +€468.80); the detail panel below already shows it ("Show details and evidence for issue" = 1) | "Every issue says what's wrong, what to do, and *where it is*: this receipt, row 45 of the receipts export, has no line in Atlântica's PDF. Expected commission: the agreed rate times the premium." |
 | 1:22 | Open the "3 policies written differently" expander for 2 seconds | "And it doesn't cry wolf: 'AU-0804508' in the receipts and 'AU804508' on the statement are the same policy. Those are matched, not flagged." |
 | 1:28 | Scroll to **By insurer**, open the Algarve Garantia tab | "Per insurer: the amount to invoice, and a ready email to the insurer — in Portuguese, because that's who reads it, with an English preview for you. Nothing is sent automatically: the broker reviews, edits, and clicks send." |
@@ -73,7 +73,7 @@ Audience: FRANK's co-founders (CEO, CTO, AI-agents co-founder). Language: Englis
 ## Beat 7 — The ask (2:45 – 3:00)
 
 > "What we'd like: one broker from FRANK's network and one real month of statements. We'll run it side by side with their Excel and come back with the real before/after.
-> Conta Certa: every commission, accounted for. Thank you."
+> Right Account: every commission, accounted for. Thank you."
 
 ---
 

@@ -1,4 +1,4 @@
-# Backend audit — Conta Certa (core/, api/, scripts/eval.py)
+# Backend audit — Right Account (core/, api/, scripts/eval.py)
 
 Auditor: backend-auditor, 2026-11-25. Baseline: `pytest -q` 87 passed, `make eval` PASS (15/15, 0 FP, €1,276.88 / €187.92 exact).
 Added: `tests/audit/` (mutation harness, correctness probes, API probes, 10x scale test). The suite stays green:

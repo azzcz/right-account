@@ -1,4 +1,4 @@
-# Conta Certa: UX/UI re-audit, round 4
+# Right Account: UX/UI re-audit, round 4
 
 Auditor: ux-auditor, 2026-11-26. Tree: HEAD 4bb713c (UX fixes 0160ee1 + 4bb713c; backend 007e814).
 Run: `RUN_MODE=embedded` Streamlit, system Chrome via Playwright at 1280x720, 1920x1080 and 390x844, plus tall captures. Keyboard-only walk of landing → demo → issue rows → detail → email actions. `pitch/tools/a11y_probe.py` (output in /tmp/ux_probe4). Screenshots: `audits/screens/r4/`.

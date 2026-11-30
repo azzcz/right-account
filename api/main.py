@@ -1,4 +1,4 @@
-"""Conta Certa API — thin FastAPI wrapper over core. Run: uvicorn api.main:app --port 8000"""
+"""Right Account API — thin FastAPI wrapper over core. Run: uvicorn api.main:app --port 8000"""
 from __future__ import annotations
 
 import asyncio
@@ -28,7 +28,7 @@ from core.rates import load_rates  # noqa: E402
 from core.report import discrepancies_csv  # noqa: E402
 
 setup_logging()
-log = logging.getLogger("contacerta.api")
+log = logging.getLogger("rightaccount.api")
 
 MAX_FILE_BYTES = 10 * 1024 * 1024
 MAX_REQUEST_BYTES = int(os.environ.get("CC_MAX_REQUEST_MB", "20")) * 1024 * 1024
@@ -39,7 +39,7 @@ ALLOWED_EXT = (".pdf", ".xlsx", ".xlsm", ".csv")
 VERSION = "1.0.0"
 
 _PROD = os.environ.get("CC_ENV", "").lower() == "production"
-app = FastAPI(title="Conta Certa API", version=VERSION,
+app = FastAPI(title="Right Account API", version=VERSION,
               description="Reconcilia extratos de comissões das seguradoras com os recibos cobrados.",
               docs_url=None if _PROD else "/docs", redoc_url=None, openapi_url=None if _PROD else "/openapi.json")
 # No CORS middleware on purpose: the Streamlit app calls the API server-side, browsers never need cross-origin access.
@@ -243,7 +243,7 @@ async def reconcile_endpoint(statements: list[UploadFile] = File(...), receipts:
         rate_table = load_rates(DEFAULT_RATES)
 
     # Files are written to a private temp dir for the duration of the run and deleted afterwards.
-    with tempfile.TemporaryDirectory(prefix="contacerta_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="rightaccount_") as tmp:
         tmpdir = Path(tmp)
         stm_paths: list[Path] = []
         for i, f in enumerate(statements):
@@ -282,4 +282,4 @@ def export_csv(run_id: str):
         raise HTTPException(404, "Execução não encontrada (expirou ou o servidor reiniciou). Volte a processar.")
     body = discrepancies_csv(res.discrepancies).encode("utf-8-sig")
     return Response(body, media_type="text/csv; charset=utf-8",
-                    headers={"Content-Disposition": f'attachment; filename="conta_certa_{res.period}_{run_id}.csv"'})
+                    headers={"Content-Disposition": f'attachment; filename="right_account_{res.period}_{run_id}.csv"'})

@@ -17,7 +17,7 @@ from .rates import RateTable, load_rates
 from .receipts import ReceiptsError, parse_receipts
 from .report import build_summaries
 
-log = logging.getLogger("contacerta.pipeline")
+log = logging.getLogger("rightaccount.pipeline")
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_RAW = ROOT / "data" / "raw"

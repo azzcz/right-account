@@ -43,9 +43,9 @@ def test_no_cors_headers():
 @needs_data
 def test_temp_dirs_cleaned():
     stm, rec = demo_files()
-    before = set(glob.glob("/tmp/contacerta_*"))
+    before = set(glob.glob("/tmp/rightaccount_*"))
     client.post("/reconcile", files=[("statements", s) for s in stm] + [("receipts", rec)])
-    assert set(glob.glob("/tmp/contacerta_*")) == before
+    assert set(glob.glob("/tmp/rightaccount_*")) == before
 
 
 @needs_data

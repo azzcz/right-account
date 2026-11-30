@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the Conta Certa synthetic dataset (period 2026-10).
+"""Generate the Right Account synthetic dataset (period 2026-10).
 
 Deterministic: fixed seed, no wall-clock values in content. Re-run any time:
     python scripts/generate_synth.py

@@ -1,4 +1,4 @@
-# Conta Certa — SPEC (single source of truth)
+# Right Account — SPEC (single source of truth)
 
 Hackathon: FRANK Winter 2026, AI Business Analyst track. Deadline Mon 30 Nov 2026 23:59 Lisbon.
 Deliverable: live app link + short video. Judged on: understanding the advisor's problem, whether the tool would actually get used, before/after time, creativity, relevance, quality, execution.

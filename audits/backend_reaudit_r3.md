@@ -1,4 +1,4 @@
-# Backend re-audit, round 3: Conta Certa, after fix round 2 (ec35434..c531be2)
+# Backend re-audit, round 3: Right Account, after fix round 2 (ec35434..c531be2)
 
 Auditor: backend-auditor, 2026-11-26. I verified every fix independently.
 

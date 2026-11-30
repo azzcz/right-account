@@ -1,4 +1,4 @@
-# Backend final verification: Conta Certa (after 9103166)
+# Backend final verification: Right Account (after 9103166)
 
 Auditor: backend-auditor, 2026-11-26. I verified each item independently.
 

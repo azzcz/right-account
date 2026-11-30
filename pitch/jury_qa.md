@@ -1,4 +1,4 @@
-# Conta Certa — jury Q&A prep (12 hard questions)
+# Right Account — jury Q&A prep (12 hard questions)
 
 Panel: CEO (ex-J.P. Morgan, Lovys — finance and insurance distribution), CTO (ex-Accenture, SAP — integration, ERP, scale), AI-agents co-founder (ex-Five AI, Bosch — ML reliability, evaluation).
 Rule: answer in ≤ 30 seconds, one fact from the app, then stop. Anything tagged **[VALIDATE]** in `pitch_script.md` stays an estimate here too. If you don't know: "I don't know yet; the pilot month will tell us."
