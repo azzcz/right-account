@@ -276,7 +276,9 @@ def inject_css(t: dict, lang: str) -> None:
         :root {{ --ink:#111827; --ink2:#374151; --ink3:#4B5563; --brand9:#0B3D2E; --brand7:#0E6B47; --brand05:#E7F3EC;
                  --surface:#F4F8F5; --line:#7A8A82; --hair:#D7E2DC; --accent:#FBBF24; --against:#9A3412; }}
         html, body, [class*="st-"] {{ font-feature-settings:"tnum" 1, "lnum" 1; }}
-        .block-container {{ padding-top:.6rem; padding-bottom:2rem; max-width:1200px; }}
+        /* Streamlit's top bar (Fork / GitHub / menu on Community Cloud) is fixed and overlaps the page: hide it */
+        header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"] {{ display:none !important; }}
+        .block-container, [data-testid="stMainBlockContainer"] {{ padding-top:1.25rem !important; padding-bottom:2rem; max-width:1200px; }}
         h1, h2, h3 {{ color:var(--ink); letter-spacing:-.01em; }}
         h2, h3 {{ font-size:1.45rem !important; font-weight:700 !important; margin-top:.2rem !important; padding-top:.4rem !important; }}
         .cc-top {{ display:flex; gap:.8rem; align-items:center; margin:0; }}
