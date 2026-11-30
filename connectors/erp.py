@@ -19,6 +19,7 @@ from .base import SourceError, SourcedFile, period_bounds
 
 ROOT = Path(__file__).resolve().parent.parent
 DEMO_EXPORT = ROOT / "data" / "raw" / "recibos_cobrados_2026-10.csv"
+DEMO_BOOK = ROOT / "data" / "raw" / "carteira_apolices_2026-10.csv"
 ERP_PROVIDERS = ["Libax", "Lluni", "Gemese", "i2S", "segElevia (MPM)", "Other"]
 EXPORT_EXT = (".csv", ".xlsx")
 
@@ -88,3 +89,22 @@ class FrankDirectReceipts:
         data = DEMO_EXPORT.read_bytes()
         return SourcedFile(DEMO_EXPORT.name, data, f"{self.provider} via FRANK (simulated for the demo)", "receipts",
                            _check(DEMO_EXPORT.name, data, period), simulated=True)
+
+
+@dataclass
+class FrankDirectPortfolio:
+    """SIMULATED for the demo: the portfolio (policy book) export through FRANK's existing ERP integration. Returns
+    the bundled October export (data/raw/carteira_apolices_2026-10.csv). Feeds the Cross-sell and Retention tabs."""
+    provider: str = "Libax"
+    simulated: bool = True
+
+    @property
+    def name(self) -> str:
+        return f"{self.provider} · portfolio via FRANK (simulated)"
+
+    def fetch(self, period: str) -> SourcedFile:
+        period_bounds(period)
+        if period != "2026-10":
+            raise SourceError(f"The simulated {self.provider} connection only has demo data for October 2026.")
+        return SourcedFile(DEMO_BOOK.name, DEMO_BOOK.read_bytes(), f"{self.provider} via FRANK (simulated for the demo)",
+                           "portfolio", "", simulated=True)

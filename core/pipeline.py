@@ -213,7 +213,9 @@ def demo_files() -> tuple[list[tuple[str, bytes]], tuple[str, bytes]]:
     rec = [p for p in files if is_receipts_name(p.name)]
     if not rec:
         raise InputError("Dados de demonstração não encontrados (data/raw sem ficheiro de recibos).")
-    stm = [(p.name, p.read_bytes()) for p in files if p not in rec and p.suffix.lower() in (".pdf", ".csv", ".xlsx")]
+    from .book import looks_like_book  # the policy-book export (Cross-sell / Retention) is not a statement
+    stm = [(p.name, p.read_bytes()) for p in files if p not in rec and p.suffix.lower() in (".pdf", ".csv", ".xlsx")
+           and not looks_like_book(p.read_bytes(), p.name)]
     return stm, (rec[0].name, rec[0].read_bytes())
 
 

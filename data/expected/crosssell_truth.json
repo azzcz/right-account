@@ -1,0 +1,115 @@
+{
+  "as_of": "2026-10-31",
+  "note": "Seeded cases. 'open' must be listed as opportunities with these exact values; 'retain_first' must be shown as retain-first (high churn risk) and excluded from the headline; decoys must have no open opportunity.",
+  "open": [
+    {
+      "client_id": "C0226",
+      "client_name": "Ana Luísa Moreira Teixeira",
+      "rule": "auto_no_home",
+      "product": "Multirriscos Habitação",
+      "est_premium": "297.27",
+      "rate": "0.1800",
+      "commission": "53.51",
+      "signals": 4
+    },
+    {
+      "client_id": "C0223",
+      "client_name": "Fernando José Baptista Leal",
+      "rule": "home_no_life",
+      "product": "Vida",
+      "est_premium": "462.97",
+      "rate": "0.2000",
+      "commission": "92.59",
+      "signals": 3
+    },
+    {
+      "client_id": "C0227",
+      "client_name": "Padaria Flor do Campo, Lda",
+      "rule": "workcomp_no_liability",
+      "product": "Responsabilidade Civil",
+      "est_premium": "765.00",
+      "rate": "0.1400",
+      "commission": "107.10",
+      "signals": 4
+    },
+    {
+      "client_id": "C0227",
+      "client_name": "Padaria Flor do Campo, Lda",
+      "rule": "workcomp_no_property",
+      "product": "Multirriscos Empresa",
+      "est_premium": "980.00",
+      "rate": "0.1700",
+      "commission": "166.60",
+      "signals": 4
+    },
+    {
+      "client_id": "C0218",
+      "client_name": "Paulo Jorge Antunes Brito",
+      "rule": "auto_no_home",
+      "product": "Multirriscos Habitação",
+      "est_premium": "297.27",
+      "rate": "0.2000",
+      "commission": "59.45",
+      "signals": 3
+    },
+    {
+      "client_id": "C0221",
+      "client_name": "Metalúrgica Ribeira, Lda",
+      "rule": "workcomp_no_property",
+      "product": "Multirriscos Empresa",
+      "est_premium": "980.00",
+      "rate": "0.2000",
+      "commission": "196.00",
+      "signals": 3
+    },
+    {
+      "client_id": "C0225",
+      "client_name": "Tiago André Fonseca Vaz",
+      "rule": "auto_no_home",
+      "product": "Multirriscos Habitação",
+      "est_premium": "297.27",
+      "rate": "0.1600",
+      "commission": "47.56",
+      "signals": 3
+    }
+  ],
+  "retain_first": [
+    {
+      "client_id": "C0216",
+      "client_name": "Rui Manuel Tavares Lopes",
+      "rule": "auto_no_home"
+    },
+    {
+      "client_id": "C0217",
+      "client_name": "Teresa Cristina Faria Nogueira",
+      "rule": "home_no_life"
+    }
+  ],
+  "decoys": [
+    {
+      "client_id": "C0222",
+      "client_name": "Inês Margarida Rocha Pinto",
+      "reason": "already holds car, home and life"
+    },
+    {
+      "client_id": "C0228",
+      "client_name": "Construções Atlas, S.A.",
+      "reason": "company already holds liability and property"
+    },
+    {
+      "client_id": "C0229",
+      "client_name": "Têxteis Vale do Ave, S.A.",
+      "reason": "company already holds liability and property"
+    },
+    {
+      "client_id": "C0219",
+      "client_name": "Helena Sofia Pires Matos",
+      "reason": "home policy cancelled 4 months ago: do not re-offer it; also high churn risk"
+    },
+    {
+      "client_id": "C0224",
+      "client_name": "Sílvia Raquel Mendes Cardoso",
+      "reason": "health-only client: no gap rule applies"
+    }
+  ]
+}

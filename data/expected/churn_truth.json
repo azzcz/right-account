@@ -1,0 +1,103 @@
+{
+  "as_of": "2026-10-31",
+  "note": "Every client in the book that should be medium or high risk (background clients are built to stay low). Decoys must stay low.",
+  "flagged": [
+    {
+      "client_id": "C0216",
+      "client_name": "Rui Manuel Tavares Lopes",
+      "band": "high",
+      "score": 65,
+      "eur_at_risk": "61.24",
+      "signals": [
+        "email_price",
+        "premium_up_20",
+        "single_policy",
+        "unpaid_1"
+      ]
+    },
+    {
+      "client_id": "C0217",
+      "client_name": "Teresa Cristina Faria Nogueira",
+      "band": "high",
+      "score": 70,
+      "eur_at_risk": "54.40",
+      "signals": [
+        "cancelled_12m",
+        "claim_12m",
+        "email_cancel",
+        "single_policy"
+      ]
+    },
+    {
+      "client_id": "C0218",
+      "client_name": "Paulo Jorge Antunes Brito",
+      "band": "medium",
+      "score": 45,
+      "eur_at_risk": "121.70",
+      "signals": [
+        "claim_12m",
+        "email_service",
+        "premium_up_10"
+      ]
+    },
+    {
+      "client_id": "C0219",
+      "client_name": "Helena Sofia Pires Matos",
+      "band": "high",
+      "score": 70,
+      "eur_at_risk": "66.69",
+      "signals": [
+        "cancelled_12m",
+        "premium_up_20",
+        "single_policy",
+        "unpaid_2"
+      ]
+    },
+    {
+      "client_id": "C0220",
+      "client_name": "Bruno Miguel Correia Sá",
+      "band": "medium",
+      "score": 40,
+      "eur_at_risk": "33.11",
+      "signals": [
+        "premium_up_10",
+        "short_tenure",
+        "single_policy",
+        "unpaid_1"
+      ]
+    },
+    {
+      "client_id": "C0221",
+      "client_name": "Metalúrgica Ribeira, Lda",
+      "band": "medium",
+      "score": 35,
+      "eur_at_risk": "288.80",
+      "signals": [
+        "claim_12m",
+        "premium_up_20"
+      ]
+    }
+  ],
+  "decoys": [
+    {
+      "client_id": "C0222",
+      "client_name": "Inês Margarida Rocha Pinto",
+      "reason": "sent a neutral email (address change)"
+    },
+    {
+      "client_id": "C0223",
+      "client_name": "Fernando José Baptista Leal",
+      "reason": "premium up 8.8 %, below the 10 % threshold"
+    },
+    {
+      "client_id": "C0224",
+      "client_name": "Sílvia Raquel Mendes Cardoso",
+      "reason": "policy cancelled 15 months ago, outside the 12-month window"
+    },
+    {
+      "client_id": "C0225",
+      "client_name": "Tiago André Fonseca Vaz",
+      "reason": "claim + short tenure + single policy = 25 points, still low"
+    }
+  ]
+}

@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from core.book import looks_like_book
 from core.extract import ExtractionError, detect_insurer, extract_statement, file_kind, raw_text
 from core.receipts import parse_receipts
 
@@ -17,6 +18,7 @@ DOC_EXT = (".pdf", ".xlsx", ".xls", ".csv")
 class Collected:
     statements: list[SourcedFile] = field(default_factory=list)
     receipts: list[SourcedFile] = field(default_factory=list)
+    portfolios: list[SourcedFile] = field(default_factory=list)  # policy-book exports (Cross-sell / Retention)
     ai_candidates: list[SourcedFile] = field(default_factory=list)  # insurer docs no deterministic reader can parse
     ignored: list[SourcedFile] = field(default_factory=list)
     duplicates: list[SourcedFile] = field(default_factory=list)
@@ -27,6 +29,8 @@ class Collected:
                  f"{len(ins)} insurer{'s' if len(ins) != 1 else ''}"]
         if self.receipts:
             parts.append(f"{len(self.receipts)} receipts export{'s' if len(self.receipts) != 1 else ''}")
+        if self.portfolios:
+            parts.append(f"{len(self.portfolios)} portfolio export{'s' if len(self.portfolios) != 1 else ''}")
         if self.ai_candidates:
             parts.append(f"{len(self.ai_candidates)} for the AI reader")
         if self.ignored:
@@ -43,6 +47,9 @@ def classify(f: SourcedFile, known_insurers: list[str], period: str = "") -> Sou
         return f
     if name.lower().endswith(".xls"):
         f.kind, f.detail = "other", "old Excel .xls: re-save as .xlsx"
+        return f
+    if looks_like_book(f.data, name):  # checked first: a policy book also has insurer/policy/premium columns
+        f.kind, f.detail = "portfolio", "portfolio export"
         return f
     try:
         res = extract_statement(f.data, name, known_insurers, period, allow_llm=False)
@@ -90,6 +97,7 @@ def collect(files: list[SourcedFile], known_insurers: list[str], period: str = "
             continue
         seen.add(f.sha256)
         classify(f, known_insurers, period)
-        {"statement": out.statements, "receipts": out.receipts, "ai_candidate": out.ai_candidates}.get(
+        {"statement": out.statements, "receipts": out.receipts, "ai_candidate": out.ai_candidates,
+         "portfolio": out.portfolios}.get(
             f.kind, out.ignored).append(f)
     return out

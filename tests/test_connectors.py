@@ -132,7 +132,7 @@ def test_classification_and_dedupe():
 
 def test_demo_inbox_is_simulated_and_classifies():
     files = DemoInbox().fetch("2026-10")
-    assert all(f.simulated for f in files) and len(list(DEMO_INBOX.glob("*.eml"))) == 8
+    assert all(f.simulated for f in files) and len(list(DEMO_INBOX.glob("*.eml"))) == 12  # 8 + 4 client emails (Retention)
     col = collect(files, known_insurers(), "2026-10")
     assert len(col.statements) == 5 and len({f.detail for f in col.statements}) == 5
     assert {f.filename for f in col.ignored} == {"foto_carro.png", "newsletter_novembro_2026.pdf"}

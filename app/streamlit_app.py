@@ -23,6 +23,7 @@ for p in (str(ROOT), str(ROOT / "app")):
         sys.path.insert(0, p)
 
 import settings  # noqa: E402
+import growth_ui  # noqa: E402
 from core import fmt  # noqa: E402
 from core.messages import localise  # noqa: E402
 from core.models import ReconciliationResult  # noqa: E402
@@ -49,7 +50,7 @@ T = {
         "erp_upload": "Exportação de recibos", "erp_folder": "Ou pasta no servidor onde o programa grava a exportação",
         "erp_connect": "Ligar",
         "ai_switch": "Usar o leitor com IA para ficheiros que não conseguimos ler",
-        "ai_provider": "Fornecedor", "ai_model": "Modelo (pode alterar)", "ai_key": "Chave da API",
+        "ai_provider": "Fornecedor", "ai_model": "Modelo", "ai_model_other": "Outro…", "ai_model_custom": "Nome do modelo", "ai_key": "Chave da API",
         "ai_base": "URL base (endpoint compatível com OpenAI)",
         "ai_model_note": "Modelo por defeito sugerido; confirme o nome atual no seu fornecedor.",
         "ai_test": "Testar ligação", "forget_key": "Esquecer a chave", "ai_setup": "Fornecedor e chave da API",
@@ -169,7 +170,7 @@ T = {
         "erp_upload": "Receipts export", "erp_folder": "Or a server folder where the system saves its export",
         "erp_connect": "Connect",
         "ai_switch": "Use the AI reader for files we can't read",
-        "ai_provider": "Provider", "ai_model": "Model (editable)", "ai_key": "API key",
+        "ai_provider": "Provider", "ai_model": "Model", "ai_model_other": "Other…", "ai_model_custom": "Model name", "ai_key": "API key",
         "ai_base": "Base URL (OpenAI-compatible endpoint)",
         "ai_model_note": "Suggested default; check the current model name with your provider.",
         "ai_test": "Test connection", "forget_key": "Forget key", "ai_setup": "Provider and API key",
@@ -421,7 +422,7 @@ def inject_css(t: dict, lang: str) -> None:
         .cc-hero-meta {{ font-size:.95rem; color:var(--ink3); margin:.5rem 0 0 0; }}
         .st-key-hero .stButton button {{ min-height:3.2rem; font-size:1.12rem; padding:0 1.6rem; }}
         /* detail card beside the grid */
-        .st-key-detail_card {{ position:sticky; top:.8rem; }}
+        .st-key-detail_card, .st-key-xs_detail, .st-key-ch_detail {{ position:sticky; top:.8rem; }}
         .cc-dhead {{ font-size:1.1rem; font-weight:700; color:var(--ink); margin-top:.2rem; }}
         .cc-damt {{ font-size:1.9rem; font-weight:800; font-variant-numeric:tabular-nums; color:var(--ink); }}
         .cc-damt.pos {{ color:var(--brand9); }} .cc-damt.neg {{ color:var(--against); }}
@@ -445,13 +446,13 @@ def inject_css(t: dict, lang: str) -> None:
         .cc-thead {{ font-weight:700; color:var(--ink); background:var(--surface); border:1px solid var(--line);
                      border-radius:12px 12px 0 0; padding:.55rem .8rem; font-size:.95rem; }}
         .cc-thead .r {{ text-align:right; }}
-        .st-key-issue_rows {{ border:1px solid var(--line); border-top:0; border-radius:0 0 12px 12px; overflow:hidden; gap:0 !important; }}
-        .st-key-issue_rows > div {{ margin:0 !important; }}
+        :is(.st-key-issue_rows, .st-key-xs_rows, .st-key-ch_rows) {{ border:1px solid var(--line); border-top:0; border-radius:0 0 12px 12px; overflow:hidden; gap:0 !important; }}
+        :is(.st-key-issue_rows, .st-key-xs_rows, .st-key-ch_rows) > div {{ margin:0 !important; }}
         [class*="st-key-irow_"] {{ gap:0 !important; }}
-        .st-key-issue_rows [class*="st-key-irow_"] .stButton button {{ width:100%; border:0 !important; border-bottom:1px solid var(--hair) !important;
+        :is(.st-key-issue_rows, .st-key-xs_rows, .st-key-ch_rows) [class*="st-key-irow_"] .stButton button {{ width:100%; border:0 !important; border-bottom:1px solid var(--hair) !important;
               border-radius:0 !important; background:#fff !important; color:var(--ink) !important; padding:.5rem .8rem !important;
               min-height:2.7rem; justify-content:flex-start !important; box-shadow:none !important; }}
-        .st-key-issue_rows [class*="st-key-irow_"] .stButton button:hover {{ background:var(--brand05) !important; }}
+        :is(.st-key-issue_rows, .st-key-xs_rows, .st-key-ch_rows) [class*="st-key-irow_"] .stButton button:hover {{ background:var(--brand05) !important; }}
         [class*="st-key-irow_"] button code {{ background:none !important; color:inherit !important; padding:0 !important;
               font-family:inherit !important; font-size:.98rem !important; white-space:nowrap; overflow:hidden;
               text-overflow:ellipsis; border:0 !important; }}
@@ -460,7 +461,7 @@ def inject_css(t: dict, lang: str) -> None:
               font-variant-numeric:tabular-nums; }}
         [class*="st-key-irow_pos"] button code:nth-of-type(4) {{ color:var(--brand9) !important; }}
         [class*="st-key-irow_neg"] button code:nth-of-type(4) {{ color:var(--against) !important; }}
-        .st-key-issue_rows [class*="st-key-irow_"] .stButton button:has(code:nth-of-type(6)) {{ background:var(--brand05) !important;
+        :is(.st-key-issue_rows, .st-key-xs_rows, .st-key-ch_rows) [class*="st-key-irow_"] .stButton button:has(code:nth-of-type(6)) {{ background:var(--brand05) !important;
               box-shadow:inset 5px 0 0 var(--brand7) !important; color:var(--ink) !important; }}
         [class*="st-key-irow_"] button:has(code:nth-of-type(6)) code:nth-of-type(1) {{ color:var(--brand9) !important; font-weight:800 !important; }}
         [class*="st-key-irow_"] button > div, [class*="st-key-irow_"] button > div > span,
@@ -980,7 +981,7 @@ def _erp_card(t: dict) -> None:
 
 
 def _ai_card(t: dict) -> None:
-    from core.llm import PROVIDERS, LLMConfig, config_from_env, test_connection
+    from core.llm import MODEL_OPTIONS, PROVIDERS, LLMConfig, config_from_env, test_connection
 
     st.markdown(f"<div class='cc-card-h' role='heading' aria-level='3'>✦ {t['c_ai']}</div>", unsafe_allow_html=True)
     conn = st.session_state.get("ai_conn")
@@ -1002,7 +1003,11 @@ def _ai_card(t: dict) -> None:
     with st.expander(t["ai_setup"], expanded=False):
         prov = st.selectbox(t["ai_provider"], list(PROVIDERS), key="ai_w_provider",
                             format_func=lambda k: PROVIDERS[k]["label"])
-        model = st.text_input(t["ai_model"], value=PROVIDERS[prov]["model"], key=f"ai_w_model_{prov}")
+        opts = MODEL_OPTIONS.get(prov, [PROVIDERS[prov]["model"]]) + ["__other__"]
+        model = st.selectbox(t["ai_model"], opts, key=f"ai_w_model_{prov}",  # sentinel value: label follows the language
+                             format_func=lambda m: t["ai_model_other"] if m == "__other__" else m)
+        if model == "__other__":
+            model = st.text_input(t["ai_model_custom"], key=f"ai_w_model_custom_{prov}")
         note(t["ai_model_note"])
         base = ""
         if prov == "openai_compatible":
@@ -1136,6 +1141,16 @@ def do_fetch(t: dict, period: str, demo: bool = False, unseen: bool = False) -> 
     prov = [{"file": f.filename, "origin": f.origin, "simulated": f.simulated, "role": "statement"} for f in files]
     prov.append({"file": g.receipts.filename, "origin": g.receipts.origin, "simulated": g.receipts.simulated,
                  "role": "receipts"})
+    try:  # Cross-sell / Retention: portfolio export (simulated via FRANK in the demo, or found in the inbox)
+        msgs = inbox.fetch_messages(period) if hasattr(inbox, "fetch_messages") else []
+        st.session_state["inbox_messages"] = msgs
+        if demo:
+            growth_ui.load_demo_book()
+        elif g.collected.portfolios:
+            pf = g.collected.portfolios[0]
+            growth_ui.set_book(pf.filename, pf.data, msgs, pf.origin, pf.simulated)
+    except Exception:
+        pass  # the commissions check never fails because of the portfolio
     summary = _fetch_summary(g, lang)
     _run_and_store(t, [(f.filename, f.data) for f in files], (g.receipts.filename, g.receipts.data), None, ai)
     if "result" in st.session_state:
@@ -1223,6 +1238,24 @@ def main() -> None:
         do_run(t, True)
         has_result = "result" in st.session_state
 
+    gx = growth_ui.TX[lang]
+    tab_c, tab_x, tab_r = st.tabs([gx["tab_comm"], gx["tab_xs"], gx["tab_ret"]])
+
+    def demo_all() -> None:
+        do_run(t, True)
+
+    with tab_x:
+        growth_ui.render_crosssell(lang, note, copy_button, ai_config(), demo_all)
+    with tab_r:
+        growth_ui.render_retention(lang, note, copy_button, ai_config(), demo_all)
+    with tab_c:
+        _commissions_tab(t, lang, has_result)
+
+    st.markdown(f"<footer class='cc-footer'>{t['footer']}</footer>", unsafe_allow_html=True)
+    set_doc_lang(lang)
+
+
+def _commissions_tab(t: dict, lang: str, has_result: bool) -> None:
     if st.session_state.get("error"):
         st.error("⛔ " + st.session_state["error"])
     if has_result:
@@ -1243,9 +1276,6 @@ def main() -> None:
         sources_section(t, lang)
         st.header(t["manual_h"], anchor=False)
         upload_section(t, with_demo=False)
-
-    st.markdown(f"<footer class='cc-footer'>{t['footer']}</footer>", unsafe_allow_html=True)
-    set_doc_lang(lang)
 
 
 main()

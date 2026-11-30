@@ -13,6 +13,13 @@ import os
 from dataclasses import dataclass, field
 from typing import Optional
 
+# Model choices offered in the UI per provider (first = default). "Other…" in the UI allows any name.
+MODEL_OPTIONS: dict[str, list[str]] = {
+    "anthropic": ["claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-5-5"],
+    "openai": ["gpt-5-mini", "gpt-5", "gpt-5-nano", "gpt-4.1"],
+    "gemini": ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.5-flash-lite"],
+    "openai_compatible": ["mistral-large-latest", "mistral-small-latest", "llama-3.3-70b-instruct"],
+}
 PROVIDERS: dict[str, dict] = {
     "anthropic": {"label": "Anthropic (Claude)", "model": "claude-sonnet-5-5", "env": "ANTHROPIC_API_KEY",
                   "base_url": "https://api.anthropic.com"},
@@ -166,5 +173,5 @@ def test_connection(cfg: LLMConfig, *, transport=None, timeout: float = 20.0) ->
 
 test_connection.__test__ = False  # not a pytest test
 
-__all__ = ["PROVIDERS", "LLMConfig", "LLMError", "config_from_env", "build_request", "response_text", "complete",
+__all__ = ["PROVIDERS", "MODEL_OPTIONS", "LLMConfig", "LLMError", "config_from_env", "build_request", "response_text", "complete",
            "test_connection"]

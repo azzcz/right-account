@@ -2,7 +2,8 @@
 
 One email per insurer carrying its October 2026 statement (the files in data/raw/), plus distractors that the
 classifier must ignore: a client sending a car photo, an industry newsletter PDF that is not a statement, and a
-meeting reminder with no attachment. Run: python scripts/generate_demo_inbox.py (newsletter PDF needs reportlab).
+meeting reminder with no attachment. Emails 09-12 are client emails for the Retention tab (no attachments): a price
+complaint, a cancellation-form request, a service complaint and a neutral address change that must NOT be flagged. Run: python scripts/generate_demo_inbox.py (newsletter PDF needs reportlab).
 """
 from __future__ import annotations
 
@@ -91,6 +92,26 @@ def main() -> None:
     (OUT / "08_meeting_reminder.eml").write_bytes(message(
         "08", "Ana Silva <ana@silvaefilhos.example>", "Reunião de equipa sexta-feira",
         "Fri, 06 Nov 2026 09:00:00 +0000", "Lembrete: reunião de equipa sexta às 10h.", []))
+    clients = [  # (n, sender, subject, date, body) — names/policies match data/raw/carteira_apolices_2026-10.csv
+        ("09", "Rui Manuel Tavares Lopes <rui.lopes@mail.example>", "Aumento do seguro automóvel",
+         "Mon, 09 Nov 2026 10:12:00 +0000",
+         "Boa tarde,\n\nRecebi o aviso de renovação do seguro do carro e o preço subiu imenso face ao ano passado. "
+         "Assim está muito caro; já me ofereceram mais barato noutra seguradora.\n\nCumprimentos,\nRui Lopes"),
+        ("10", "Teresa Cristina Faria Nogueira <teresa.nogueira@mail.example>", "Formulário de anulação",
+         "Tue, 10 Nov 2026 15:40:00 +0000",
+         "Bom dia,\n\nPodem enviar-me o formulário de anulação da apólice de habitação? Quero cancelar no fim "
+         "do período.\n\nObrigada,\nTeresa Nogueira"),
+        ("11", "Paulo Jorge Antunes Brito <paulo.brito@mail.example>", "Reclamação — sinistro sem resposta",
+         "Wed, 11 Nov 2026 09:05:00 +0000",
+         "Exmos. Senhores,\n\nVenho apresentar uma reclamação: participei o sinistro do carro há cinco semanas e "
+         "ninguém me respondeu. Estou muito insatisfeito com o serviço.\n\nPaulo Brito"),
+        ("12", "Inês Margarida Rocha Pinto <ines.pinto@mail.example>", "Alteração de morada",
+         "Thu, 12 Nov 2026 11:30:00 +0000",
+         "Olá,\n\nMudei de casa. A nova morada é Rua das Flores 12, 2750 Cascais. Podem atualizar nas minhas "
+         "apólices, por favor?\n\nObrigada,\nInês"),
+    ]
+    for n, sender, subject, date, body in clients:
+        (OUT / f"{n}_client_email.eml").write_bytes(message(n, sender, subject, date, body, []))
     print(f"wrote {len(list(OUT.glob('*.eml')))} emails to {OUT.relative_to(ROOT)}")
 
 

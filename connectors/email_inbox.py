@@ -66,6 +66,26 @@ def attachments_from_message(raw: bytes, label: str = "Email", simulated: bool =
     return out
 
 
+MAX_BODY_CHARS = 5000
+
+
+def message_from_raw(raw: bytes) -> Optional[dict]:
+    """Plain-text view of one email for the Retention tab: sender, subject, ISO date, body (truncated).
+    Only the text is kept; attachments are ignored here."""
+    try:
+        msg = BytesParser(policy=policy.default).parsebytes(raw)
+        try:
+            when = parsedate_to_datetime(msg.get("Date")).date().isoformat()
+        except Exception:
+            when = ""
+        part = msg.get_body(preferencelist=("plain",))
+        body = part.get_content() if part is not None else ""
+        return {"sender": _hdr(msg.get("From")), "subject": _hdr(msg.get("Subject")), "date": when,
+                "body": str(body)[:MAX_BODY_CHARS]}
+    except Exception:
+        return None
+
+
 @dataclass(repr=False)
 class ImapInbox:
     host: str
@@ -115,6 +135,16 @@ class ImapInbox:
             _safe_logout(conn)
 
     def fetch(self, period: str) -> list[SourcedFile]:
+        out: list[SourcedFile] = []
+        for raw in self._raw(period):
+            out.extend(attachments_from_message(raw, "Email"))
+        return out
+
+    def fetch_messages(self, period: str) -> list[dict]:
+        """Email texts in the same window (read-only), for the Retention tab."""
+        return [m for m in (message_from_raw(r) for r in self._raw(period)) if m]
+
+    def _raw(self, period: str) -> list[bytes]:
         start, end = period_bounds(period)
         conn = self._connect()
         try:
@@ -126,14 +156,14 @@ class ImapInbox:
             if typ != "OK":
                 raise SourceError("The mail server refused the search.")
             uids = (data[0] or b"").split()[-MAX_MESSAGES:]
-            out: list[SourcedFile] = []
+            out: list[bytes] = []
             for uid in uids:
                 typ, parts = conn.uid("FETCH", uid, "(BODY.PEEK[])")
                 if typ != "OK" or not parts:
                     continue
                 raw = next((p[1] for p in parts if isinstance(p, tuple) and len(p) > 1), None)
                 if raw:
-                    out.extend(attachments_from_message(raw, "Email"))
+                    out.append(raw)
             return out
         except imaplib.IMAP4.error:
             raise SourceError("The mail server returned an error while reading messages.") from None
@@ -163,6 +193,25 @@ class DemoInbox:
 
     def messages(self) -> list[Path]:
         return sorted(self.folder.glob("*.eml"))
+
+    def fetch_messages(self, period: str) -> list[dict]:
+        """Email texts in the period window, for the Retention tab."""
+        return [m for m in (message_from_raw(r) for r in self._raw(period)) if m]
+
+    def _raw(self, period: str) -> list[bytes]:
+        start, end = period_bounds(period)
+        out = []
+        for p in self.messages():
+            raw = p.read_bytes()
+            msg = BytesParser(policy=policy.default).parsebytes(raw, headersonly=True)
+            try:
+                d = parsedate_to_datetime(msg.get("Date")).date()
+                if not (start <= d < end):
+                    continue
+            except Exception:
+                pass
+            out.append(raw)
+        return out
 
     def fetch(self, period: str) -> list[SourcedFile]:
         start, end = period_bounds(period)

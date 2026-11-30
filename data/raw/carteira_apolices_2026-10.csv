@@ -1,0 +1,244 @@
+﻿Nº Cliente;Cliente;Tipo Cliente;NIF (fictício);Apólice;Companhia;Ramo;Estado;Data Anulação;Data Início;Data Renovação;Prémio Anual;Prémio Ano Anterior;Fracionamento;Recibos Devolvidos 12M;Sinistros 12M;Cliente Desde
+C0001;Carlos Filipe Soares Coelho;particular;999000001;TV787140;Tejo Vida & Não Vida;Multirriscos Habitação;Ativa;;25/04/2019;25/04/2027;220,80;210,69;Mensal;0;1;25/04/2019
+C0002;Diogo da Conceição Machado Simões;particular;999000002;AG724205;Algarve Garantia;Multirriscos Habitação;Ativa;;02/10/2010;02/10/2027;518,26;505,13;Anual;0;0;02/10/2010
+C0003;Hugo da Conceição Pereira Vieira;particular;999000003;AG350658;Algarve Garantia;Automóvel;Ativa;;02/10/2013;02/10/2027;234,84;217,44;Anual;0;0;02/10/2013
+C0004;Jorge Augusto Almeida Gonçalves;particular;999000004;AG933373;Algarve Garantia;Multirriscos Habitação;Ativa;;08/05/2011;08/05/2027;195,16;193,23;Trimestral;0;0;08/05/2011
+C0005;Paulo dos Santos Lopes Araújo;particular;999000005;AG134479;Algarve Garantia;Automóvel;Ativa;;02/10/2017;02/10/2027;742,80;726,10;Anual;0;0;02/10/2017
+C0006;Marta Augusto Carvalho Alves;particular;999000006;AG861258;Algarve Garantia;Multirriscos Habitação;Ativa;;02/10/2016;02/10/2027;148,55;136,91;Anual;0;0;02/10/2016
+C0007;Rita dos Santos Gomes Monteiro;particular;999000007;MR-0960742;Atlântica Seguros;Multirriscos Habitação;Ativa;;02/10/2019;02/10/2027;487,03;472,84;Anual;0;1;02/10/2019
+C0008;Manuel Augusto Vieira Gomes;particular;999000008;MR-0215359;Atlântica Seguros;Multirriscos Habitação;Ativa;;02/10/2016;02/10/2027;612,40;600,39;Anual;0;0;02/10/2016
+C0009;Cláudia Filipe Simões Pereira;particular;999000009;MR-0154461;Atlântica Seguros;Multirriscos Habitação;Ativa;;11/09/2025;11/09/2027;351,28;332,02;Semestral;0;0;11/09/2025
+C0010;Oficina Serra Verde, Lda;empresa;999000010;AT-0842471;Atlântica Seguros;Acidentes de Trabalho;Ativa;;13/11/2021;13/11/2026;3877,68;3703,61;Semestral;0;1;13/11/2021
+C0011;Miguel Augusto Fonseca Correia;particular;999000011;60112280;Lusitânia Proteção;Automóvel;Ativa;;02/03/2018;02/03/2027;890,20;843,79;Trimestral;0;1;02/03/2018
+C0012;Rita de Fátima Almeida Pereira;particular;999000012;81601179;Lusitânia Proteção;Saúde;Ativa;;20/02/2022;20/02/2027;650,88;631,92;Mensal;0;0;20/02/2022
+C0013;Pedro da Conceição Coelho Matos;particular;999000013;TV164209;Tejo Vida & Não Vida;Saúde;Ativa;;02/10/2022;02/10/2027;1260,00;1230,47;Anual;0;0;02/10/2022
+C0014;Serralharia Alvorada, Lda;empresa;999000014;AG500450;Algarve Garantia;Acidentes de Trabalho;Ativa;;06/02/2016;06/02/2027;3085,50;2897,18;Semestral;0;0;06/02/2016
+C0015;Construções Nova Era, Lda;empresa;999000015;AG394965;Algarve Garantia;Acidentes de Trabalho;Ativa;;01/12/2012;01/12/2026;3215,24;3118,56;Trimestral;0;0;01/12/2012
+C0016;Fernando Rodrigues Marques;particular;999000016;AU-0063281;Atlântica Seguros;Automóvel;Ativa;;03/10/2015;03/10/2027;562,60;535,30;Anual;0;0;03/10/2015
+C0017;Marta da Silva Rocha Alves;particular;999000017;SA-0712470;Atlântica Seguros;Saúde;Ativa;;11/02/2017;11/02/2027;872,84;814,22;Trimestral;0;0;11/02/2017
+C0018;Sandra do Rosário Ribeiro Simões;particular;999000018;SA-0802391;Atlântica Seguros;Saúde;Ativa;;15/04/2016;15/04/2027;770,40;729,55;Mensal;0;0;15/04/2016
+C0019;Pastelaria Estrela, Lda;empresa;999000019;40358342;Lusitânia Proteção;Acidentes de Trabalho;Ativa;;26/09/2014;26/09/2027;2902,84;2705,35;Trimestral;0;0;26/09/2014
+C0020;Leonor Luís Rocha Neves;particular;999000020;AG255112;Algarve Garantia;Multirriscos Habitação;Ativa;;04/10/2023;04/10/2027;339,96;322,85;Anual;0;0;04/10/2023
+C0021;Joana Isabel Carvalho Ferreira;particular;999000021;AG706799;Algarve Garantia;Saúde;Ativa;;02/05/2011;02/05/2027;850,20;844,29;Mensal;0;0;02/05/2011
+C0022;Diogo de Jesus Gonçalves Martins;particular;999000022;AU-0513583;Atlântica Seguros;Automóvel;Ativa;;04/10/2022;04/10/2027;652,74;645,00;Anual;0;1;04/10/2022
+C0023;Francisca de Fátima Gonçalves Oliveira;particular;999000023;NM6801545;Norte Mútua;Automóvel;Ativa;;28/05/2012;28/05/2027;631,92;616,51;Mensal;0;0;28/05/2012
+C0024;Ricardo Filipe Teixeira Sousa;particular;999000024;TV692246;Tejo Vida & Não Vida;Automóvel;Ativa;;04/10/2024;04/10/2027;363,76;340,92;Anual;0;0;04/10/2024
+C0025;Francisca Filipe Almeida Carvalho;particular;999000025;TV989284;Tejo Vida & Não Vida;Automóvel;Ativa;;10/04/2019;10/04/2027;880,42;855,61;Semestral;0;0;10/04/2019
+C0026;Luís Maria Pires Martins;particular;999000026;AG801053;Algarve Garantia;Multirriscos Habitação;Ativa;;05/10/2015;05/10/2027;351,16;326,05;Anual;0;0;05/10/2015
+C0027;Miguel de Jesus Ferreira Vieira;particular;999000027;AG461471;Algarve Garantia;Saúde;Ativa;;05/10/2012;05/10/2027;1374,42;1295,40;Anual;0;0;05/10/2012
+C0028;Catarina de Jesus Antunes Neves;particular;999000028;VI-0423816;Atlântica Seguros;Vida;Ativa;;01/01/2011;01/01/2027;636,92;614,19;Trimestral;0;0;01/01/2011
+C0029;António Isabel Ramos Oliveira;particular;999000029;87687811;Lusitânia Proteção;Multirriscos Habitação;Ativa;;19/09/2025;19/09/2027;264,48;255,54;Trimestral;0;1;19/09/2025
+C0030;Carlos do Rosário Cruz Sousa;particular;999000030;NM8122822;Norte Mútua;Automóvel;Ativa;;20/09/2017;20/09/2027;513,72;494,91;Mensal;0;1;20/09/2017
+C0031;Rui Gomes Marques;particular;999000031;TV522367;Tejo Vida & Não Vida;Automóvel;Ativa;;05/10/2022;05/10/2027;911,53;851,10;Anual;0;0;05/10/2022
+C0032;Maria de Jesus Lopes Fonseca;particular;999000032;TV786184;Tejo Vida & Não Vida;Multirriscos Habitação;Ativa;;07/08/2018;07/08/2027;453,32;449,72;Trimestral;0;0;07/08/2018
+C0033;Tiago Luís Pinto Correia;particular;999000033;AG197221;Algarve Garantia;Multirriscos Habitação;Ativa;;20/12/2018;20/12/2026;403,40;392,79;Semestral;0;0;20/12/2018
+C0034;Transportes Primavera, Lda;empresa;999000034;AG277084;Algarve Garantia;Acidentes de Trabalho;Ativa;;27/02/2015;27/02/2027;3423,44;3140,77;Semestral;0;0;27/02/2015
+C0035;Diogo Isabel Machado Nunes;particular;999000035;SA-0567500;Atlântica Seguros;Saúde;Ativa;;17/08/2020;17/08/2027;841,68;814,00;Mensal;0;1;17/08/2020
+C0036;Pedro de Fátima Cunha Matos;particular;999000036;AU-0358519;Atlântica Seguros;Automóvel;Ativa;;23/12/2019;23/12/2026;973,18;924,20;Semestral;0;0;23/12/2019
+C0037;Isabel Augusto Coelho Pinto;particular;999000037;AU-0964849;Atlântica Seguros;Automóvel;Ativa;;24/06/2017;24/06/2027;369,84;351,89;Mensal;0;1;24/06/2017
+C0038;Carlos de Jesus Teixeira Monteiro;particular;999000038;VI-0379945;Atlântica Seguros;Vida;Ativa;;06/10/2010;06/10/2027;214,50;208,66;Anual;0;0;06/10/2010
+C0039;Patrícia Augusto Rodrigues Cruz;particular;999000039;MR-0530778;Atlântica Seguros;Multirriscos Habitação;Ativa;;11/04/2013;11/04/2027;200,60;194,76;Trimestral;0;1;11/04/2013
+C0040;Carlos de Jesus Correia Lopes;particular;999000040;78565341;Lusitânia Proteção;Automóvel;Ativa;;12/01/2021;12/01/2027;781,62;733,92;Semestral;0;0;12/01/2021
+C0041;Gonçalo da Silva Mendes Pires;particular;999000041;NM3003808;Norte Mútua;Multirriscos Habitação;Ativa;;06/10/2020;06/10/2027;263,88;253,73;Anual;0;0;06/10/2020
+C0042;Farmácia Nova Era, Lda;empresa;999000042;TV106511;Tejo Vida & Não Vida;Acidentes de Trabalho;Ativa;;24/05/2017;24/05/2027;3053,46;3023,23;Semestral;0;0;24/05/2017
+C0043;Manuel Filipe Fernandes Fonseca;particular;999000043;TV698291;Tejo Vida & Não Vida;Multirriscos Habitação;Ativa;;06/10/2023;06/10/2027;94,16;92,50;Anual;0;1;06/10/2023
+C0044;Gráfica Atlântico, Lda;empresa;999000044;AT-0222885;Atlântica Seguros;Acidentes de Trabalho;Ativa;;26/11/2017;26/11/2026;23440,00;22868,29;Trimestral;0;0;26/11/2017
+C0045;Paulo da Conceição Ramos Carvalho;particular;999000045;12558734;Lusitânia Proteção;Automóvel;Ativa;;14/11/2010;14/11/2026;653,84;610,49;Semestral;0;1;14/11/2010
+C0046;Mariana Isabel Pinto Antunes;particular;999000046;46040639;Lusitânia Proteção;Automóvel;Ativa;;07/10/2021;07/10/2027;352,01;340,76;Anual;0;0;07/10/2021
+C0047;Isabel do Rosário Correia Monteiro;particular;999000047;NM8788728;Norte Mútua;Automóvel;Ativa;;07/10/2013;07/10/2027;622,21;582,59;Anual;0;0;07/10/2013
+C0048;Leonor Luís Ferreira Teixeira;particular;999000048;TV144185;Tejo Vida & Não Vida;Automóvel;Ativa;;07/10/2018;07/10/2027;977,62;911,11;Anual;0;0;07/10/2018
+C0049;Tiago do Rosário Moreira Gonçalves;particular;999000049;TV621364;Tejo Vida & Não Vida;Automóvel;Ativa;;14/08/2019;14/08/2027;358,24;334,80;Trimestral;0;0;14/08/2019
+C0050;Clínica Dentária do Castelo, Lda;empresa;999000050;97812623;Lusitânia Proteção;Acidentes de Trabalho;Ativa;;08/10/2017;08/10/2027;2222,30;2151,31;Anual;0;0;08/10/2017
+C0051;Vasco de Fátima Cardoso Machado;particular;999000051;NM1137440;Norte Mútua;Automóvel;Ativa;;08/10/2016;08/10/2027;562,38;528,55;Anual;0;0;08/10/2016
+C0052;Sandra Pinto Gomes;particular;999000052;NM7428877;Norte Mútua;Saúde;Ativa;;16/05/2014;16/05/2027;218,40;202,60;Trimestral;0;0;16/05/2014
+C0053;Sofia do Rosário Moreira Ribeiro;particular;999000053;TV715083;Tejo Vida & Não Vida;Automóvel;Ativa;;08/10/2015;08/10/2027;192,20;176,33;Anual;0;0;08/10/2015
+C0054;Cláudia da Conceição Gomes Matos;particular;999000054;TV704332;Tejo Vida & Não Vida;Automóvel;Ativa;;08/10/2017;08/10/2027;952,66;881,28;Anual;0;0;08/10/2017
+C0055;Fernando Isabel Ferreira Cruz;particular;999000055;TV602988;Tejo Vida & Não Vida;Saúde;Ativa;;19/08/2013;19/08/2027;460,08;443,66;Mensal;0;0;19/08/2013
+C0056;Francisca Luís Fernandes Alves;particular;999000056;89231693;Lusitânia Proteção;Saúde;Ativa;;23/01/2010;23/01/2027;636,48;624,00;Mensal;0;0;23/01/2010
+C0057;Vasco Manuel Gonçalves Cruz;particular;999000057;78138378;Lusitânia Proteção;Automóvel;Ativa;;17/04/2021;17/04/2027;667,12;663,80;Trimestral;0;0;17/04/2021
+C0058;Patrícia Filipe Fernandes Pinto;particular;999000058;34037988;Lusitânia Proteção;Saúde;Ativa;;09/10/2016;09/10/2027;126,35;121,84;Anual;0;0;09/10/2016
+C0059;Ricardo de Jesus Mendes Soares;particular;999000059;10830746;Lusitânia Proteção;Multirriscos Habitação;Ativa;;09/10/2015;09/10/2027;486,30;448,20;Anual;0;0;09/10/2015
+C0060;Ana dos Santos Reis Antunes;particular;999000060;AG784324;Algarve Garantia;Automóvel;Ativa;;23/11/2020;23/11/2026;191,24;182,66;Semestral;0;0;23/11/2020
+C0061;João Augusto Cunha Monteiro;particular;999000061;AG210021;Algarve Garantia;Automóvel;Ativa;;10/10/2019;10/10/2027;230,38;220,04;Anual;0;1;10/10/2019
+C0062;Miguel Manuel Pinto Fonseca;particular;999000062;SA-0165764;Atlântica Seguros;Saúde;Ativa;;14/03/2021;14/03/2027;879,24;878,36;Mensal;0;0;14/03/2021
+C0063;Bruno de Fátima Coelho Pires;particular;999000063;83873130;Lusitânia Proteção;Automóvel;Ativa;;10/10/2014;10/10/2027;803,26;757,08;Anual;0;0;10/10/2014
+C0064;Ana Marques Rodrigues;particular;999000064;TV650534;Tejo Vida & Não Vida;Multirriscos Habitação;Ativa;;17/01/2010;17/01/2027;511,84;509,80;Semestral;0;0;17/01/2010
+C0065;Padaria Atlântico, Lda;empresa;999000065;TV498865;Tejo Vida & Não Vida;Responsabilidade Civil;Ativa;;05/04/2010;05/04/2027;1069,40;983,81;Trimestral;0;0;05/04/2010
+C0066;Talho Avenida, Lda;empresa;999000066;AG456832;Algarve Garantia;Acidentes de Trabalho;Ativa;;11/10/2016;11/10/2027;2058,21;1919,97;Anual;0;1;11/10/2016
+C0067;Rita Luís Neves Fonseca;particular;999000067;AU-0853937;Atlântica Seguros;Automóvel;Ativa;;07/10/2018;07/10/2027;712,20;688,12;Trimestral;0;0;07/10/2018
+C0068;Nuno da Silva Mendes Coelho;particular;999000068;VI-0880561;Atlântica Seguros;Vida;Ativa;;11/10/2019;11/10/2027;167,70;160,63;Anual;0;1;11/10/2019
+C0069;Rui da Silva Mendes Fernandes;particular;999000069;56487664;Lusitânia Proteção;Multirriscos Habitação;Ativa;;11/10/2014;11/10/2027;352,30;324,40;Anual;0;0;11/10/2014
+C0070;Pedro de Jesus Pereira Reis;particular;999000070;TV711119;Tejo Vida & Não Vida;Automóvel;Ativa;;11/10/2012;11/10/2027;556,83;552,96;Anual;0;0;11/10/2012
+C0071;Isabel da Silva Coelho Oliveira;particular;999000071;TV986397;Tejo Vida & Não Vida;Responsabilidade Civil;Ativa;;11/10/2015;11/10/2027;322,53;302,56;Anual;0;0;11/10/2015
+C0072;Maria de Jesus Nunes Alves;particular;999000072;83169682;Lusitânia Proteção;Multirriscos Habitação;Ativa;;12/10/2015;12/10/2027;356,42;328,20;Anual;0;0;12/10/2015
+C0073;Cláudia Augusto Reis Gomes;particular;999000073;NM5296624;Norte Mútua;Saúde;Ativa;;10/03/2013;10/03/2027;808,56;796,61;Mensal;0;0;10/03/2013
+C0074;Carlos Luís Gonçalves Ramos;particular;999000074;TV396769;Tejo Vida & Não Vida;Automóvel;Ativa;;12/10/2015;12/10/2027;267,70;258,90;Anual;0;1;12/10/2015
+C0075;Leonor da Conceição Coelho Cunha;particular;999000075;TV575768;Tejo Vida & Não Vida;Automóvel;Ativa;;19/08/2018;19/08/2027;756,76;713,92;Trimestral;0;1;19/08/2018
+C0076;Gonçalo Manuel Reis Machado;particular;999000076;AG116671;Algarve Garantia;Automóvel;Ativa;;13/10/2019;13/10/2027;406,86;406,86;Anual;0;0;13/10/2019
+C0077;Vasco dos Santos Marques Teixeira;particular;999000077;AG132735;Algarve Garantia;Multirriscos Habitação;Ativa;;20/04/2019;20/04/2027;453,08;416,82;Semestral;0;0;20/04/2019
+C0078;Hugo Isabel Coelho Gomes;particular;999000078;VI-0761923;Atlântica Seguros;Vida;Ativa;;13/10/2016;13/10/2027;358,48;348,38;Anual;0;0;13/10/2016
+C0079;Patrícia Araújo Simões;particular;999000079;83139730;Lusitânia Proteção;Automóvel;Ativa;;13/10/2020;13/10/2027;864,50;820,21;Anual;0;0;13/10/2020
+C0080;Nuno da Conceição Gonçalves Pinto;particular;999000080;NM5217174;Norte Mútua;Saúde;Ativa;;06/04/2021;06/04/2027;372,28;367,87;Trimestral;0;0;06/04/2021
+C0081;Beatriz do Rosário Coelho Monteiro;particular;999000081;NM4958014;Norte Mútua;Saúde;Ativa;;27/11/2011;27/11/2026;1347,36;1286,88;Trimestral;0;0;27/11/2011
+C0082;Ricardo Oliveira Sousa;particular;999000082;NM2345471;Norte Mútua;Automóvel;Ativa;;13/10/2020;13/10/2027;441,05;438,42;Anual;0;0;13/10/2020
+C0083;Patrícia de Jesus Ferreira Teixeira;particular;999000083;AG887905;Algarve Garantia;Automóvel;Ativa;;24/06/2019;24/06/2027;418,92;384,68;Mensal;0;0;24/06/2019
+C0084;Manuel de Jesus Neves Gonçalves;particular;999000084;19729994;Lusitânia Proteção;Automóvel;Ativa;;14/10/2022;14/10/2027;738,78;732,92;Anual;0;0;14/10/2022
+C0085;Paulo Maria Correia Fonseca;particular;999000085;64301263;Lusitânia Proteção;Automóvel;Ativa;;14/10/2016;14/10/2027;215,10;208,23;Anual;0;0;14/10/2016
+C0086;José dos Santos Matos Ramos;particular;999000086;97037854;Lusitânia Proteção;Automóvel;Ativa;;06/07/2014;06/07/2027;643,26;634,38;Semestral;0;0;06/07/2014
+C0087;Lurdes Augusto Oliveira Teixeira;particular;999000087;57969429;Lusitânia Proteção;Automóvel;Ativa;;24/01/2010;24/01/2027;894,04;841,05;Trimestral;0;0;24/01/2010
+C0088;Oficina do Castelo, Lda;empresa;999000088;NM2731853;Norte Mútua;Acidentes de Trabalho;Ativa;;22/06/2012;22/06/2027;2920,50;2699,17;Semestral;0;0;22/06/2012
+C0089;Carpintaria do Largo, Lda;empresa;999000089;NM1200528;Norte Mútua;Acidentes de Trabalho;Ativa;;25/11/2011;25/11/2026;3779,44;3665,80;Trimestral;0;1;25/11/2011
+C0090;Helena dos Santos Cardoso Rocha;particular;999000090;AG372130;Algarve Garantia;Multirriscos Habitação;Ativa;;15/10/2024;15/10/2027;270,43;263,06;Anual;0;1;15/10/2024
+C0091;Bruno de Jesus Monteiro Martins;particular;999000091;AU-0355370;Atlântica Seguros;Automóvel;Ativa;;22/10/2016;22/10/2027;581,74;568,66;Semestral;0;0;22/10/2016
+C0092;Patrícia Augusto Coelho Costa;particular;999000092;SA-0791024;Atlântica Seguros;Saúde;Ativa;;24/02/2023;24/02/2027;678,32;665,67;Trimestral;0;0;24/02/2023
+C0093;Carlos da Silva Costa Rodrigues;particular;999000093;AU-0509544;Atlântica Seguros;Automóvel;Ativa;;28/05/2025;28/05/2027;312,04;310,18;Trimestral;0;1;28/05/2025
+C0094;Sofia Maria Teixeira Araújo;particular;999000094;AU-0857530;Atlântica Seguros;Automóvel;Ativa;;06/09/2011;06/09/2027;703,82;698,93;Semestral;0;0;06/09/2011
+C0095;Tiago Filipe Pereira Carvalho;particular;999000095;20578715;Lusitânia Proteção;Vida;Ativa;;26/12/2010;26/12/2026;859,00;829,15;Semestral;0;0;26/12/2010
+C0096;Helena de Fátima Teixeira Ferreira;particular;999000096;NM9619158;Norte Mútua;Automóvel;Ativa;;21/10/2023;21/10/2027;727,20;695,22;Trimestral;0;0;21/10/2023
+C0097;Nuno dos Santos Moreira Araújo;particular;999000097;NM7387766;Norte Mútua;Saúde;Ativa;;01/12/2023;01/12/2026;1388,12;1290,07;Trimestral;0;1;01/12/2023
+C0098;Helena Isabel Ribeiro Moreira;particular;999000098;NM2768489;Norte Mútua;Automóvel;Ativa;;15/10/2021;15/10/2027;274,34;267,39;Anual;0;0;15/10/2021
+C0099;Fernando da Silva Fonseca Rodrigues;particular;999000099;TV520858;Tejo Vida & Não Vida;Automóvel;Ativa;;15/10/2015;15/10/2027;204,13;192,94;Anual;0;0;15/10/2015
+C0100;Rui Manuel Alves Lopes;particular;999000100;SA-0073029;Atlântica Seguros;Saúde;Ativa;;21/01/2025;21/01/2027;67,20;62,98;Mensal;0;1;21/01/2025
+C0101;Ricardo Isabel Vieira Moreira;particular;999000101;VI-0225452;Atlântica Seguros;Vida;Ativa;;26/01/2017;26/01/2027;944,32;890,03;Trimestral;0;0;26/01/2017
+C0102;Beatriz Filipe Costa Lopes;particular;999000102;AU-0247291;Atlântica Seguros;Automóvel;Ativa;;16/10/2020;16/10/2027;367,95;356,54;Anual;0;0;16/10/2020
+C0103;António Filipe Carvalho Ramos;particular;999000103;68158971;Lusitânia Proteção;Multirriscos Habitação;Ativa;;04/04/2014;04/04/2027;443,64;428,22;Mensal;0;0;04/04/2014
+C0104;Sofia Nunes Cardoso;particular;999000104;TV702872;Tejo Vida & Não Vida;Saúde;Ativa;;22/09/2011;22/09/2027;1257,96;1189,00;Mensal;0;1;22/09/2011
+C0105;Luís de Fátima Cruz Ramos;particular;999000105;AG516308;Algarve Garantia;Multirriscos Habitação;Ativa;;17/10/2017;17/10/2027;261,07;241,06;Anual;0;0;17/10/2017
+C0106;Clínica Dentária Ribeirinha, Lda;empresa;999000106;AT-0418327;Atlântica Seguros;Acidentes de Trabalho;Ativa;;12/12/2015;12/12/2026;628,04;615,73;Trimestral;0;0;12/12/2015
+C0107;António da Conceição Cardoso Almeida;particular;999000107;SA-0307857;Atlântica Seguros;Saúde;Ativa;;01/01/2015;01/01/2027;143,96;142,82;Trimestral;0;0;01/01/2015
+C0108;Restaurante Central, Lda;empresa;999000108;RC-0095883;Atlântica Seguros;Responsabilidade Civil;Ativa;;28/02/2024;28/02/2027;1128,72;1062,82;Semestral;0;0;28/02/2024
+C0109;Miguel Manuel Oliveira Pires;particular;999000109;94248856;Lusitânia Proteção;Multirriscos Habitação;Ativa;;17/10/2024;17/10/2027;378,13;359,78;Anual;0;0;17/10/2024
+C0110;Inês da Silva Soares Reis;particular;999000110;NM4523843;Norte Mútua;Automóvel;Ativa;;17/10/2014;17/10/2027;920,00;874,52;Anual;0;0;17/10/2014
+C0111;Hugo do Rosário Rodrigues Araújo;particular;999000111;NM3984332;Norte Mútua;Automóvel;Ativa;;17/10/2019;17/10/2027;315,65;296,38;Anual;0;1;17/10/2019
+C0112;Carlos de Fátima Reis Moreira;particular;999000112;TV256114;Tejo Vida & Não Vida;Automóvel;Ativa;;10/08/2010;10/08/2027;878,80;850,73;Trimestral;0;0;10/08/2010
+C0113;Talho Central, Lda;empresa;999000113;AG483168;Algarve Garantia;Acidentes de Trabalho;Ativa;;10/08/2024;10/08/2027;2440,22;2394,72;Semestral;0;0;10/08/2024
+C0114;Joana de Jesus Nunes Pires;particular;999000114;AG322672;Algarve Garantia;Automóvel;Ativa;;18/10/2024;18/10/2027;185,27;170,44;Anual;0;0;18/10/2024
+C0115;Beatriz do Rosário Ferreira Vieira;particular;999000115;AG330579;Algarve Garantia;Automóvel;Ativa;;27/11/2017;27/11/2026;619,00;598,65;Trimestral;0;1;27/11/2017
+C0116;Teresa dos Santos Fonseca Ferreira;particular;999000116;MR-0506561;Atlântica Seguros;Multirriscos Habitação;Ativa;;18/10/2023;18/10/2027;297,27;283,38;Anual;0;0;18/10/2023
+C0117;Joana dos Santos Cruz Fernandes;particular;999000117;AU-0719675;Atlântica Seguros;Automóvel;Ativa;;18/10/2018;18/10/2027;858,15;833,97;Anual;0;0;18/10/2018
+C0118;Francisca de Fátima Vieira Marques;particular;999000118;30559483;Lusitânia Proteção;Multirriscos Habitação;Ativa;;18/10/2024;18/10/2027;141,61;131,49;Anual;0;0;18/10/2024
+C0119;Leonor de Fátima Ribeiro Soares;particular;999000119;NM5951426;Norte Mútua;Multirriscos Habitação;Ativa;;04/02/2020;04/02/2027;484,56;477,40;Mensal;0;0;04/02/2020
+C0120;Lavandaria Serra Verde, Lda;empresa;999000120;NM9862887;Norte Mútua;Responsabilidade Civil;Ativa;;04/05/2011;04/05/2027;1053,52;1038,97;Trimestral;0;0;04/05/2011
+C0121;Pastelaria do Castelo, Lda;empresa;999000121;TV662038;Tejo Vida & Não Vida;Responsabilidade Civil;Ativa;;16/08/2022;16/08/2027;252,74;240,25;Semestral;0;0;16/08/2022
+C0122;Bruno de Jesus Matos Lopes;particular;999000122;TV311689;Tejo Vida & Não Vida;Responsabilidade Civil;Ativa;;18/10/2019;18/10/2027;493,20;455,82;Anual;0;0;18/10/2019
+C0123;Manuel da Conceição Cunha Antunes;particular;999000123;AG947203;Algarve Garantia;Multirriscos Habitação;Ativa;;28/02/2019;28/02/2027;228,06;213,74;Semestral;0;0;28/02/2019
+C0124;Miguel Luís Araújo Martins;particular;999000124;AU-0804508;Atlântica Seguros;Automóvel;Ativa;;19/10/2010;19/10/2027;794,76;751,90;Anual;0;1;19/10/2010
+C0125;Carlos da Silva Simões Cruz;particular;999000125;AU-0728122;Atlântica Seguros;Automóvel;Ativa;;19/10/2021;19/10/2027;517,68;488,38;Anual;0;0;19/10/2021
+C0126;Rui de Jesus Araújo Pinto;particular;999000126;NM4446076;Norte Mútua;Automóvel;Ativa;;27/06/2018;27/06/2027;194,24;192,70;Semestral;0;0;27/06/2018
+C0127;Pedro Isabel Costa Moreira;particular;999000127;NM9055810;Norte Mútua;Automóvel;Ativa;;19/10/2020;19/10/2027;763,24;738,14;Anual;0;0;19/10/2020
+C0128;Isabel Manuel Teixeira Ferreira;particular;999000128;NM8988870;Norte Mútua;Responsabilidade Civil;Ativa;;19/10/2017;19/10/2027;755,16;692,81;Anual;0;0;19/10/2017
+C0129;Gonçalo Luís Cardoso Pereira;particular;999000129;NM5007801;Norte Mútua;Automóvel;Ativa;;19/10/2022;19/10/2027;944,87;907,66;Anual;0;0;19/10/2022
+C0130;Luís Filipe Vieira Carvalho;particular;999000130;TV445895;Tejo Vida & Não Vida;Saúde;Ativa;;24/03/2016;24/03/2027;173,64;168,09;Mensal;0;0;24/03/2016
+C0131;Padaria Nova Era, Lda;empresa;999000131;25390082;Lusitânia Proteção;Acidentes de Trabalho;Ativa;;11/09/2025;11/09/2027;1959,66;1804,48;Semestral;0;0;11/09/2025
+C0132;José Augusto Pires Ramos;particular;999000132;42592843;Lusitânia Proteção;Multirriscos Habitação;Ativa;;12/03/2010;12/03/2027;372,60;371,49;Semestral;0;0;12/03/2010
+C0133;Clínica Dentária do Mercado, Lda;empresa;999000133;51842108;Lusitânia Proteção;Acidentes de Trabalho;Ativa;;22/07/2016;22/07/2027;3710,32;3516,89;Semestral;0;0;22/07/2016
+C0134;Nuno Isabel Machado Matos;particular;999000134;78841149;Lusitânia Proteção;Automóvel;Ativa;;20/10/2011;20/10/2027;606,01;586,08;Anual;0;0;20/10/2011
+C0135;Sandra do Rosário Lopes Simões;particular;999000135;13486033;Lusitânia Proteção;Automóvel;Ativa;;20/10/2021;20/10/2027;300,74;298,06;Anual;0;0;20/10/2021
+C0136;Ricardo Isabel Lopes Coelho;particular;999000136;NM3657496;Norte Mútua;Multirriscos Habitação;Ativa;;02/08/2021;02/08/2027;200,84;194,61;Semestral;0;0;02/08/2021
+C0137;Francisca Isabel Carvalho Coelho;particular;999000137;TV310099;Tejo Vida & Não Vida;Automóvel;Ativa;;10/08/2020;10/08/2027;707,52;665,59;Semestral;0;0;10/08/2020
+C0138;Rui Augusto Cunha Pires;particular;999000138;AG392473;Algarve Garantia;Automóvel;Ativa;;21/10/2021;21/10/2027;245,15;238,24;Anual;0;0;21/10/2021
+C0139;Lurdes de Fátima Machado Carvalho;particular;999000139;AG643590;Algarve Garantia;Multirriscos Habitação;Ativa;;21/10/2020;21/10/2027;274,08;254,01;Anual;0;0;21/10/2020
+C0140;Lavandaria São João, Lda;empresa;999000140;RC-0097374;Atlântica Seguros;Responsabilidade Civil;Ativa;;22/06/2023;22/06/2027;319,84;296,97;Trimestral;0;0;22/06/2023
+C0141;Cláudia de Fátima Neves Costa;particular;999000141;81915620;Lusitânia Proteção;Responsabilidade Civil;Ativa;;23/04/2020;23/04/2027;1241,80;1182,67;Semestral;0;0;23/04/2020
+C0142;José dos Santos Monteiro Gonçalves;particular;999000142;85735014;Lusitânia Proteção;Vida;Ativa;;24/04/2025;24/04/2027;182,52;167,76;Mensal;0;0;24/04/2025
+C0143;Maria Filipe Martins Monteiro;particular;999000143;NM4526738;Norte Mútua;Saúde;Ativa;;09/05/2015;09/05/2027;1015,44;986,82;Mensal;0;0;09/05/2015
+C0144;Maria de Jesus Monteiro Araújo;particular;999000144;AU-0102871;Atlântica Seguros;Automóvel;Ativa;;22/10/2017;22/10/2027;886,73;871,91;Anual;0;0;22/10/2017
+C0145;Marta Maria Cunha Gonçalves;particular;999000145;VI-0920554;Atlântica Seguros;Vida;Ativa;;22/10/2015;22/10/2027;505,94;504,43;Anual;0;0;22/10/2015
+C0146;Leonor Manuel Soares Lopes;particular;999000146;SA-0332746;Atlântica Seguros;Saúde;Ativa;;19/03/2025;19/03/2027;987,56;924,68;Trimestral;0;0;19/03/2025
+C0147;Isabel da Silva Neves Soares;particular;999000147;MR-0735819;Atlântica Seguros;Multirriscos Habitação;Ativa;;09/04/2017;09/04/2027;393,42;387,61;Semestral;0;0;09/04/2017
+C0148;Francisca Pires Cardoso;particular;999000148;66767680;Lusitânia Proteção;Automóvel;Ativa;;22/10/2017;22/10/2027;688,87;670,76;Anual;0;0;22/10/2017
+C0149;Nuno da Conceição Nunes Pinto;particular;999000149;NM9884986;Norte Mútua;Automóvel;Ativa;;09/08/2019;09/08/2027;605,92;586,00;Trimestral;0;0;09/08/2019
+C0150;Sofia da Silva Simões Reis;particular;999000150;TV860158;Tejo Vida & Não Vida;Saúde;Ativa;;22/10/2011;22/10/2027;1039,91;997,99;Anual;0;0;22/10/2011
+C0151;Diogo de Fátima Sousa Rodrigues;particular;999000151;TV742210;Tejo Vida & Não Vida;Saúde;Ativa;;25/06/2015;25/06/2027;605,00;578,39;Trimestral;0;0;25/06/2015
+C0152;Filipa Maria Mendes Monteiro;particular;999000152;TV335812;Tejo Vida & Não Vida;Automóvel;Ativa;;22/10/2016;22/10/2027;224,58;206,04;Anual;0;0;22/10/2016
+C0153;Lavandaria Primavera, Lda;empresa;999000153;TV543716;Tejo Vida & Não Vida;Acidentes de Trabalho;Ativa;;22/10/2016;22/10/2027;3621,79;3578,84;Anual;0;0;22/10/2016
+C0154;Rita Isabel Gonçalves Vieira;particular;999000154;TV535321;Tejo Vida & Não Vida;Automóvel;Ativa;;22/10/2023;22/10/2027;846,02;812,70;Anual;0;0;22/10/2023
+C0155;Luís dos Santos Ramos Costa;particular;999000155;TV320419;Tejo Vida & Não Vida;Saúde;Ativa;;15/06/2025;15/06/2027;388,92;378,70;Mensal;0;0;15/06/2025
+C0156;Rita Moreira Lopes;particular;999000156;AG778362;Algarve Garantia;Multirriscos Habitação;Ativa;;23/10/2011;23/10/2027;212,23;198,53;Anual;0;1;23/10/2011
+C0157;Oficina Sol Nascente, Lda;empresa;999000157;AG962892;Algarve Garantia;Acidentes de Trabalho;Ativa;;23/10/2011;23/10/2027;2460,68;2407,71;Anual;0;0;23/10/2011
+C0158;Mariana de Fátima Martins Antunes;particular;999000158;MR-0460678;Atlântica Seguros;Multirriscos Habitação;Ativa;;12/07/2013;12/07/2027;475,20;441,64;Trimestral;0;0;12/07/2013
+C0159;Catarina Isabel Rocha Gomes;particular;999000159;65789184;Lusitânia Proteção;Saúde;Ativa;;10/02/2018;10/02/2027;719,76;684,18;Mensal;0;0;10/02/2018
+C0160;Beatriz de Fátima Vieira Simões;particular;999000160;77847520;Lusitânia Proteção;Automóvel;Ativa;;23/10/2016;23/10/2027;869,98;801,82;Anual;0;0;23/10/2016
+C0161;Gráfica São João, Lda;empresa;999000161;TV513078;Tejo Vida & Não Vida;Acidentes de Trabalho;Ativa;;10/08/2025;10/08/2027;1702,14;1599,76;Semestral;0;1;10/08/2025
+C0162;Rita dos Santos Ramos Matos;particular;999000162;TV757442;Tejo Vida & Não Vida;Automóvel;Ativa;;23/10/2013;23/10/2027;851,37;788,31;Anual;0;0;23/10/2013
+C0163;António de Jesus Carvalho Lopes;particular;999000163;AG198481;Algarve Garantia;Multirriscos Habitação;Ativa;;24/10/2012;24/10/2027;121,47;116,69;Anual;0;0;24/10/2012
+C0164;Padaria Avenida, Lda;empresa;999000164;AG467220;Algarve Garantia;Responsabilidade Civil;Ativa;;24/10/2017;24/10/2027;1140,00;1050,69;Anual;0;0;24/10/2017
+C0165;Maria dos Santos Alves Matos;particular;999000165;MR-0743615;Atlântica Seguros;Multirriscos Habitação;Ativa;;16/09/2016;16/09/2027;210,56;194,78;Trimestral;0;0;16/09/2016
+C0166;Isabel Costa Vieira;particular;999000166;20147001;Lusitânia Proteção;Responsabilidade Civil;Ativa;;12/04/2017;12/04/2027;1298,54;1212,46;Semestral;0;0;12/04/2017
+C0167;Mariana Almeida Alves;particular;999000167;58090122;Lusitânia Proteção;Saúde;Ativa;;28/06/2019;28/06/2027;839,88;776,23;Mensal;0;0;28/06/2019
+C0168;Rita Luís Pereira Coelho;particular;999000168;NM5082621;Norte Mútua;Multirriscos Habitação;Ativa;;24/10/2021;24/10/2027;153,84;150,23;Mensal;0;0;24/10/2021
+C0169;Rita Isabel Cardoso Pinto;particular;999000169;TV851022;Tejo Vida & Não Vida;Automóvel;Ativa;;24/10/2019;24/10/2027;670,36;634,21;Anual;0;0;24/10/2019
+C0170;Farmácia Alvorada, Lda;empresa;999000170;RC-0035118;Atlântica Seguros;Responsabilidade Civil;Ativa;;02/07/2014;02/07/2027;507,40;471,56;Semestral;0;0;02/07/2014
+C0171;Padaria São João, Lda;empresa;999000171;13092548;Lusitânia Proteção;Acidentes de Trabalho;Ativa;;25/10/2018;25/10/2027;1001,33;994,37;Anual;0;1;25/10/2018
+C0172;Marta Manuel Sousa Rocha;particular;999000172;NM6796382;Norte Mútua;Automóvel;Ativa;;25/10/2020;25/10/2027;701,78;680,68;Anual;0;0;25/10/2020
+C0173;Mariana Isabel Ramos Vieira;particular;999000173;AU-0721928;Atlântica Seguros;Automóvel;Ativa;;13/03/2015;13/03/2027;508,16;480,76;Trimestral;0;0;13/03/2015
+C0174;João Luís Sousa Mendes;particular;999000174;MR-0130302;Atlântica Seguros;Multirriscos Habitação;Ativa;;26/10/2021;26/10/2027;185,79;172,03;Anual;0;0;26/10/2021
+C0175;Tiago Lopes Soares;particular;999000175;86481104;Lusitânia Proteção;Multirriscos Habitação;Ativa;;26/10/2016;26/10/2027;497,31;485,18;Anual;0;0;26/10/2016
+C0176;Catarina Maria Teixeira Martins;particular;999000176;73846382;Lusitânia Proteção;Saúde;Ativa;;17/08/2019;17/08/2027;572,76;572,19;Mensal;0;0;17/08/2019
+C0177;Carpintaria Central, Lda;empresa;999000177;54594302;Lusitânia Proteção;Acidentes de Trabalho;Ativa;;26/10/2019;26/10/2027;3052,38;2920,94;Anual;0;0;26/10/2019
+C0178;Teresa Filipe Oliveira Moreira;particular;999000178;TV594385;Tejo Vida & Não Vida;Saúde;Ativa;;01/06/2020;01/06/2027;712,92;657,68;Trimestral;0;0;01/06/2020
+C0179;Joana Maria Machado Rodrigues;particular;999000179;AG105343;Algarve Garantia;Saúde;Ativa;;13/08/2018;13/08/2027;203,32;199,53;Trimestral;0;0;13/08/2018
+C0180;Filipa Maria Gonçalves Pires;particular;999000180;AG727894;Algarve Garantia;Saúde;Ativa;;25/06/2025;25/06/2027;1260,20;1244,03;Trimestral;0;0;25/06/2025
+C0181;Gonçalo Isabel Sousa Fernandes;particular;999000181;AU-0589110;Atlântica Seguros;Automóvel;Ativa;;09/08/2016;09/08/2027;306,84;300,82;Trimestral;0;0;09/08/2016
+C0182;Catarina da Conceição Martins Fernandes;particular;999000182;MR-0900549;Atlântica Seguros;Multirriscos Habitação;Ativa;;27/10/2017;27/10/2027;377,22;354,20;Anual;0;0;27/10/2017
+C0183;Sofia Augusto Nunes Ferreira;particular;999000183;NM2742667;Norte Mútua;Automóvel;Ativa;;27/10/2019;27/10/2027;315,89;294,67;Anual;0;0;27/10/2019
+C0184;Sandra da Silva Simões Marques;particular;999000184;NM8257483;Norte Mútua;Multirriscos Habitação;Ativa;;27/10/2013;27/10/2027;272,62;271,80;Anual;0;0;27/10/2013
+C0185;Marta da Conceição Araújo Cunha;particular;999000185;TV361698;Tejo Vida & Não Vida;Automóvel;Ativa;;27/10/2019;27/10/2027;562,19;529,87;Anual;0;0;27/10/2019
+C0186;Jorge Reis Lopes;particular;999000186;AG381838;Algarve Garantia;Automóvel;Ativa;;28/10/2024;28/10/2027;971,23;940,20;Anual;0;0;28/10/2024
+C0187;Leonor Luís Rodrigues Pereira;particular;999000187;AG714036;Algarve Garantia;Multirriscos Habitação;Ativa;;28/10/2024;28/10/2027;168,44;160,88;Anual;0;0;28/10/2024
+C0188;Gráfica Alvorada, Lda;empresa;999000188;AT-0217631;Atlântica Seguros;Acidentes de Trabalho;Ativa;;07/12/2011;07/12/2026;3835,04;3580,80;Trimestral;0;0;07/12/2011
+C0189;João da Conceição Teixeira Soares;particular;999000189;MR-0820815;Atlântica Seguros;Multirriscos Habitação;Ativa;;19/09/2019;19/09/2027;509,40;476,07;Trimestral;0;0;19/09/2019
+C0190;Helena da Silva Vieira Antunes;particular;999000190;AU-0342114;Atlântica Seguros;Automóvel;Ativa;;11/07/2014;11/07/2027;524,52;517,28;Mensal;0;0;11/07/2014
+C0191;José de Jesus Pereira Rodrigues;particular;999000191;38949379;Lusitânia Proteção;Automóvel;Ativa;;21/03/2020;21/03/2027;619,10;588,50;Semestral;0;0;21/03/2020
+C0192;Paulo do Rosário Rocha Carvalho;particular;999000192;TV239996;Tejo Vida & Não Vida;Automóvel;Ativa;;28/10/2017;28/10/2027;362,19;350,28;Anual;0;0;28/10/2017
+C0193;Luís Filipe Monteiro Teixeira;particular;999000193;AG180773;Algarve Garantia;Multirriscos Habitação;Ativa;;29/10/2024;29/10/2027;129,81;125,78;Anual;0;0;29/10/2024
+C0194;Nuno Isabel Reis Gonçalves;particular;999000194;AG760728;Algarve Garantia;Multirriscos Habitação;Ativa;;10/10/2021;10/10/2027;106,34;103,75;Semestral;0;0;10/10/2021
+C0195;António da Conceição Neves Matos;particular;999000195;SA-0616803;Atlântica Seguros;Saúde;Ativa;;20/08/2012;20/08/2027;339,20;311,19;Trimestral;0;0;20/08/2012
+C0196;Carlos Luís Pinto Neves;particular;999000196;AU-0550591;Atlântica Seguros;Automóvel;Ativa;;29/10/2020;29/10/2027;469,18;459,53;Anual;0;0;29/10/2020
+C0197;Nuno da Conceição Gomes Monteiro;particular;999000197;AU-0855261;Atlântica Seguros;Automóvel;Ativa;;09/09/2010;09/09/2027;624,50;611,06;Semestral;0;0;09/09/2010
+C0198;Teresa Antunes Simões;particular;999000198;AU-0471612;Atlântica Seguros;Automóvel;Ativa;;02/12/2021;02/12/2026;940,60;891,56;Trimestral;0;0;02/12/2021
+C0199;António Luís Carvalho Rodrigues;particular;999000199;88409033;Lusitânia Proteção;Automóvel;Ativa;;21/11/2016;21/11/2026;896,40;872,83;Trimestral;0;0;21/11/2016
+C0200;Rita de Jesus Rocha Pinto;particular;999000200;NM4034255;Norte Mútua;Automóvel;Ativa;;04/03/2021;04/03/2027;949,16;922,41;Trimestral;0;1;04/03/2021
+C0201;Sandra de Jesus Teixeira Machado;particular;999000201;NM3788456;Norte Mútua;Saúde;Ativa;;29/10/2014;29/10/2027;390,12;378,02;Anual;0;0;29/10/2014
+C0202;Beatriz Maria Cunha Pires;particular;999000202;AG373374;Algarve Garantia;Multirriscos Habitação;Ativa;;10/04/2011;10/04/2027;203,64;199,84;Mensal;0;1;10/04/2011
+C0203;Joana Manuel Ribeiro Araújo;particular;999000203;AU-0489028;Atlântica Seguros;Automóvel;Ativa;;30/10/2014;30/10/2027;316,61;298,41;Anual;0;0;30/10/2014
+C0204;Marta Augusto Matos Rocha;particular;999000204;SA-0360595;Atlântica Seguros;Saúde;Ativa;;19/03/2010;19/03/2027;1155,92;1116,83;Trimestral;0;1;19/03/2010
+C0205;Sandra Maria Simões Ferreira;particular;999000205;71526433;Lusitânia Proteção;Automóvel;Ativa;;28/02/2023;28/02/2027;580,28;579,70;Semestral;0;0;28/02/2023
+C0206;Helena Augusto Coelho Alves;particular;999000206;50289098;Lusitânia Proteção;Multirriscos Habitação;Ativa;;09/10/2023;09/10/2027;326,10;305,91;Semestral;0;0;09/10/2023
+C0207;Maria Simões Pires;particular;999000207;NM1904376;Norte Mútua;Automóvel;Ativa;;22/09/2012;22/09/2027;537,64;516,46;Trimestral;0;0;22/09/2012
+C0208;Cláudia Isabel Mendes Vieira;particular;999000208;TV608866;Tejo Vida & Não Vida;Vida;Ativa;;30/10/2015;30/10/2027;1840,00;1713,22;Anual;0;0;30/10/2015
+C0209;Nuno da Silva Matos Monteiro;particular;999000209;TV278467;Tejo Vida & Não Vida;Saúde;Ativa;;30/10/2019;30/10/2027;50,84;50,04;Anual;0;0;30/10/2019
+C0210;Tiago Maria Carvalho Alves;particular;999000210;TV255420;Tejo Vida & Não Vida;Multirriscos Habitação;Ativa;;30/10/2020;30/10/2027;114,95;107,43;Anual;0;0;30/10/2020
+C0211;Sandra Isabel Ramos Cardoso;particular;999000211;TV424388;Tejo Vida & Não Vida;Automóvel;Ativa;;10/06/2025;10/06/2027;935,68;891,97;Trimestral;0;0;10/06/2025
+C0212;Talho do Mercado, Lda;empresa;999000212;RC-0674103;Atlântica Seguros;Responsabilidade Civil;Ativa;;31/10/2012;31/10/2027;1480,00;1357,80;Anual;0;0;31/10/2012
+C0213;Leonor Moreira Carvalho;particular;999000213;75186905;Lusitânia Proteção;Saúde;Ativa;;21/05/2025;21/05/2027;661,08;659,76;Trimestral;0;0;21/05/2025
+C0214;Nuno dos Santos Rocha Ramos;particular;999000214;NM6207798;Norte Mútua;Saúde;Ativa;;03/11/2013;03/11/2026;1178,76;1156,78;Mensal;0;0;03/11/2013
+C0215;Gráfica do Castelo, Lda;empresa;999000215;NM2206449;Norte Mútua;Acidentes de Trabalho;Ativa;;31/10/2016;31/10/2027;3850,00;3551,66;Anual;0;0;31/10/2016
+C0216;Rui Manuel Tavares Lopes;particular;999000216;AU-0655997;Atlântica Seguros;Automóvel;Ativa;;15/03/2023;15/03/2027;612,40;493,87;Anual;1;0;15/03/2023
+C0217;Teresa Cristina Faria Nogueira;particular;999000217;TV313754;Tejo Vida & Não Vida;Multirriscos Habitação;Ativa;;02/05/2015;02/05/2027;286,30;281,10;Anual;0;1;02/05/2015
+C0217;Teresa Cristina Faria Nogueira;particular;999000217;TV775156;Tejo Vida & Não Vida;Automóvel;Anulada;14/07/2026;11/02/2016;;534,00;520,00;Anual;0;0;02/05/2015
+C0218;Paulo Jorge Antunes Brito;particular;999000218;NM1244542;Norte Mútua;Saúde;Ativa;;15/01/2020;15/01/2027;610,00;598,04;Anual;0;0;10/09/2019
+C0218;Paulo Jorge Antunes Brito;particular;999000218;NM1764767;Norte Mútua;Automóvel;Ativa;;10/09/2019;10/09/2027;455,00;399,12;Anual;0;1;10/09/2019
+C0219;Helena Sofia Pires Matos;particular;999000219;78861249;Lusitânia Proteção;Multirriscos Habitação;Anulada;30/06/2026;01/03/2017;;240,00;236,00;Anual;0;0;20/01/2017
+C0219;Helena Sofia Pires Matos;particular;999000219;90798790;Lusitânia Proteção;Automóvel;Ativa;;20/01/2017;20/01/2027;702,00;573,10;Anual;2;0;20/01/2017
+C0220;Bruno Miguel Correia Sá;particular;999000220;AG247093;Algarve Garantia;Automóvel;Ativa;;01/04/2025;01/04/2027;389,50;347,10;Anual;1;0;01/04/2025
+C0221;Metalúrgica Ribeira, Lda;empresa;999000221;NM5345405;Norte Mútua;Acidentes de Trabalho;Ativa;;01/02/2012;01/02/2027;2480,00;2040,00;Anual;0;2;01/02/2012
+C0221;Metalúrgica Ribeira, Lda;empresa;999000221;NM8531771;Norte Mútua;Responsabilidade Civil;Ativa;;01/06/2013;01/06/2027;520,00;515,00;Anual;0;0;01/02/2012
+C0222;Inês Margarida Rocha Pinto;particular;999000222;TV757454;Tejo Vida & Não Vida;Vida;Ativa;;21/07/2014;21/07/2027;420,00;420,00;Anual;0;0;18/04/2011
+C0222;Inês Margarida Rocha Pinto;particular;999000222;TV777845;Tejo Vida & Não Vida;Automóvel;Ativa;;18/04/2011;18/04/2027;498,00;480,00;Anual;0;0;18/04/2011
+C0222;Inês Margarida Rocha Pinto;particular;999000222;TV946697;Tejo Vida & Não Vida;Multirriscos Habitação;Ativa;;03/05/2012;03/05/2027;312,00;305,00;Anual;0;0;18/04/2011
+C0223;Fernando José Baptista Leal;particular;999000223;AU-0387202;Atlântica Seguros;Automóvel;Ativa;;09/06/2014;09/06/2027;520,00;478,00;Anual;0;0;09/06/2014
+C0223;Fernando José Baptista Leal;particular;999000223;MR-0349732;Atlântica Seguros;Multirriscos Habitação;Ativa;;14/02/2015;14/02/2027;298,40;290,00;Anual;0;0;09/06/2014
+C0224;Sílvia Raquel Mendes Cardoso;particular;999000224;58842648;Lusitânia Proteção;Automóvel;Anulada;20/07/2025;03/03/2014;;410,00;402,00;Anual;0;0;05/11/2013
+C0224;Sílvia Raquel Mendes Cardoso;particular;999000224;93117105;Lusitânia Proteção;Saúde;Ativa;;05/11/2013;05/11/2026;684,00;660,00;Anual;0;0;05/11/2013
+C0225;Tiago André Fonseca Vaz;particular;999000225;AG331325;Algarve Garantia;Automóvel;Ativa;;10/02/2025;10/02/2027;356,00;345,60;Anual;0;1;10/02/2025
+C0226;Ana Luísa Moreira Teixeira;particular;999000226;AU-0811070;Atlântica Seguros;Automóvel;Ativa;;22/08/2016;22/08/2027;498,20;489,00;Anual;0;0;22/08/2016
+C0227;Padaria Flor do Campo, Lda;empresa;999000227;73167486;Lusitânia Proteção;Acidentes de Trabalho;Ativa;;12/03/2018;12/03/2027;1320,00;1290,00;Anual;0;0;12/03/2018
+C0228;Construções Atlas, S.A.;empresa;999000228;TV113655;Tejo Vida & Não Vida;Acidentes de Trabalho;Ativa;;01/09/2010;01/09/2027;3150,00;3080,00;Anual;0;0;01/09/2010
+C0228;Construções Atlas, S.A.;empresa;999000228;TV466892;Tejo Vida & Não Vida;Multirriscos Empresa;Ativa;;10/01/2011;10/01/2027;1240,00;1215,00;Anual;0;0;01/09/2010
+C0228;Construções Atlas, S.A.;empresa;999000228;TV947411;Tejo Vida & Não Vida;Responsabilidade Civil;Ativa;;01/09/2010;01/09/2027;890,00;872,00;Anual;0;0;01/09/2010
+C0229;Têxteis Vale do Ave, S.A.;empresa;999000229;AT-0804264;Atlântica Seguros;Acidentes de Trabalho;Ativa;;15/01/2014;15/01/2027;2210,00;2170,00;Anual;0;0;15/01/2014
+C0229;Têxteis Vale do Ave, S.A.;empresa;999000229;ME-0616525;Atlântica Seguros;Multirriscos Empresa;Ativa;;15/01/2014;15/01/2027;980,00;962,00;Anual;0;0;15/01/2014
+C0229;Têxteis Vale do Ave, S.A.;empresa;999000229;RC-0521255;Atlântica Seguros;Responsabilidade Civil;Ativa;;15/01/2014;15/01/2027;640,00;630,00;Anual;0;0;15/01/2014
+C0230;Clínica Dentária Sorriso, Lda;empresa;999000230;AG586401;Algarve Garantia;Responsabilidade Civil;Ativa;;06/05/2019;06/05/2027;455,00;447,00;Anual;0;0;06/05/2019
+C0230;Clínica Dentária Sorriso, Lda;empresa;999000230;AG749309;Algarve Garantia;Multirriscos Empresa;Ativa;;06/05/2019;06/05/2027;720,00;708,00;Anual;0;0;06/05/2019

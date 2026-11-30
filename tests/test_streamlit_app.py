@@ -55,7 +55,7 @@ def test_demo_flow_embedded_en_default_then_pt(embedded):
     assert "€1,276.88" in md and "€187.92" in md and "15 issues" in md and "5 insurers" in md
     assert "October 2026" in md and "to be validated with brokers" in md
     assert not at.info  # embedded mode: no fallback banner
-    assert len(at.selectbox(key='ins_sel').options) == 5 and len(at.text_area) == 1
+    assert len(at.selectbox(key='ins_sel').options) == 5 and len([a for a in at.text_area if a.key.startswith('email_')]) == 1
     email = at.text_area[0].value  # the email itself stays in formal PT-PT
     assert email.startswith("Assunto:") and "Exmos. Senhores" in email
     assert "seu sistema" not in email and "confirme antes" not in email
@@ -222,7 +222,10 @@ def test_ai_switch_with_mocked_provider(embedded, monkeypatch):
     at.button(key="ai_unseen").click().run()
     assert not at.exception and "€1,088.96" not in _md(at) and calls == []
     at.selectbox(key="ai_w_provider").set_value("gemini").run()
-    assert at.text_input(key="ai_w_model_gemini").value == "gemini-2.5-flash"
+    assert at.selectbox(key="ai_w_model_gemini").value == "gemini-2.5-flash"
+    at.selectbox(key="ai_w_model_gemini").set_value("__other__").run()
+    assert at.text_input(key="ai_w_model_custom_gemini").value == ""
+    at.selectbox(key="ai_w_model_gemini").set_value("gemini-2.5-flash").run()
     at.text_input(key="ai_w_key").input(key).run()
     at.button(key="ai_test").click().run()
     md = _md(at)
@@ -236,3 +239,48 @@ def test_ai_switch_with_mocked_provider(embedded, monkeypatch):
     # forget the key: connection gone, switch falls back to 'not connected'
     at.button(key="ai_forget").click().run()
     assert "ai_conn" not in at.session_state and at.session_state["ai_w_key"] == ""
+
+
+def test_three_tabs_demo_flow(embedded):
+    """One demo click loads all three tabs: Commissions headline unchanged, Cross-sell and Retention headlines,
+    row selection -> evidence card, drafts, PT toggle covers the new copy."""
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    assert [t.label for t in at.tabs] == ["Commissions", "Cross-sell", "Retention"]
+    md = _md(at)
+    assert md.count("No portfolio export loaded yet") == 2  # empty states name the file needed
+    at.button(key="btn_demo").click().run()
+    assert not at.exception
+    md = _md(at)
+    assert "€1,088.96" in md and "€15,388.08" in md and "/ year in new commission" in md
+    assert "€625.94" in md and "/ year of commission at risk" in md and "3 high-risk" in md
+    assert "Nothing is sent without your approval." in md
+    rows = [b for b in at.button if b.key and b.key.startswith("ch_row_")]
+    assert len(rows) == 6
+    teresa = next(b for b in rows if "Teresa" in b.proto.label)
+    teresa.click().run()
+    md = _md(at)
+    assert "+35 pts" in md and "Email: cancellation intent" in md and "Call the client this week" in md
+    d = at.text_area(key="ch_draft_C0217_r").value
+    assert d.startswith("Assunto:") and "Exmo(a)." in d
+    at.selectbox(key="xs_f_stat").set_value("retain_first").run()
+    assert len([b for b in at.button if b.key and b.key.startswith("xs_row_")]) == 2
+    at.radio(key="lang").set_value("PT").run()
+    md = _md(at)
+    assert not at.exception and [t.label for t in at.tabs] == ["Comissões", "Venda cruzada", "Retenção"]
+    assert "/ ano em nova comissão" in md and "/ ano de comissão em risco" in md
+
+
+def test_tabs_upload_portfolio_and_bad_file(embedded):
+    from core.book import DEMO_BOOK
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    # AppTest cannot drive st.file_uploader; exercise the same path the uploader uses
+    import growth_ui  # noqa: F401  (app dir is on sys.path inside the app)
+    at.session_state["book"] = {"name": "bad.csv", "data": b"a;b\n1;2\n", "messages": [], "origin": "uploaded file",
+                                "simulated": False}
+    at.run()
+    assert not at.exception and "does not look like a portfolio export" in "".join(e.value for e in at.error)
+    at.session_state["book"] = {"name": DEMO_BOOK.name, "data": DEMO_BOOK.read_bytes(), "messages": [],
+                                "origin": "uploaded file", "simulated": False}
+    at.run()
+    md = _md(at)
+    assert not at.exception and "/ year in new commission" in md and "0 client emails" in md

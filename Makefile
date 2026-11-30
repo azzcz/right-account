@@ -17,7 +17,7 @@ test:
 	$(PY) -m pytest -q
 
 eval:
-	$(PY) scripts/eval.py
+	$(PY) scripts/eval.py && $(PY) scripts/eval_modules.py
 
 mutations:
 	$(PY) -m tests.audit.mutations

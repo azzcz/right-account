@@ -27,6 +27,8 @@ from core.models import ReconciliationResult  # noqa: E402
 from core.pipeline import DEFAULT_RATES, InputError, reconcile, reconcile_demo  # noqa: E402
 from core.rates import load_rates  # noqa: E402
 from core.report import discrepancies_csv  # noqa: E402
+from core import churn as churn_mod, crosssell as crosssell_mod  # noqa: E402
+from connectors.email_inbox import message_from_raw  # noqa: E402
 
 setup_logging()
 log = logging.getLogger("rightaccount.api")
@@ -161,7 +163,7 @@ def _pick_ctx():
 
 def _forkserver(ctx):
     try:
-        ctx.set_forkserver_preload(["core.pipeline", "core.extract", "pdfplumber", "openpyxl"])
+        ctx.set_forkserver_preload(["core.pipeline", "core.extract", "core.crosssell", "core.churn", "pdfplumber", "openpyxl"])
     except Exception:  # pragma: no cover
         pass
     return ctx
@@ -202,6 +204,10 @@ def _run_killable(fn, args, timeout: float):
 
 
 async def _run(fn, *args) -> ReconciliationResult:
+    return await _run_model(ReconciliationResult, fn, *args)
+
+
+async def _run_model(model, fn, *args):
     async with _RUN_SLOTS:
         status, payload = await asyncio.to_thread(_run_killable, fn, args, RUN_TIMEOUT_S)
     if status == "timeout":
@@ -209,9 +215,9 @@ async def _run(fn, *args) -> ReconciliationResult:
     if status == "input":
         raise HTTPException(422, payload)
     if status == "err":
-        log.error("reconciliation failed: %s", payload)
+        log.error("%s failed: %s", getattr(fn, "__module__", "job"), payload)
         raise HTTPException(500, "Erro interno ao processar. Tente novamente ou use os dados de demonstração.")
-    return ReconciliationResult.model_validate(payload)
+    return model.model_validate(payload)
 
 
 @app.post("/reconcile", response_model=ReconciliationResult)
@@ -283,6 +289,77 @@ async def reconcile_demo_endpoint():
     res = await _run(reconcile_demo)
     _remember(res)
     return res
+
+
+# ------------------------------------------------------------------ Cross-sell and Retention
+MAX_EMAILS = 200
+MAX_EMAIL_BYTES = 1024 * 1024
+BOOK_EXT = (".csv", ".xlsx", ".xlsm")
+
+
+def _ai_from_form(allow_llm: bool, provider: str, model: str, key: str, base: str):
+    if not allow_llm:
+        return None
+    if provider:
+        if provider not in PROVIDERS:
+            raise HTTPException(422, f"ai_provider must be one of: {', '.join(PROVIDERS)}.")
+        return LLMConfig(provider, model.strip(), key.strip(), base.strip())
+    from core.llm import config_from_env
+    return config_from_env()
+
+
+async def _book_inputs(portfolio: UploadFile, emails: Optional[list[UploadFile]]):
+    """Size/type caps; returns (name, bytes, messages). Unreadable emails are skipped (counted, never echoed)."""
+    name = _safe_name(portfolio.filename)
+    if not name.lower().endswith(BOOK_EXT):
+        raise HTTPException(422, f"{name}: the portfolio export must be CSV or XLSX.")
+    data = await _read_limited(portfolio)
+    if len(data) > MAX_FILE_BYTES:
+        raise HTTPException(413, f"{name}: portfolio export larger than 10 MB.")
+    if not data:
+        raise HTTPException(422, f"{name}: empty portfolio export.")
+    msgs: list[dict] = []
+    for f in (emails or [])[:MAX_EMAILS]:
+        raw = await f.read(MAX_EMAIL_BYTES + 1)
+        await f.close()
+        if 0 < len(raw) <= MAX_EMAIL_BYTES:
+            m = message_from_raw(raw)
+            if m:
+                msgs.append(m)
+    return name, data, msgs
+
+
+@app.post("/crosssell", response_model=crosssell_mod.CrossSellResult)
+async def crosssell_endpoint(portfolio: UploadFile = File(...), emails: Optional[list[UploadFile]] = File(None),
+                             allow_llm: bool = Form(False), ai_provider: str = Form(""), ai_model: str = Form(""),
+                             ai_key: str = Form(""), ai_base_url: str = Form("")):
+    """portfolio: the management system's policy-book export (CSV/XLSX). emails: optional client emails (.eml) used
+    for the 'retain first' exclusion. AI fields (optional, per request, key never stored) only affect the email
+    classification. Message drafts are always the deterministic templates here."""
+    ai = _ai_from_form(allow_llm, ai_provider, ai_model, ai_key, ai_base_url)
+    name, data, msgs = await _book_inputs(portfolio, emails)
+    return await _run_model(crosssell_mod.CrossSellResult, crosssell_mod.run_job, data, name, msgs, ai)
+
+
+@app.post("/crosssell/demo", response_model=crosssell_mod.CrossSellResult)
+async def crosssell_demo_endpoint():
+    return await _run_model(crosssell_mod.CrossSellResult, crosssell_mod.run_job, None, "", None, None)
+
+
+@app.post("/churn", response_model=churn_mod.ChurnResult)
+async def churn_endpoint(portfolio: UploadFile = File(...), emails: Optional[list[UploadFile]] = File(None),
+                         allow_llm: bool = Form(False), ai_provider: str = Form(""), ai_model: str = Form(""),
+                         ai_key: str = Form(""), ai_base_url: str = Form("")):
+    """Churn-risk scores (0-100, every point explained). With allow_llm the AI classifies email intent (method is
+    reported per email); otherwise a deterministic PT+EN keyword classifier."""
+    ai = _ai_from_form(allow_llm, ai_provider, ai_model, ai_key, ai_base_url)
+    name, data, msgs = await _book_inputs(portfolio, emails)
+    return await _run_model(churn_mod.ChurnResult, churn_mod.run_job, data, name, msgs, ai)
+
+
+@app.post("/churn/demo", response_model=churn_mod.ChurnResult)
+async def churn_demo_endpoint():
+    return await _run_model(churn_mod.ChurnResult, churn_mod.run_job, None, "", None, None)
 
 
 @app.get("/export/{run_id}.csv")
