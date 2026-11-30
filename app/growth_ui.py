@@ -43,7 +43,7 @@ TX = {
         "c_action": "Suggested action", "c_risk": "€ at risk", "c_band": "Risk",
         "top": "Showing the top {k} of {n}, ranked by expected commission × signals. Download the CSV for all.",
         "none": "Nothing matches these filters.", "pick": "Selected client",
-        "why": "Why", "signals": "Signals", "evidence": "Policies", "points": "pts",
+        "why": "Why", "signals": "Signals", "evidence": "Policies", "points": "pts", "msgs": "Messages from this client", "no_msgs": "No messages from this client in the inbox: the score comes from the portfolio data below.", "portfolio": "Client portfolio", "from": "From", "intent": "Detected", "intents": {"cancel": "cancellation intent", "price": "price complaint", "service": "service complaint"},
         "draft": "Message to the client (PT-PT, editable)", "preview": "English preview (not sent)",
         "copy": "Copy message", "copied": "Copied", "open_mail": "Open in email app", "download": "Download message", "csv": "Download CSV (all)",
         "ai_btn": "✦ Personalise wording with AI", "ai_label": "Written by AI · review",
@@ -78,7 +78,7 @@ TX = {
         "c_action": "Ação sugerida", "c_risk": "€ em risco", "c_band": "Risco",
         "top": "A mostrar as {k} primeiras de {n}, por comissão esperada × sinais. Descarregue o CSV para ver todas.",
         "none": "Nada corresponde a estes filtros.", "pick": "Cliente selecionado",
-        "why": "Porquê", "signals": "Sinais", "evidence": "Apólices", "points": "pts",
+        "why": "Porquê", "signals": "Sinais", "evidence": "Apólices", "points": "pts", "msgs": "Mensagens deste cliente", "no_msgs": "Sem mensagens deste cliente na caixa: a pontuação vem dos dados da carteira abaixo.", "portfolio": "Carteira do cliente", "from": "De", "intent": "Detetado", "intents": {"cancel": "intenção de anular", "price": "queixa de preço", "service": "queixa de serviço"},
         "draft": "Mensagem ao cliente (PT-PT, editável)", "preview": "Pré-visualização em inglês (não é enviada)",
         "copy": "Copiar mensagem", "copied": "Copiado", "open_mail": "Abrir no programa de email", "download": "Descarregar mensagem", "csv": "Descarregar CSV (tudo)",
         "ai_btn": "✦ Personalizar o texto com IA", "ai_label": "Escrito por IA · reveja",
@@ -161,6 +161,25 @@ def _headline(kicker: str, amount: str, unit: str, meta: str, aria: str) -> None
         <div class="cc-kicker">{html.escape(kicker)}</div>
         <div class="cc-amount" data-testid="cc-headline-{aria[:2].lower()}">{amount} <span style="font-size:1.3rem;font-weight:700">{html.escape(unit)}</span></div>
         <div class="cc-meta">{html.escape(meta)}</div></section>""", unsafe_allow_html=True)
+
+
+def _client_messages(x: dict, client_id: str) -> None:
+    """The client's own emails (sender, date, subject, full text and what was detected), so the broker reads the
+    case in context before acting. Comes from the connected inbox; nothing here is generated."""
+    res = st.session_state.get("ch_res")
+    notes = [n for n in (getattr(res, "emails", None) or []) if n.client_id == client_id]
+    st.markdown(f"<div class='cc-evh'>{html.escape(x['msgs'])} ({len(notes)})</div>", unsafe_allow_html=True)
+    if not notes:
+        st.caption(x["no_msgs"])
+        return
+    for n in notes:
+        tags = ", ".join(x["intents"].get(i, i) for i in n.intents) or "—"
+        head = " · ".join(v for v in (n.date[:16].replace("T", " "), f"{x['from']}: {n.sender}" if n.sender else "") if v)
+        body = html.escape(n.body or "").replace("\n", "<br/>")
+        st.markdown(f"<div class='cc-preview' tabindex='0' role='region' aria-label='{html.escape(n.subject)}'>"
+                    f"<b>{html.escape(n.subject)}</b><br/><span style='font-size:.9em'>{html.escape(head)}</span>"
+                    f"<br/><br/>{body}<br/><br/><i>{html.escape(x['intent'])}: {html.escape(tags)}</i></div>",
+                    unsafe_allow_html=True)
 
 
 def _draft_block(x: dict, lang: str, uid: str, item, personalise, ai_cfg, note, copy_button) -> None:
@@ -275,10 +294,11 @@ def render_crosssell(lang: str, note, copy_button, ai_cfg, on_demo) -> None:
             sig = o.signals_pt if lang == "pt" else o.signals_en
             ev = "".join(f"<li>{html.escape(s)}</li>" for s in sig)
             pol = "".join(f"<li>{html.escape(s)}</li>" for s in o.evidence)
-            with st.expander(f"{x['why']} · {x['signals']} ({o.likelihood}/4)", expanded=False):
+            with st.expander(f"{x['why']} · {x['signals']} ({o.likelihood}/4)", expanded=True):
                 st.markdown(html.escape(o.explanation_pt if lang == "pt" else o.explanation_en))
-                st.markdown(f"<ul class='cc-ev'>{ev}</ul><div class='cc-evh'>{x['evidence']}</div>"
+                st.markdown(f"<ul class='cc-ev'>{ev}</ul><div class='cc-evh'>{x['portfolio']}</div>"
                             f"<ul class='cc-ev'>{pol}</ul>", unsafe_allow_html=True)
+            _client_messages(x, o.client_id)
             _draft_block(x, lang, "xs", o, personalise, ai_cfg, note, copy_button)
 
 
@@ -335,7 +355,8 @@ def render_retention(lang: str, note, copy_button, ai_cfg, on_demo) -> None:
             sig = "".join(f"<li><b>+{s.points} {x['points']}</b> · {html.escape(s.label_pt if lang == 'pt' else s.label_en)}"
                           + (f" — {html.escape(s.evidence)}" if s.evidence else "") + "</li>" for s in r.signals)
             pol = "".join(f"<li>{html.escape(p)}</li>" for p in r.policies)
-            with st.expander(f"{x['signals']} · {x['evidence']}", expanded=False):
-                st.markdown(f"<ul class='cc-ev'>{sig}</ul><div class='cc-evh'>{x['evidence']}</div>"
+            _client_messages(x, r.client_id)
+            with st.expander(f"{x['signals']} · {x['portfolio']}", expanded=True):
+                st.markdown(f"<ul class='cc-ev'>{sig}</ul><div class='cc-evh'>{x['portfolio']}</div>"
                             f"<ul class='cc-ev'>{pol}</ul>", unsafe_allow_html=True)
             _draft_block(x, lang, "ch", r, personalise, ai_cfg, note, copy_button)

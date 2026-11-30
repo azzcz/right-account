@@ -88,6 +88,9 @@ class ClientRisk(BaseModel):
 class EmailNote(BaseModel):
     subject: str
     client_id: str = ""
+    sender: str = ""
+    date: str = ""
+    body: str = ""  # plain text, trimmed: shown to the broker as context for the score
     intents: list[str] = Field(default_factory=list)
     method: str = "keywords"  # keywords | ai | keywords (AI unavailable)
 
@@ -289,7 +292,9 @@ def analyse(book: Book, rates: RateTable, messages: Optional[list[dict]] = None,
             got = classify_ai(text, ai_cfg)
             intents, how = (got, "ai") if got is not None else (intents, "keywords (AI unavailable)")
         subj = (m.get("subject") or "(no subject)")[:120]
-        notes.append(EmailNote(subject=subj, client_id=c.id, intents=intents, method=how))
+        notes.append(EmailNote(subject=subj, client_id=c.id, intents=intents, method=how,
+                               sender=(m.get("sender") or "")[:200], date=(m.get("date") or "")[:40],
+                               body=(m.get("body") or "").strip()[:2000]))
         per_client.setdefault(c.id, {})[subj] = intents
     risks = [score_client(c, book, rates, per_client.get(c.id, {})) for c in clients]
     risks = sorted((r for r in risks if r.score > 0), key=lambda r: (-r.score, -r.eur_at_risk, r.client_id))

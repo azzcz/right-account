@@ -746,7 +746,7 @@ def render_issues(rows, t: dict, lang: str, labels: dict, actions: dict, E, fkey
                         f"**{t['col_act']}:** {E(d.actual) if d.actual is not None else '—'}")
             todo = (CLAWBACK_ACTION[lang] if d.is_clawback and d.delta > 0 else actions[d.type])
             st.markdown(f"**{t['todo']}:** " + todo)
-            with st.expander(t["evidence"], expanded=False):
+            with st.expander(t["evidence"], expanded=True):
                 st.markdown(f"**{t['what']}:** " + (d.explanation_pt if lang == "pt" else d.explanation_en))
                 items = "".join(f"<li>{evidence_html(e, lang)}</li>" for e in d.evidence)
                 st.markdown(f"<ul class='cc-ev'>{items}</ul>", unsafe_allow_html=True)
