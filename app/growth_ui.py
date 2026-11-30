@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import html
+from urllib.parse import quote
 import io
 from typing import Callable
 
@@ -42,7 +43,7 @@ TX = {
         "none": "Nothing matches these filters.", "pick": "Selected client",
         "why": "Why", "signals": "Signals", "evidence": "Policies", "points": "pts",
         "draft": "Message to the client (PT-PT, editable)", "preview": "English preview (not sent)",
-        "copy": "Copy message", "copied": "Copied", "download": "Download message", "csv": "Download CSV (all)",
+        "copy": "Copy message", "copied": "Copied", "open_mail": "Open in email app", "download": "Download message", "csv": "Download CSV (all)",
         "ai_btn": "✦ Personalise wording with AI", "ai_label": "Written by AI · review",
         "ai_fail": "The AI wording did not pass the checks (amounts/facts); the template is kept.",
         "ai_hint": "Connect an AI provider in Sources to personalise the wording (amounts and facts always come from your data).",
@@ -77,7 +78,7 @@ TX = {
         "none": "Nada corresponde a estes filtros.", "pick": "Cliente selecionado",
         "why": "Porquê", "signals": "Sinais", "evidence": "Apólices", "points": "pts",
         "draft": "Mensagem ao cliente (PT-PT, editável)", "preview": "Pré-visualização em inglês (não é enviada)",
-        "copy": "Copiar mensagem", "copied": "Copiado", "download": "Descarregar mensagem", "csv": "Descarregar CSV (tudo)",
+        "copy": "Copiar mensagem", "copied": "Copiado", "open_mail": "Abrir no programa de email", "download": "Descarregar mensagem", "csv": "Descarregar CSV (tudo)",
         "ai_btn": "✦ Personalizar o texto com IA", "ai_label": "Escrito por IA · reveja",
         "ai_fail": "O texto da IA não passou as verificações (valores/factos); mantém-se o modelo.",
         "ai_hint": "Ligue um fornecedor de IA nas Fontes para personalizar o texto (valores e factos vêm sempre dos seus dados).",
@@ -170,6 +171,11 @@ def _draft_block(x: dict, lang: str, uid: str, item, personalise, ai_cfg, note, 
                 unsafe_allow_html=True)
     with st.container(horizontal=True, gap="small", vertical_alignment="center"):
         copy_button(text, x["copy"], x["copied"], f"{x['copy']} · {item.client_name}", uid=key)
+        # mailto: opens the broker's own email app with subject and body pre-filled; the broker picks the
+        # recipient and presses send there, so nothing is ever sent from this app
+        subject, _, body = text.partition("\n\n")
+        subject = subject.replace("Assunto: ", "").replace("Subject: ", "")
+        st.link_button(x["open_mail"], f"mailto:?subject={quote(subject)}&body={quote(body)}")
         st.download_button(x["download"], text.encode("utf-8"), file_name=f"mensagem_{item.client_id}.txt",
                            mime="text/plain", key=f"dl_{key}")
         if ai_cfg is not None and st.button(x["ai_btn"], key=f"ai_{key}"):
