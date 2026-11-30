@@ -24,6 +24,8 @@ for p in (str(ROOT), str(ROOT / "app")):
 
 import settings  # noqa: E402
 import growth_ui  # noqa: E402
+import home_ui  # noqa: E402
+from contact_ui import contact_actions  # noqa: E402
 from core import fmt  # noqa: E402
 from core.messages import localise  # noqa: E402
 from core.models import ReconciliationResult  # noqa: E402
@@ -336,7 +338,7 @@ def run_backend(statements=None, receipts=None, rates=None, ai=None) -> tuple[Re
 
 # ------------------------------------------------------------------ styling
 def inject_css(t: dict, lang: str) -> None:
-    """Deliberate visual system: one brand green, neutral inks with
+    """Deliberate visual system: one brand blue, neutral inks with
     >= 7:1 contrast for text, 3.6:1 field/card borders (WCAG 1.4.11), tabular numerals, 8 px spacing grid,
     visible 3 px focus ring with white gap (WCAG 2.4.7), big projector-readable headline."""
     uploader_pt = ""
@@ -351,11 +353,19 @@ def inject_css(t: dict, lang: str) -> None:
     st.markdown(
         f"""
         <style>
-        :root {{ --ink:#111827; --ink2:#374151; --ink3:#4B5563; --brand9:#0B3D2E; --brand7:#0E6B47; --brand05:#E7F3EC;
-                 --surface:#F4F8F5; --line:#7A8A82; --hair:#D7E2DC; --accent:#FBBF24; --against:#9A3412; }}
+        :root {{ --ink:#111827; --ink2:#374151; --ink3:#4B5563; --brand9:#1E1B4B; --brand7:#4338CA; --brand05:#EEF0FE;
+                 --surface:#F5F6FD; --line:#6B7280; --hair:#DADDF5; --accent:#FBBF24; --against:#9A3412; }}
         html, body, [class*="st-"] {{ font-feature-settings:"tnum" 1, "lnum" 1; }}
         /* Streamlit's top bar (Fork / GitHub / menu on Community Cloud) is fixed and overlaps the page: hide it */
         header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"] {{ display:none !important; }}
+        /* section switcher (Overview | Commissions | Cross-sell | Retention): a radio group styled as tabs */
+        .st-key-nav [role="radiogroup"] {{ gap:4px; border-bottom:2px solid #DCDFEA; }}
+        .st-key-nav [role="radiogroup"] label {{ padding:10px 18px; margin:0 0 -2px 0; border-bottom:3px solid transparent; cursor:pointer; }}
+        .st-key-nav [role="radiogroup"] label > div > div:first-child:not([data-testid]) {{ display:none; }}
+        .st-key-nav [role="radiogroup"] label p {{ font-size:1.05rem; font-weight:600; color:#4A5168; }}
+        .st-key-nav [role="radiogroup"] label[data-selected="true"] {{ border-bottom-color:#4F46E5; }}
+        .st-key-nav [role="radiogroup"] label[data-selected="true"] p {{ color:#1E1B4B; font-weight:700; }}
+        .st-key-nav [role="radiogroup"] label:has(input:focus-visible) {{ outline:3px solid #4F46E5; outline-offset:2px; border-radius:6px; }}
         .block-container, [data-testid="stMainBlockContainer"] {{ padding-top:1.25rem !important; padding-bottom:2rem; max-width:1200px; }}
         h1, h2, h3 {{ color:var(--ink); letter-spacing:-.01em; }}
         h2, h3 {{ font-size:1.45rem !important; font-weight:700 !important; margin-top:.2rem !important; padding-top:.4rem !important; }}
@@ -394,7 +404,7 @@ def inject_css(t: dict, lang: str) -> None:
         .cc-table th {{ background:var(--surface); text-align:left; font-weight:700; padding:.6rem .75rem;
                         border-bottom:1px solid var(--line); white-space:nowrap; }}
         .cc-table td {{ padding:.5rem .75rem; border-bottom:1px solid var(--hair); vertical-align:top; }}
-        .cc-table tbody tr:nth-child(even) td {{ background:#FAFCFB; }}
+        .cc-table tbody tr:nth-child(even) td {{ background:#FAFAFF; }}
         .cc-table .num {{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }}
         .cc-table .mono {{ font-variant-numeric:tabular-nums; white-space:nowrap; }}
         .cc-table .pos {{ color:var(--brand9); }} .cc-table .neg {{ color:var(--against); }}
@@ -592,21 +602,25 @@ def render_result(res: ReconciliationResult, t: dict, lang: str, fell_back: bool
     else:
         insurers = sorted({d.insurer for d in res.discrepancies})
         types = sorted({d.type for d in res.discrepancies}, key=lambda x: labels[x])
-        f1, f2, f3 = st.columns([1, 1, 1.5])
+        hx = home_ui.HX[lang]
+        home_ui.todo_progress(hx, "c", [d.id for d in res.discrepancies])
+        f1, f2, f3, f4 = st.columns([1, 1, 1.4, 0.9])
         sel_ins = f1.selectbox(t["filters_ins"], [None] + insurers, format_func=lambda x: t["all_f"] if x is None else x,
                                key=f"f_ins_{lang}")
         sel_type = f2.selectbox(t["filters_type"], [None] + types,
                                 format_func=lambda x: t["all_m"] if x is None else labels[x], key=f"f_type_{lang}")
         sel_dir = f3.radio(t["filters_dir"], ["all", "pos", "neg"], horizontal=True, key=f"f_dir_{lang}",
-                           format_func=lambda x: t[f"dir_{x}"])
+                           format_func=lambda x: t[f"dir_{x}"], help=t["legend"])
+        sel_todo = home_ui.todo_filter(hx, f4, f"f_todo_{lang}")
         rows = [d for d in res.discrepancies
                 if (sel_ins is None or d.insurer == sel_ins) and (sel_type is None or d.type == sel_type)
-                and (sel_dir == "all" or (sel_dir == "pos" and d.delta > 0) or (sel_dir == "neg" and d.delta < 0))]
+                and (sel_dir == "all" or (sel_dir == "pos" and d.delta > 0) or (sel_dir == "neg" and d.delta < 0))
+                and home_ui.todo_match("c", d.id, sel_todo)]
         rows.sort(key=lambda d: (-abs(d.delta), d.insurer, d.policy_number))
         if not rows:
             st.warning(t["no_match_filter"])
         else:
-            render_issues(rows, t, lang, labels, actions, E, f"{lang}_{sel_ins}_{sel_type}_{sel_dir}", ai_ins)
+            render_issues(rows, t, lang, labels, actions, E, f"{lang}_{sel_ins}_{sel_type}_{sel_dir}_{sel_todo}", ai_ins)
         st.download_button(t["download_csv"], discrepancies_csv(res.discrepancies).encode("utf-8-sig"),
                            file_name=f"right_account_{res.period}.csv", mime="text/csv", key="dl_csv")
     if res.fuzzy_matches:
@@ -636,12 +650,14 @@ def render_result(res: ReconciliationResult, t: dict, lang: str, fell_back: bool
             note(f"{t['files']}: {html.escape(', '.join(s.statement_files))}{ai_tag} · "
                  f"{fmt.plural(s.line_count, t['lines_s'], t['lines_p'])}")
             key = f"email_{res.run_id}_{s.insurer}"
+            if key not in st.session_state:
+                st.session_state[key] = s.email_draft_pt
             if lang == "pt":
-                text = st.text_area(t["email"], value=s.email_draft_pt, height=360, key=key)
+                text = st.text_area(t["email"], height=360, key=key)
             else:
                 ce, cp = st.columns([3, 2])
                 with ce:
-                    text = st.text_area(t["email"], value=s.email_draft_pt, height=380, key=key)
+                    text = st.text_area(t["email"], height=380, key=key)
                 with cp:
                     st.markdown(f"<div class='cc-label'>{t['email_preview']}</div>", unsafe_allow_html=True)
                     prev = html.escape(s.email_draft_en).replace("\n", "<br/>")
@@ -652,7 +668,8 @@ def render_result(res: ReconciliationResult, t: dict, lang: str, fell_back: bool
             subject = subject.replace("Assunto: ", "").replace("Subject: ", "")
             with st.container(horizontal=True, gap="small", key="email_actions", vertical_alignment="center"):
                 copy_button(text, t["copy"], t["copied"], f"{t['copy_aria']} {s.insurer}", uid=key)
-                st.link_button(t["open_mail"], f"mailto:?subject={quote(subject)}&body={quote(body)}")
+                # email / WhatsApp / Teams / call invite: each only opens the broker's own tool, pre-filled
+                contact_actions(text, st.session_state.get("lang", "EN"), key, who=s.insurer)
                 st.download_button(t["download_email"], text.encode("utf-8"),
                                    file_name=f"email_{s.insurer.split()[0].lower()}_{s.period}.txt",
                                    mime="text/plain", key=f"dl_{key}")
@@ -685,20 +702,20 @@ def render_issues(rows, t: dict, lang: str, labels: dict, actions: dict, E, fkey
         st.session_state["sel_id"] = st.session_state[pick_key]
 
     cur = st.session_state["sel_id"]
-    note(t["legend"])
     left, right = st.columns([1.6, 1], gap="medium")
     with left:
         st.markdown(
             f"<div class='cc-thead' aria-hidden='true'><span>#</span><span>{html.escape(t['col_ins'])}</span>"
             f"<span>{html.escape(t['col_type'])}</span><span class='r'>{html.escape(t['col_delta'])}</span>"
-            f"<span>{html.escape(t['col_sev'])}</span></div>", unsafe_allow_html=True)
+            f"<span>{html.escape(home_ui.HX[lang]['status'])}</span></div>", unsafe_allow_html=True)
         with st.container(key="issue_rows", gap=None):
             for n, d in enumerate(rows, 1):
                 sign = "pos" if d.delta > 0 else ("neg" if d.delta < 0 else "zero")
                 marker = f"▶ {n}" if d.id == cur else str(n)
                 ins_txt = f"{d.insurer} · AI" if d.insurer in ai_ins else d.insurer
                 cells = [_cell(marker), _cell(ins_txt), _cell(type_label(d, lang)),
-                         _cell(fmt.eur(d.delta, lang, signed=True)), _cell(t["sev"][d.severity])]
+                         _cell(fmt.eur(d.delta, lang, signed=True)),
+                         _cell(home_ui.todo_word(home_ui.HX[lang], home_ui.todo_get("c", d.id)))]
                 if d.id == cur:
                     cells.append(_cell(t["selected_word"]))  # visually hidden by CSS, read by screen readers
                 label = " ".join(cells)
@@ -707,7 +724,6 @@ def render_issues(rows, t: dict, lang: str, labels: dict, actions: dict, E, fkey
                     st.button(label, key=f"row_{fkey}_{d.id}", on_click=select, args=(d.id,), width="stretch",
                               type="secondary",  # same component for every row: focus survives the rerun
                               help=None)
-        st.markdown(f"<div class='cc-note'>{t['rows_hint']}</div>", unsafe_allow_html=True)
     with right:
         with st.container(border=True, key="detail_card"):
             st.selectbox(
@@ -721,18 +737,19 @@ def render_issues(rows, t: dict, lang: str, labels: dict, actions: dict, E, fkey
                 f"<div class='cc-damt {sign_cls}'>{E(d.delta, signed=True)} "
                 f"<span class='cc-dsev'>{html.escape(t['dir_pos'] if d.delta > 0 else t['dir_neg'] if d.delta < 0 else '')}"
                 f" · {html.escape(t['sev'][d.severity])}</span></div>", unsafe_allow_html=True)
+            home_ui.todo_widget(home_ui.HX[lang], "c", d.id)
             if d.insurer in ai_ins:
                 st.markdown(f"<span class='cc-tag-ai'>✦ {html.escape(t['ai_badge'])}</span>", unsafe_allow_html=True)
             st.markdown(f"**{t['col_pol']}:** {d.policy_number} · **{t['col_rec']}:** {d.receipt_number or '—'}  \n"
                         f"**{t['col_client']}:** {d.client_name or '—'}  \n"
                         f"**{t['col_exp']}:** {E(d.expected) if d.expected is not None else '—'} · "
                         f"**{t['col_act']}:** {E(d.actual) if d.actual is not None else '—'}")
-            st.markdown(f"**{t['what']}:** " + (d.explanation_pt if lang == "pt" else d.explanation_en))
             todo = (CLAWBACK_ACTION[lang] if d.is_clawback and d.delta > 0 else actions[d.type])
             st.markdown(f"**{t['todo']}:** " + todo)
-            items = "".join(f"<li>{evidence_html(e, lang)}</li>" for e in d.evidence)
-            st.markdown(f"<div class='cc-evh'>{t['evidence']}</div><ul class='cc-ev'>{items}</ul>",
-                        unsafe_allow_html=True)
+            with st.expander(t["evidence"], expanded=False):
+                st.markdown(f"**{t['what']}:** " + (d.explanation_pt if lang == "pt" else d.explanation_en))
+                items = "".join(f"<li>{evidence_html(e, lang)}</li>" for e in d.evidence)
+                st.markdown(f"<ul class='cc-ev'>{items}</ul>", unsafe_allow_html=True)
 
 
 def evidence_html(e: str, lang: str) -> str:
@@ -1120,6 +1137,9 @@ def do_fetch(t: dict, period: str, demo: bool = False, unseen: bool = False) -> 
 
     lang = "en" if t is T["en"] else "pt"
     st.session_state.pop("error", None)
+    if demo:  # the status line shows what the demo used
+        st.session_state["src_inbox"] = {"mode": "demo"}
+        st.session_state["src_erp"] = {"mode": "frank", "provider": "Libax"}
     ai = ai_config()
     try:
         inbox = DemoInbox() if demo else _inbox_source()
@@ -1166,6 +1186,7 @@ def _run_and_store(t: dict, stm, rec, rates, ai) -> None:
             res, fell_back = run_backend(stm, rec, rates, ai)
             st.session_state["result"] = (res.model_dump(mode="json"), fell_back, time.perf_counter() - t0)
             st.session_state.pop("tbl", None)
+            _after_run()
         except BackendError as e:
             st.session_state["error"] = f"{t['error']}: {localise(str(e), 'en' if t is T['en'] else 'pt')}"
             st.session_state.pop("result", None)
@@ -1208,15 +1229,77 @@ def set_doc_lang(lang: str) -> None:
             unsafe_allow_javascript=True)
 
 
+def _reset_all() -> None:
+    for k in list(st.session_state.keys()):
+        if k not in ("lang", "_auto_demo_done") and not str(k).startswith("ai_"):
+            st.session_state.pop(k, None)
+
+
+def _after_run() -> None:
+    if "result" in st.session_state:
+        st.session_state["_nav_next"] = "ov"  # applied before the switcher renders (can't set a rendered widget)
+        st.session_state["show_hint"] = True
+        st.session_state["show_conn"] = False
+        st.session_state.pop("guide_step", None)
+
+
+def _connections_panel(t: dict, lang: str) -> None:
+    hx = home_ui.HX[lang]
+    with st.container(border=True, key="conn_panel"):
+        h1, h2 = st.columns([5, 1], vertical_alignment="center")
+        h1.markdown(f"<div class='cc-hero-h' role='heading' aria-level='2' style='font-size:1.5rem !important'>"
+                    f"{hx['conn_h']}</div>", unsafe_allow_html=True)
+
+        def _close():
+            st.session_state["show_conn"] = False
+        h2.button(hx["conn_close"], key="btn_conn_close", on_click=_close, width="stretch")
+        sources_section(t, lang)
+        st.subheader(hx["upload_h"], anchor=False)
+        upload_section(t, with_demo=False)
+
+
+def _overview(t: dict, lang: str) -> None:
+    hx = home_ui.HX[lang]
+    E = lambda v: fmt.eur(v, lang)  # noqa: E731
+    res = ReconciliationResult.model_validate(st.session_state["result"][0])
+    net = res.totals.owed_to_broker - res.totals.overpaid_by_insurer
+    n_ins = len({d.insurer for d in res.discrepancies})
+    cards = [("comm", hx["ov_comm"], E(abs(net)), hx["ov_comm_line"].format(n=len(res.discrepancies), i=n_ins),
+              "" if net >= 0 else "neg")]
+    g = growth_ui._results()
+    if g:
+        xs, ch = g
+        cards.append(("xs", hx["ov_xs"], E(xs.total_commission),
+                      hx["ov_xs_line"].format(n=xs.n_open, c=xs.n_clients_open), ""))
+        cards.append(("ret", hx["ov_ret"], E(ch.eur_at_risk_flagged),
+                      hx["ov_ret_line"].format(h=ch.n_high, m=ch.n_medium), "neg"))
+    else:
+        cards += [("xs", hx["ov_xs"], "—", hx["ov_none"], ""), ("ret", hx["ov_ret"], "—", hx["ov_none"], "")]
+    hint = hx["hint"].format(n=len(res.discrepancies)) if st.session_state.get("show_hint") else None
+    home_ui.overview(hx, cards, hint)
+    render_provenance(res, t)
+    note(t["privacy"] if not res.llm_enabled else t["llm_on"])
+
+
 def main() -> None:
     st.set_page_config(page_title="Right Account — commission check", page_icon="€", layout="wide")
     if st.query_params.get("lang", "").lower() == "pt" and "lang" not in st.session_state:
         st.session_state["lang"] = "PT"
     lang = "pt" if st.session_state.get("lang", "EN") == "PT" else "en"
     t = T[lang]
+    hx = home_ui.HX[lang]
+    home_ui.keep_widget_state()
     inject_css(t, lang)
+    st.markdown(home_ui.CSS, unsafe_allow_html=True)
 
+    # ?demo=1 runs the demo on first load and skips the guide
+    if st.query_params.get("demo") == "1" and not st.session_state.get("_auto_demo_done"):
+        st.session_state["_auto_demo_done"] = True
+        do_run(t, True)
+        _after_run()
     has_result = "result" in st.session_state
+    started = has_result or st.session_state.get("guide_step", 1) > 1 or bool(st.session_state.get("src_inbox")) \
+        or bool(st.session_state.get("src_erp"))
     top_l, top_r = st.columns([5, 2.2], vertical_alignment="center")
     with top_l:
         st.markdown(f"""<header class='cc-top'><span class='cc-logo' aria-hidden='true'>€✓</span>
@@ -1226,56 +1309,64 @@ def main() -> None:
         r1, r2 = st.columns([1.1, 1], vertical_alignment="center")
         with r1:
             st.radio("Language / Idioma", ["EN", "PT"], horizontal=True, key="lang", label_visibility="collapsed")
-        if has_result and r2.button(t["new_run"], key="btn_new"):
-            for k in list(st.session_state.keys()):
-                if k not in ("lang", "_auto_demo_done") and not k.startswith(("ai_", "src_")):
-                    st.session_state.pop(k, None)
+        if started and r2.button(hx["start_over"], key="btn_new"):
+            _reset_all()
             st.rerun()
 
-    # ?demo=1 runs the demo on first load
-    if st.query_params.get("demo") == "1" and not st.session_state.get("_auto_demo_done"):
-        st.session_state["_auto_demo_done"] = True
-        do_run(t, True)
-        has_result = "result" in st.session_state
+    cfg = ai_config()
+    ai_label = cfg.label if cfg else None
+    if has_result:
+        s1, s2 = st.columns([5, 1.2], vertical_alignment="center")
+        s1.markdown(f"<div class='cc-line' role='status'>{html.escape(home_ui.conn_line(hx, ai_label))}</div>",
+                    unsafe_allow_html=True)
 
-    gx = growth_ui.TX[lang]
-    tab_c, tab_x, tab_r = st.tabs([gx["tab_comm"], gx["tab_xs"], gx["tab_ret"]])
+        def _toggle():
+            st.session_state["show_conn"] = not st.session_state.get("show_conn")
+        s2.button(hx["conn_btn"], key="btn_conn", on_click=_toggle, width="stretch")
+    if st.session_state.get("error"):
+        st.error("⛔ " + st.session_state["error"])
+    if st.session_state.get("show_conn"):
+        _connections_panel(t, lang)
 
     def demo_all() -> None:
         do_run(t, True)
+        _after_run()
 
-    with tab_x:
-        growth_ui.render_crosssell(lang, note, copy_button, ai_config(), demo_all)
-    with tab_r:
-        growth_ui.render_retention(lang, note, copy_button, ai_config(), demo_all)
-    with tab_c:
-        _commissions_tab(t, lang, has_result)
+    if not has_result:
+        if st.session_state.get("guide_step", 1) == 2 and st.session_state.get("src_inbox") \
+                and st.session_state.get("src_erp"):
+            per = st.session_state.get("src_period") or "2026-10"
+
+            def run_check() -> None:
+                inbox, erp = st.session_state["src_inbox"], st.session_state["src_erp"]
+                if inbox["mode"] == "demo" and erp == {"mode": "frank", "provider": "Libax"} and per == "2026-10":
+                    do_fetch(t, per, demo=True)  # same files as the bundled demo, incl. the portfolio
+                else:
+                    do_fetch(t, per)
+                _after_run()
+            home_ui.guide_step2(hx, fmt.period_label(per, lang), ai_label, run_check)
+        else:
+            home_ui.guide_step1(hx, ai_label, demo_all)
+    else:
+        view = home_ui.nav_bar(hx)
+        if view != "ov":
+            st.session_state["show_hint"] = False
+        if view == "ov":
+            _overview(t, lang)
+        elif view == "comm":
+            _commissions_tab(t, lang)
+        elif view == "xs":
+            growth_ui.render_crosssell(lang, note, copy_button, cfg, demo_all)
+        else:
+            growth_ui.render_retention(lang, note, copy_button, cfg, demo_all)
 
     st.markdown(f"<footer class='cc-footer'>{t['footer']}</footer>", unsafe_allow_html=True)
     set_doc_lang(lang)
 
 
-def _commissions_tab(t: dict, lang: str, has_result: bool) -> None:
-    if st.session_state.get("error"):
-        st.error("⛔ " + st.session_state["error"])
-    if has_result:
-        data, fell_back, elapsed = st.session_state["result"]
-        render_result(ReconciliationResult.model_validate(data), t, lang, fell_back, elapsed)
-        sources_section(t, lang)
-        with st.expander(t["step1_again"], expanded=False):
-            upload_section(t)
-    else:
-        # demo-first landing: hero card, one primary button (the demo); upload form below
-        with st.container(key="hero"):
-            st.markdown(f"<div class='cc-hero-h' role='heading' aria-level='2'>{t['hero_h']}</div><p class='cc-hero-sub'>{t['hero_sub']}</p>",
-                        unsafe_allow_html=True)
-            if st.button(t["hero_demo"], type="primary", key="btn_demo"):
-                do_run(t, True)
-                st.rerun()
-            st.markdown(f"<p class='cc-hero-meta'>{t['hero_meta']}</p>", unsafe_allow_html=True)
-        sources_section(t, lang)
-        st.header(t["manual_h"], anchor=False)
-        upload_section(t, with_demo=False)
+def _commissions_tab(t: dict, lang: str) -> None:
+    data, fell_back, elapsed = st.session_state["result"]
+    render_result(ReconciliationResult.model_validate(data), t, lang, fell_back, elapsed)
 
 
 main()

@@ -8,13 +8,15 @@ from __future__ import annotations
 
 import csv
 import html
-from urllib.parse import quote
+
+from contact_ui import contact_actions
 import io
 from typing import Callable
 
 import streamlit as st
 
 from core import fmt
+import home_ui
 
 TX = {
     "en": {
@@ -114,7 +116,10 @@ def _results():
     b = st.session_state.get("book")
     if not b:
         return None
-    if "xs_res" not in st.session_state:
+    sig = (b["name"], len(b["data"]), b.get("origin"))
+    if "xs_res" not in st.session_state or st.session_state.get("res_for") != sig:
+        st.session_state.pop("book_err", None)
+        st.session_state["res_for"] = sig
         try:
             book, rates = parse_book(b["data"], b["name"]), default_rates()
         except BookError as e:
@@ -171,11 +176,8 @@ def _draft_block(x: dict, lang: str, uid: str, item, personalise, ai_cfg, note, 
                 unsafe_allow_html=True)
     with st.container(horizontal=True, gap="small", vertical_alignment="center"):
         copy_button(text, x["copy"], x["copied"], f"{x['copy']} · {item.client_name}", uid=key)
-        # mailto: opens the broker's own email app with subject and body pre-filled; the broker picks the
-        # recipient and presses send there, so nothing is ever sent from this app
-        subject, _, body = text.partition("\n\n")
-        subject = subject.replace("Assunto: ", "").replace("Subject: ", "")
-        st.link_button(x["open_mail"], f"mailto:?subject={quote(subject)}&body={quote(body)}")
+        # email / WhatsApp / Teams / call invite: each only opens the broker's own tool, pre-filled
+        contact_actions(text, st.session_state.get("lang", "EN"), key, who=item.client_name)
         st.download_button(x["download"], text.encode("utf-8"), file_name=f"mensagem_{item.client_id}.txt",
                            mime="text/plain", key=f"dl_{key}")
         if ai_cfg is not None and st.button(x["ai_btn"], key=f"ai_{key}"):
@@ -225,12 +227,17 @@ def render_crosssell(lang: str, note, copy_button, ai_cfg, on_demo) -> None:
               x["xs_meta"].format(n=xs.n_open, c=xs.n_clients_open, r=xs.n_retain_first), "Cross-sell result")
     note(html.escape(x["source"].format(o=st.session_state["book"]["origin"])) + " · " + f"<b>{x['approval']}</b>")
     products = sorted({o.product for o in xs.opportunities})
-    f1, f2 = st.columns(2)
+    hx = home_ui.HX[lang]
+    _id = lambda o: f"{o.client_id}|{o.rule}"  # noqa: E731
+    home_ui.todo_progress(hx, "x", [_id(o) for o in xs.opportunities if o.status == "open"])
+    f1, f2, f3 = st.columns([1, 1, 0.8])
     prod = f1.selectbox(x["f_product"], ["__all__"] + products, key="xs_f_prod",
                         format_func=lambda p: x["all"] if p == "__all__" else p)
     stat = f2.selectbox(x["f_status"], ["open", "retain_first"], key="xs_f_stat",
                         format_func=lambda s: x["st_open"] if s == "open" else x["st_rf"])
-    items = [o for o in xs.opportunities if o.status == stat and (prod == "__all__" or o.product == prod)]
+    tflt = home_ui.todo_filter(hx, f3, "xs_f_todo")
+    items = [o for o in xs.opportunities if o.status == stat and (prod == "__all__" or o.product == prod)
+             and home_ui.todo_match("x", _id(o), tflt)]
     if not items:
         st.info(x["none"])
         return
@@ -240,13 +247,13 @@ def render_crosssell(lang: str, note, copy_button, ai_cfg, on_demo) -> None:
     left, right = st.columns([1.6, 1], gap="medium")
     with left:
         st.markdown(f"<div class='cc-thead' aria-hidden='true'><span>#</span><span>{x['c_client']}</span>"
-                    f"<span>{x['c_product']}</span><span class='r'>{x['c_value']}</span><span>{x['c_lk']}</span></div>",
+                    f"<span>{x['c_product']}</span><span class='r'>{x['c_value']}</span><span>{x['c_lk']} · {hx['status']}</span></div>",
                     unsafe_allow_html=True)
         _rows("xs", shown, "xs_sel",
               lambda o: [o.client_name, o.product, E(o.commission), f"{o.likelihood}/4"
-                         + (f" · {x['retain']}" if o.status == "retain_first" else "")],
+                         + (f" · {x['retain']}" if o.status == "retain_first" else "")
+                         + " · " + home_ui.todo_word(hx, home_ui.todo_get("x", _id(o)))],
               lambda o: "pos" if o.status == "open" else "zero")
-        note(x["rows_hint"])
         buf = io.StringIO()
         w = csv.writer(buf, delimiter=";")
         w.writerow(["client_id", "client", "type", "rule", "product", "status", "est_premium", "rate", "commission",
@@ -264,13 +271,14 @@ def render_crosssell(lang: str, note, copy_button, ai_cfg, on_demo) -> None:
             st.markdown(f"<div class='cc-dhead' aria-live='polite'>{html.escape(o.client_name)} · "
                         f"{html.escape(o.product)}</div><div class='cc-damt pos'>{E(o.commission)} "
                         f"<span class='cc-dsev'>{html.escape(x['c_value'])}</span></div>", unsafe_allow_html=True)
-            st.markdown(f"**{x['why']}:** " + html.escape(o.explanation_pt if lang == "pt" else o.explanation_en))
+            home_ui.todo_widget(hx, "x", sel)
             sig = o.signals_pt if lang == "pt" else o.signals_en
             ev = "".join(f"<li>{html.escape(s)}</li>" for s in sig)
             pol = "".join(f"<li>{html.escape(s)}</li>" for s in o.evidence)
-            st.markdown(f"<div class='cc-evh'>{x['signals']} ({o.likelihood}/4)</div><ul class='cc-ev'>{ev}</ul>"
-                        f"<div class='cc-evh'>{x['evidence']}</div><ul class='cc-ev'>{pol}</ul>",
-                        unsafe_allow_html=True)
+            with st.expander(f"{x['why']} · {x['signals']} ({o.likelihood}/4)", expanded=False):
+                st.markdown(html.escape(o.explanation_pt if lang == "pt" else o.explanation_en))
+                st.markdown(f"<ul class='cc-ev'>{ev}</ul><div class='cc-evh'>{x['evidence']}</div>"
+                            f"<ul class='cc-ev'>{pol}</ul>", unsafe_allow_html=True)
             _draft_block(x, lang, "xs", o, personalise, ai_cfg, note, copy_button)
 
 
@@ -287,11 +295,17 @@ def render_retention(lang: str, note, copy_button, ai_cfg, on_demo) -> None:
     em = (x["emails_ai"] if ch.email_method == "ai" else x["emails_kw"]).format(n=ch.emails_matched)
     _headline(x["ret_kicker"], E(ch.eur_at_risk_flagged), x["ret_unit"],
               x["ret_meta"].format(h=ch.n_high, m=ch.n_medium, e=em), "Retention result")
-    note(html.escape(x["decide"]) + f" <b>{x['approval']}</b>")
-    band = st.selectbox(x["f_band"], ["flagged", "high", "medium", "low"], key="ch_f_band",
+    note(f"<b>{x['approval']}</b>")
+    hx = home_ui.HX[lang]
+    _rid = lambda r: f"{r.client_id}|"  # noqa: E731
+    home_ui.todo_progress(hx, "r", [_rid(r) for r in ch.clients if r.band in ("high", "medium")])
+    f1, f2 = st.columns([2, 1])
+    band = f1.selectbox(x["f_band"], ["flagged", "high", "medium", "low"], key="ch_f_band", help=x["decide"],
                         format_func=lambda b: {"flagged": f"{x['b_high']} + {x['b_medium']}", "high": x["b_high"],
                                                "medium": x["b_medium"], "low": x["b_low"]}[b])
-    items = [r for r in ch.clients if (r.band in ("high", "medium") if band == "flagged" else r.band == band)]
+    tflt = home_ui.todo_filter(hx, f2, "ch_f_todo")
+    items = [r for r in ch.clients if (r.band in ("high", "medium") if band == "flagged" else r.band == band)
+             and home_ui.todo_match("r", _rid(r), tflt)]
     if not items:
         st.info(x["none"])
         return
@@ -302,13 +316,12 @@ def render_retention(lang: str, note, copy_button, ai_cfg, on_demo) -> None:
     left, right = st.columns([1.6, 1], gap="medium")
     with left:
         st.markdown(f"<div class='cc-thead' aria-hidden='true'><span>#</span><span>{x['c_client']}</span>"
-                    f"<span>{x['c_action']}</span><span class='r'>{x['c_risk']}</span><span>{x['c_band']}</span></div>",
+                    f"<span>{x['c_action']}</span><span class='r'>{x['c_risk']}</span><span>{x['c_band']} · {hx['status']}</span></div>",
                     unsafe_allow_html=True)
         _rows("ch", shown, "ch_sel",
               lambda r: [r.client_name, r.action_pt if lang == "pt" else r.action_en, E(r.eur_at_risk),
-                         f"{bands[r.band]} · {r.score}"],
+                         f"{bands[r.band]} · " + home_ui.todo_word(hx, home_ui.todo_get("r", _rid(r)))],
               lambda r: "neg" if r.band == "high" else "zero")
-        note(x["rows_hint"])
     with right:
         sel = st.session_state["ch_sel"]
         r = next(r for r in shown if f"{r.client_id}|" == sel)
@@ -318,10 +331,11 @@ def render_retention(lang: str, note, copy_button, ai_cfg, on_demo) -> None:
                         f"<span class='cc-dsev'>{html.escape(x['c_risk'])} · {x['score']} {r.score}/100</span></div>",
                         unsafe_allow_html=True)
             st.markdown(f"**{x['c_action']}:** " + html.escape(r.action_pt if lang == "pt" else r.action_en))
+            home_ui.todo_widget(hx, "r", sel)
             sig = "".join(f"<li><b>+{s.points} {x['points']}</b> · {html.escape(s.label_pt if lang == 'pt' else s.label_en)}"
                           + (f" — {html.escape(s.evidence)}" if s.evidence else "") + "</li>" for s in r.signals)
             pol = "".join(f"<li>{html.escape(p)}</li>" for p in r.policies)
-            st.markdown(f"<div class='cc-evh'>{x['signals']}</div><ul class='cc-ev'>{sig}</ul>"
-                        f"<div class='cc-evh'>{x['evidence']}</div><ul class='cc-ev'>{pol}</ul>",
-                        unsafe_allow_html=True)
+            with st.expander(f"{x['signals']} · {x['evidence']}", expanded=False):
+                st.markdown(f"<ul class='cc-ev'>{sig}</ul><div class='cc-evh'>{x['evidence']}</div>"
+                            f"<ul class='cc-ev'>{pol}</ul>", unsafe_allow_html=True)
             _draft_block(x, lang, "ch", r, personalise, ai_cfg, note, copy_button)

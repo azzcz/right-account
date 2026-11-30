@@ -35,7 +35,7 @@ def axe(page, name):
 
 
 def headline_box(page):
-    loc = page.locator("[data-testid='cc-headline']")
+    loc = page.locator("[data-testid='cc-ov-comm']")
     if loc.count() == 0:
         return None
     b = loc.first.bounding_box()
@@ -73,12 +73,12 @@ with sync_playwright() as p:
             axe(page, "landing")
             report["contrast_landing"] = page.evaluate(CONTRAST_JS)
         # find the demo button
-        btn = page.get_by_role("button", name="demo", exact=False)
+        btn = page.get_by_role("button", name="run the full demo", exact=False)
         if btn.count() == 0:
-            btn = page.locator("button", has_text="demonstra")
+            btn = page.locator("button", has_text="demonstração completa")
         t1 = time.time()
         btn.first.click()
-        page.wait_for_selector("[data-testid='cc-headline']", timeout=30000)
+        page.wait_for_selector("[data-testid='cc-ov-comm']", timeout=30000)
         wait_ready(page, 1.5)
         report[f"demo_click_to_headline_{tag}_s"] = round(time.time() - t1, 2)
         report[f"fold_{tag}"] = headline_box(page)
@@ -86,6 +86,16 @@ with sync_playwright() as p:
         if w == 1280:
             axe(page, "results")
             report["contrast_results"] = page.evaluate(CONTRAST_JS)
+            for name, label in [("commissions", "Commissions"), ("crosssell", "Cross-sell"), ("retention", "Retention")]:
+                page.locator(".st-key-nav label", has_text=label).first.click()
+                wait_ready(page, 1.2)
+                axe(page, name)
+                page.screenshot(path=str(OUT / f"da_{tag}_02_{name}.png"))
+            page.get_by_role("button", name="Connections").first.click()
+            wait_ready(page, 1.2)
+            axe(page, "connections")
+            page.locator(".st-key-nav label", has_text="Overview").first.click()
+            wait_ready(page, 1.0)
         # EN
         en = page.get_by_text("EN", exact=True)
         if en.count():
@@ -95,12 +105,23 @@ with sync_playwright() as p:
             report[f"fold_{tag}_EN"] = headline_box(page)
         ctx.close()
 
+    # guide step 2
+    ctx = br.new_context(viewport={"width": 1280, "height": 720})
+    page = ctx.new_page()
+    page.goto(URL)
+    wait_ready(page)
+    page.get_by_role("button", name="Use demo connections").first.click()
+    wait_ready(page, 1.0)
+    axe(page, "guide_step2")
+    page.screenshot(path=str(OUT / "da_1280x720_guide_step2.png"))
+    ctx.close()
+
     # ?demo=1 deep link at projector res
     ctx = br.new_context(viewport={"width": 1280, "height": 720})
     page = ctx.new_page()
     t0 = time.time()
     page.goto(URL + "/?demo=1")
-    page.wait_for_selector("[data-testid='cc-headline']", timeout=30000)
+    page.wait_for_selector("[data-testid='cc-ov-comm']", timeout=30000)
     wait_ready(page, 1.0)
     report["deeplink_demo_s"] = round(time.time() - t0, 2)
     page.screenshot(path=str(OUT / "da_1280x720_04_deeplink.png"))
@@ -114,7 +135,7 @@ with sync_playwright() as p:
     ctx = br.new_context(viewport={"width": 1024, "height": 576}, device_scale_factor=1.25)
     page = ctx.new_page()
     page.goto(URL + "/?demo=1")
-    page.wait_for_selector("[data-testid='cc-headline']", timeout=30000)
+    page.wait_for_selector("[data-testid='cc-ov-comm']", timeout=30000)
     wait_ready(page, 1.0)
     report["fold_zoom125"] = headline_box(page)
     page.screenshot(path=str(OUT / "da_zoom125_after_demo.png"))
@@ -136,7 +157,7 @@ with sync_playwright() as p:
                     outline: cs.outlineStyle + ' ' + cs.outlineWidth + ' ' + cs.outlineColor, shadow: cs.boxShadow.slice(0,80),
                     visible: r.width > 0 && r.height > 0, inIframe: false}; }""")
         seq.append(info)
-        if info and "demo" in (info.get("name") or "").lower() or (info and "demonstra" in (info.get("name") or "").lower()):
+        if info and "full demo" in (info.get("name") or "").lower():
             reached = i + 1
             page.screenshot(path=str(OUT / "da_kbd_focus_demo.png"))
             break
@@ -145,7 +166,7 @@ with sync_playwright() as p:
     if reached:
         page.keyboard.press("Enter")
         try:
-            page.wait_for_selector("[data-testid='cc-headline']", timeout=20000)
+            page.wait_for_selector("[data-testid='cc-ov-comm']", timeout=20000)
             wait_ready(page, 1.2)
             report["kbd_enter_runs_demo"] = True
             # continue tabbing through results: count stops until the first insurer tab / email
